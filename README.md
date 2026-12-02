@@ -43,7 +43,6 @@ portfolio/
 │   │   └── main.jsx
 │   ├── index.html                # Preconnect fonts, SEO, OpenGraph & JSON-LD metadata
 │   ├── package.json
-│   ├── README.md
 │   └── vite.config.js
 │
 ├── backend/                      # ⚙️ Server Application (Node.js, Express REST API)
@@ -64,8 +63,7 @@ portfolio/
 │   ├── tests/                    # Node built-in test runner + Supertest suites
 │   ├── Dockerfile                # Production container image
 │   ├── eslint.config.js
-│   ├── package.json
-│   └── README.md                 # Backend & REST API documentation
+│   └── package.json
 │
 ├── .env.example                  # Consolidated environment variable template
 ├── .gitignore                    # Comprehensive Git ignore rules
@@ -83,11 +81,18 @@ portfolio/
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Returns server health status, uptime, and database state |
-| `GET` | `/api/projects` | Retrieves all portfolio projects |
-| `GET` | `/api/projects/:id` | Retrieves a single project by ID |
-| `POST` | `/api/contact` | Validates message, stores contact inquiry, and dispatches email |
+| `GET` | `/api/projects` | Retrieves all portfolio projects (MongoDB or fallback data) |
+| `GET` | `/api/projects/:id` | Retrieves a single project by slug `id` or MongoDB `_id` |
+| `POST` | `/api/contact` | Validates/sanitizes message, saves to MongoDB and/or sends SMTP email (`201` on success, `503` if both unavailable) |
 
-See [`backend/README.md`](backend/README.md) for full request/response schemas and curl examples.
+**`POST /api/contact` Request Body:**
+```json
+{
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "message": "Hi Vishal, I would like to discuss a software engineering opportunity."
+}
+```
 
 ---
 

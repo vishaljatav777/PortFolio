@@ -40,7 +40,6 @@ Portfolio/
 │   │   ├── validators/           # contactValidator.js
 │   │   ├── app.js
 │   │   └── server.js
-│   ├── README.md
 │   └── package.json
 ├── frontend/
 │   ├── public/                   # Resume.pdf, favicon.svg, projects/
@@ -64,7 +63,6 @@ Portfolio/
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── README.md
 │   └── vite.config.js
 ├── .env.example
 ├── .gitignore

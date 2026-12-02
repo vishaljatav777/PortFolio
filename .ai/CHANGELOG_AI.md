@@ -1,5 +1,12 @@
 # AI Changelog
 
+## 2026-12-02 — Consolidate Documentation to Single Root README.md
+- **Task:** Removed duplicate `frontend/README.md` and `backend/README.md`, consolidating API schema details into root `README.md`.
+- **Files Modified/Removed:** Removed `frontend/README.md` and `backend/README.md`; updated `README.md`, `.ai/PROJECT_CONTEXT.md`, `.ai/CHANGELOG_AI.md`.
+- **Reason for Change:** User requested a single `README.md` at repository root.
+- **Checks Executed:** Verified zero remaining references to removed README files and checked `git status -sb`.
+- **Remaining Issues:** None.
+
 ## 2026-12-02 — Phase 10 Deployment & Documentation
 - **Task:** Added backend production deployment manifests (`backend/Dockerfile`, `backend/.dockerignore`, `render.yaml`), GitHub Actions CI workflow (`.github/workflows/ci.yml`), Node `engines` constraints (`>=20.0.0`), and updated root/frontend/backend documentation.
 - **Files Created/Modified:**
