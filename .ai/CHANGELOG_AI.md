@@ -1,5 +1,12 @@
 # AI Changelog
 
+## 2026-12-02 — Fix Vercel Build Configuration (`vercel.json`)
+- **Task:** Fixed Vercel `BUILD_UTILS_SPAWN_1` (`cd: frontend: No such file or directory`) when deploying with Vercel `Root Directory: frontend`, and added SPA fallback `rewrites`.
+- **Files Modified:** `vercel.json`, `.ai/CHANGELOG_AI.md`.
+- **Reason for Change:** Vercel runs inside `frontend/` when `Root Directory` is `frontend`, so `buildCommand` must be `npm run build` and `outputDirectory` must be `dist`.
+- **Checks Executed:** `vercel.json` JSON validation, `npm --prefix frontend run lint` (passed), `npm --prefix frontend run test` (`7/7` passed across `4` test files), and `npm --prefix frontend run build` (`vite build` succeeded in `2.08s`).
+- **Remaining Issues:** Changes are uncommitted locally; user must commit/push to `origin/main` and set `VITE_API_URL=https://portfolio-ordk.onrender.com/api` in Vercel.
+
 ## 2026-12-02 — Consolidate Documentation to Single Root README.md
 - **Task:** Removed duplicate `frontend/README.md` and `backend/README.md`, consolidating API schema details into root `README.md`.
 - **Files Modified/Removed:** Removed `frontend/README.md` and `backend/README.md`; updated `README.md`, `.ai/PROJECT_CONTEXT.md`, `.ai/CHANGELOG_AI.md`.
