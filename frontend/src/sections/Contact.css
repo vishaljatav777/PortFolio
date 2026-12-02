@@ -141,6 +141,29 @@ a.info-value:hover {
   color: var(--color-danger);
 }
 
+.alert-fallback {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.alert-fallback a {
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.field-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 @media (max-width: 850px) {
   .contact-container {
     flex-direction: column;

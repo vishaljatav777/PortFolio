@@ -3,61 +3,42 @@
  * Usage: node scripts/seedProjects.js
  */
 
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
-
+import { config } from '../src/config/env.js';
+import { connectDB, disconnectDB } from '../src/config/db.js';
+import { Project } from '../src/models/Project.js';
 import { INITIAL_PROJECTS } from '../src/constants/projects.js';
-
-const projectSchema = new mongoose.Schema(
-  {
-    id: { type: String, required: true, unique: true },
-    title: { type: String, required: true },
-    description: { type: String, required: true },
-    tags: [String],
-    liveLink: String,
-    codeLink: String,
-    image: String,
-    featured: Boolean,
-    order: Number,
-  },
-  { timestamps: true }
-);
-
-const Project = mongoose.models.Project || mongoose.model('Project', projectSchema);
+import { logger } from '../src/utils/logger.js';
 
 async function seed() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    console.error('Error: MONGODB_URI is not set.');
+  if (!config.mongodbUri) {
+    logger.error('Error: MONGODB_URI is not set.');
     process.exit(1);
   }
 
   try {
-    await mongoose.connect(uri);
-    console.log('Connected to MongoDB');
+    const connected = await connectDB();
+    if (!connected) {
+      logger.error('Unable to connect to MongoDB for seeding.');
+      process.exit(1);
+    }
+
+    await Project.createIndexes();
 
     for (const project of INITIAL_PROJECTS) {
       await Project.findOneAndUpdate(
         { id: project.id },
-        project,
-        { upsert: true, new: true }
+        { $set: project },
+        { upsert: true, new: true, runValidators: true }
       );
-      console.log(`Seeded project: ${project.title}`);
+      logger.info(`Seeded project: ${project.title}`);
     }
 
-    console.log('Database seeding completed successfully.');
-    await mongoose.disconnect();
+    logger.info('Database seeding completed successfully.');
+    await disconnectDB();
     process.exit(0);
   } catch (error) {
-    console.error('Failed to seed database:', error);
+    logger.error('Failed to seed database:', error.message);
+    await disconnectDB().catch(() => {});
     process.exit(1);
   }
 }

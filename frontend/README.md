@@ -34,9 +34,9 @@ A modern, responsive, and performance-optimized personal portfolio built with **
 - **Build Tool & Bundler:** Vite 7
 - **Styling:** Modular CSS with CSS Custom Properties (`variables.css`)
 - **Icons:** React Icons (`react-icons`)
-- **Linting:** ESLint 9 (`eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`)
+- **Linting & Testing:** ESLint 9 (`eslint`), Vitest, React Testing Library, `jsdom`
 - **API Communication:** Native Fetch API via centralized HTTP client (`src/services/api.js`)
-- **Deployment Platform:** Vercel
+- **Deployment Platform:** Vercel (`vercel.json` with CSP, security headers, and cache rules)
 
 ---
 
@@ -45,17 +45,19 @@ A modern, responsive, and performance-optimized personal portfolio built with **
 ```
 frontend/
 ├── public/
+│   ├── projects/                # Unified WebP project preview images
 │   ├── Resume.pdf               # Downloadable CV
-│   └── vite.svg                 # Favicon
+│   └── favicon.svg              # Custom SVG favicon
 │
 ├── src/
-│   ├── assets/                  # Media assets categorized by domain
-│   │   ├── images/              # Profile and bio pictures
-│   │   └── projects/            # Project showcase screenshots
+│   ├── assets/images/           # Optimized WebP profile and bio pictures
 │   │
 │   ├── components/
-│   │   ├── common/              # Reusable UI primitives (Button)
-│   │   └── layout/              # Structural chrome components (Header, Footer)
+│   │   ├── common/              # Reusable UI primitives (Button, ErrorBoundary)
+│   │   └── layout/              # Accessible chrome components (Header, Footer)
+│   │
+│   ├── hooks/
+│   │   └── useInView.js         # Reusable IntersectionObserver hook
 │   │
 │   ├── sections/                # Page sections
 │   │   ├── Hero.jsx             # Hero intro & quick action buttons
@@ -64,7 +66,7 @@ frontend/
 │   │   ├── Skills.jsx           # Categorized technical skill matrix
 │   │   ├── Projects.jsx         # Featured projects grid
 │   │   ├── Achievements.jsx     # Competitions & certifications
-│   │   ├── Contact.jsx          # Backend-integrated contact form
+│   │   ├── Contact.jsx          # Backend-integrated contact form + honeypot
 │   │   └── ScrollToTopButton.jsx
 │   │
 │   ├── pages/
@@ -72,14 +74,15 @@ frontend/
 │   │
 │   ├── services/
 │   │   ├── api.js               # Centralized HTTP API client
-│   │   ├── projectService.js    # Project data fetcher
+│   │   ├── projectService.js    # Project data fetcher with image fallback
 │   │   └── contactService.js    # Contact form API dispatcher
 │   │
+│   ├── test/                    # Vitest + React Testing Library test suite
 │   ├── data/                    # Centralized profile data
-│   ├── styles/                  # Global CSS design tokens
+│   ├── styles/                  # Global CSS design tokens & a11y rules
 │   ├── constants/               # Application & API constants
-│   ├── utils/                   # Helpers and validators
-│   ├── App.jsx                  # Main application composition
+│   ├── utils/                   # Helpers and form validators
+│   ├── App.jsx                  # Main application composition with skip link & ErrorBoundary
 │   └── main.jsx                 # Application entry point
 │
 ├── .env.example                 # Environment template
@@ -117,7 +120,7 @@ Environment variables must be prefixed with `VITE_` to be accessible within the 
 
 ### Prerequisites
 
-- Node.js (v18.0.0 or higher recommended)
+- Node.js (v20.0.0 or higher recommended)
 - npm or yarn
 
 ### Installation
@@ -143,6 +146,7 @@ Environment variables must be prefixed with `VITE_` to be accessible within the 
 | `npm run build` | Compiles and optimizes assets into the `dist/` directory for production. |
 | `npm run preview` | Locally serves the production build from `dist/` to verify behavior before deploying. |
 | `npm run lint` | Runs ESLint across all source files to enforce code quality. |
+| `npm test` | Runs Vitest + React Testing Library unit and component tests. |
 
 ---
 

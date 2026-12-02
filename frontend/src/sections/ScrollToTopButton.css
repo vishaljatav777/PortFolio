@@ -10,7 +10,7 @@
   height: 46px;
   border-radius: var(--border-radius-full);
   background-color: var(--accent-color);
-  color: #ffffff;
+  color: var(--text-on-accent);
   border: none;
   display: flex;
   align-items: center;

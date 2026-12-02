@@ -1,5 +1,5 @@
 import React from 'react';
-import profilePic from '../assets/images/profile-picture.jpg';
+import profilePic from '../assets/images/profile-picture.webp';
 import { Button } from '../components/common/Button';
 import { RESUME_URL } from '../constants';
 import './Hero.css';
@@ -31,7 +31,15 @@ export function Hero() {
 
         <div className="hero-image-wrapper">
           <div className="image-placeholder">
-            <img src={profilePic} alt="Vishal Jatav - Profile" className="hero-profile-img" />
+            <img
+              src={profilePic}
+              alt="Vishal Jatav - Profile"
+              width={640}
+              height={640}
+              decoding="async"
+              fetchPriority="high"
+              className="hero-profile-img"
+            />
           </div>
         </div>
       </div>

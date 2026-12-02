@@ -1,11 +1,7 @@
-import calculatorImage from '../assets/projects/calculater.png';
-import Portfolio from '../assets/projects/portfolio.png';
-import Wheather from '../assets/projects/Wheather.png';
-import Elearning from '../assets/projects/E-Learning.jpg';
-
 export const projectsData = [
   {
-    image: calculatorImage,
+    id: 'calculator',
+    image: '/projects/calculator.webp',
     title: 'Simple Calculator',
     description: 'A functional web-based calculator built with HTML, CSS, and JavaScript, supporting basic arithmetic operations with a clean and intuitive UI.',
     tags: ['HTML', 'CSS', 'JavaScript'],
@@ -13,15 +9,17 @@ export const projectsData = [
     codeLink: 'https://github.com/vishaljatav777/Calculator',
   },
   {
-    image: Portfolio,
+    id: 'portfolio-website',
+    image: '/projects/portfolio.webp',
     title: 'Portfolio Website',
     description: 'A personal portfolio website to showcase my skills and projects, built with React and Vite. Designed to be clean, modern, and fully responsive.',
-    tags: ['React', 'CSS3', 'JavaScript', 'Vite'],
+    tags: ['React', 'CSS3', 'JavaScript', 'Vite', 'Express'],
     liveLink: 'https://port-folio-pi-six.vercel.app/',
     codeLink: 'https://github.com/vishaljatav777/PortFolio.git',
   },
   {
-    image: Wheather,
+    id: 'weather-app',
+    image: '/projects/weather.webp',
     title: 'React Weather App',
     description: 'A dynamic weather application built with React.js, integrating a weather API to display real-time temperature and conditions with responsive design.',
     tags: ['React.js', 'API', 'JavaScript'],
@@ -29,6 +27,7 @@ export const projectsData = [
     codeLink: 'https://github.com/vishaljatav777/Weather-App.git',
   },
   {
+    id: 'board-sharing',
     image: '',
     title: 'Realtime Board Sharing',
     description: 'A collaborative board-sharing platform built with the MERN stack and Socket.IO, enabling real-time canvas interactions and multi-user collaboration.',
@@ -37,7 +36,8 @@ export const projectsData = [
     codeLink: '',
   },
   {
-    image: Elearning,
+    id: 'elearning',
+    image: '/projects/elearning.webp',
     title: 'E-learning Platform',
     description: 'A full-stack e-learning platform developed with React.js and MySQL, featuring course management, user authentication, and backend APIs.',
     tags: ['React.js', 'MySQL', 'Node.js', 'Express.js'],
@@ -45,6 +45,7 @@ export const projectsData = [
     codeLink: '',
   },
   {
+    id: 'task-management',
     image: '',
     title: 'Task Management App',
     description: 'A simple and intuitive task management application that allows users to create, update, and delete tasks. Built with vanilla JavaScript.',

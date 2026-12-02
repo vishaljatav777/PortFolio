@@ -1,26 +1,21 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
+import { projectsData } from '../data/projectsData';
 import { fetchProjects } from '../services/projectService';
+import { useInView } from '../hooks/useInView';
 import './Projects.css';
 
 export function Projects() {
-  const sectionRef = useRef(null);
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { ref: sectionRef, isInView } = useInView({ threshold: 0.1 });
+  const [projects, setProjects] = useState(projectsData);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadProjects() {
-      try {
-        const data = await fetchProjects();
-        if (isMounted) {
-          setProjects(data);
-        }
-      } catch (err) {
-        console.error('Failed to load projects:', err);
-      } finally {
-        if (isMounted) setLoading(false);
+      const data = await fetchProjects();
+      if (isMounted && Array.isArray(data) && data.length > 0) {
+        setProjects(data);
       }
     }
 
@@ -31,43 +26,29 @@ export function Projects() {
     };
   }, []);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('section-visible');
-            entry.target.classList.remove('section-hidden');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(section);
-
-    return () => {
-      if (section) observer.unobserve(section);
-    };
-  }, []);
-
   return (
-    <section id="projects" ref={sectionRef} className="projects-section section-hidden">
+    <section
+      id="projects"
+      ref={sectionRef}
+      className={`projects-section ${isInView ? 'section-visible' : 'section-hidden'}`}
+    >
       <div className="container">
         <h2 className="section-title">Featured Projects</h2>
 
-        {loading ? (
-          <div className="projects-loading">Loading projects...</div>
-        ) : (
-          <div className="projects-grid">
-            {projects.map((project, index) => (
-              <div key={project.id || index} className="project-card">
+        <div className="projects-grid">
+          {projects.map((project, index) => (
+            <div key={project.id || index} className="project-card">
                 <div className="project-image-container">
                   {project.image ? (
-                    <img src={project.image} alt={project.title} className="project-img" />
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      width={960}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      className="project-img"
+                    />
                   ) : (
                     <div className="project-image-fallback">
                       <span>{project.title}</span>
@@ -94,7 +75,7 @@ export function Projects() {
                         className="project-link-btn"
                         aria-label={`Live demo for ${project.title}`}
                       >
-                        <FaExternalLinkAlt /> Live Demo
+                        <FaExternalLinkAlt aria-hidden="true" /> Live Demo
                       </a>
                     )}
                     {project.codeLink && project.codeLink !== '#' && (
@@ -105,15 +86,18 @@ export function Projects() {
                         className="project-link-btn project-link-code"
                         aria-label={`Source code for ${project.title}`}
                       >
-                        <FaGithub /> Source Code
+                        <FaGithub aria-hidden="true" /> Source Code
                       </a>
                     )}
+                    {(!project.liveLink || project.liveLink === '#') &&
+                      (!project.codeLink || project.codeLink === '#') && (
+                        <span className="project-status-note">Private / Local Showcase</span>
+                      )}
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

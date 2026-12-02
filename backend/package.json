@@ -5,10 +5,15 @@
   "type": "module",
   "description": "REST API backend for Vishal Jatav Portfolio",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node scripts/seedProjects.js"
+    "seed": "node scripts/seedProjects.js",
+    "lint": "eslint .",
+    "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -18,5 +23,11 @@
     "helmet": "^7.1.0",
     "mongoose": "^8.3.1",
     "nodemailer": "^6.9.13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "supertest": "^7.3.2"
   }
 }

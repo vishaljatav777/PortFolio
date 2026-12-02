@@ -3,44 +3,54 @@ import { FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
 import { contactInfo } from '../data/socialLinks';
 import { Button } from '../components/common/Button';
 import { submitContactMessage } from '../services/contactService';
-import { validateEmail } from '../utils/helpers';
+import { CONTACT_LIMITS, validateContactForm } from '../utils/helpers';
 import './Contact.css';
 
+const INITIAL_FORM_DATA = { name: '', email: '', message: '', website: '' };
+
 export function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
   const [feedbackMessage, setFeedbackMessage] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+    const validation = validateContactForm(formData);
+    if (!validation.isValid) {
+      setFieldErrors(validation.errors);
       setStatus('error');
-      setFeedbackMessage('Please fill in all required fields.');
+      setFeedbackMessage(validation.firstError);
       return;
     }
 
-    if (!validateEmail(formData.email)) {
-      setStatus('error');
-      setFeedbackMessage('Please provide a valid email address.');
-      return;
-    }
-
+    setFieldErrors({});
     setStatus('sending');
     setFeedbackMessage('');
 
     try {
-      const result = await submitContactMessage(formData);
+      const result = await submitContactMessage({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
+        website: formData.website,
+      });
       setStatus('success');
       setFeedbackMessage(result.message);
-      setFormData({ name: '', email: '', message: '' });
+      setFormData(INITIAL_FORM_DATA);
     } catch (err) {
-      console.error('Contact form submission error:', err);
+      if (import.meta.env.DEV) {
+        console.error('Contact form submission error:', err);
+      }
       setStatus('error');
       setFeedbackMessage(err.message || 'Oops! There was a problem submitting your message. Please try again.');
     }
@@ -93,9 +103,26 @@ export function Contact() {
 
               {status === 'error' && (
                 <div className="alert alert-danger" role="alert">
-                  {feedbackMessage}
+                  <p>{feedbackMessage}</p>
+                  <p className="alert-fallback">
+                    You can also email me directly at{' '}
+                    <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>.
+                  </p>
                 </div>
               )}
+
+              <div className="honeypot-field" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
 
               <div className="form-group">
                 <label htmlFor="contact-name" className="form-label">Your Name</label>
@@ -106,9 +133,18 @@ export function Contact() {
                   placeholder="e.g. Jane Doe"
                   value={formData.name}
                   onChange={handleChange}
+                  minLength={CONTACT_LIMITS.NAME_MIN}
+                  maxLength={CONTACT_LIMITS.NAME_MAX}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                   required
                   className="form-input"
                 />
+                {fieldErrors.name && (
+                  <span id="contact-name-error" className="field-error">
+                    {fieldErrors.name}
+                  </span>
+                )}
               </div>
 
               <div className="form-group">
@@ -120,9 +156,17 @@ export function Contact() {
                   placeholder="e.g. jane@example.com"
                   value={formData.email}
                   onChange={handleChange}
+                  maxLength={CONTACT_LIMITS.EMAIL_MAX}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                   required
                   className="form-input"
                 />
+                {fieldErrors.email && (
+                  <span id="contact-email-error" className="field-error">
+                    {fieldErrors.email}
+                  </span>
+                )}
               </div>
 
               <div className="form-group">
@@ -134,9 +178,18 @@ export function Contact() {
                   placeholder="Write your message here..."
                   value={formData.message}
                   onChange={handleChange}
+                  minLength={CONTACT_LIMITS.MESSAGE_MIN}
+                  maxLength={CONTACT_LIMITS.MESSAGE_MAX}
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                   required
                   className="form-input form-textarea"
                 ></textarea>
+                {fieldErrors.message && (
+                  <span id="contact-message-error" className="field-error">
+                    {fieldErrors.message}
+                  </span>
+                )}
               </div>
 
               <Button

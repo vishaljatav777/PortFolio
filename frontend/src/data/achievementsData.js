@@ -13,7 +13,7 @@ export const achievementsData = [
     year: '2025',
     title: 'Tough Tongue AI',
     issuer: 'Tough Tongue',
-    description: 'This certificate provided by Tough Tongue AI is proof of the sheer grit, hard work, & dedication of the participant through which he/she has participated in the Consulting Quiz – Tough Tongue AI (Best Mock Interview Platform). Unstop congratulates them on achieving yet another milestone.',
+    description: 'Participated in the Tough Tongue AI Consulting Quiz on Unstop, demonstrating structured problem-solving and technical interview readiness.',
     icon: FaCertificate,
     link: 'https://unstop.com/certificate-preview/1fd265e8-ee35-429a-8af0-b1dd6b0727ef',
   },

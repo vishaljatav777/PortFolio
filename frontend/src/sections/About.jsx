@@ -1,5 +1,5 @@
 import React from 'react';
-import aboutPic from '../assets/images/about-picture.png';
+import aboutPic from '../assets/images/about-picture.webp';
 import './About.css';
 
 export function About() {
@@ -11,7 +11,15 @@ export function About() {
         <div className="about-container">
           <div className="about-image-wrapper">
             <div className="image-placeholder-about">
-              <img src={aboutPic} alt="Vishal Jatav - About" className="about-img" />
+              <img
+                src={aboutPic}
+                alt="Vishal Jatav - About"
+                width={423}
+                height={590}
+                loading="lazy"
+                decoding="async"
+                className="about-img"
+              />
             </div>
           </div>
 

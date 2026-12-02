@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Project } from '../models/Project.js';
 import { isDbConnected } from '../config/db.js';
 import { INITIAL_PROJECTS } from '../constants/projects.js';
@@ -6,7 +7,9 @@ import { logger } from '../utils/logger.js';
 export async function getAllProjects() {
   if (isDbConnected()) {
     try {
-      const dbProjects = await Project.find().sort({ order: 1, createdAt: -1 });
+      const dbProjects = await Project.find()
+        .sort({ order: 1, createdAt: -1 })
+        .lean();
       if (dbProjects && dbProjects.length > 0) {
         return dbProjects;
       }
@@ -21,10 +24,13 @@ export async function getAllProjects() {
 export async function getProjectById(id) {
   if (isDbConnected()) {
     try {
-      const project = await Project.findOne({ $or: [{ _id: id }, { id }] });
+      const query = mongoose.Types.ObjectId.isValid(id)
+        ? { $or: [{ _id: id }, { id }] }
+        : { id };
+      const project = await Project.findOne(query).lean();
       if (project) return project;
-    } catch {
-      // Fallback
+    } catch (err) {
+      logger.warn(`Error fetching project "${id}" from MongoDB, using fallback:`, err.message);
     }
   }
 

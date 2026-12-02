@@ -10,7 +10,7 @@ export function ScrollToTopButton() {
       setIsVisible(window.scrollY > 300);
     };
 
-    window.addEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
@@ -26,6 +26,7 @@ export function ScrollToTopButton() {
   return (
     <div className="scroll-to-top">
       <button
+        type="button"
         onClick={scrollToTop}
         className="scroll-btn"
         aria-label="Scroll to top of page"

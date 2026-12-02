@@ -36,9 +36,22 @@ CONTACT_EMAIL_TO=vishal.jatav.it@gmail.com
 npm run dev
 ```
 
-### 4. Seed Database (Optional)
+### 4. Lint, Test & Seed Database
 ```bash
+# Run ESLint
+npm run lint
+
+# Run unit & Supertest API integration tests
+npm test
+
+# Seed MongoDB projects (requires MONGODB_URI)
 npm run seed
+```
+
+### 5. Docker Deployment
+```bash
+docker build -t portfolio-api .
+docker run -p 5000:5000 --env-file ../.env portfolio-api
 ```
 
 ---
@@ -110,7 +123,7 @@ Retrieves a specific project by its ID slug.
 ### 3. Contact Form Submission
 `POST /api/contact`
 
-Validates contact submissions, logs/persists them, and optionally sends an email notification via Nodemailer SMTP.
+Validates and sanitizes contact submissions, filters automated honeypot spam (`website`), persists inquiries to MongoDB (when connected), and dispatches HTML-escaped email notifications via pooled Nodemailer SMTP. Returns `201` only when at least one durable sink (MongoDB or SMTP) succeeds, or `503` if both are unavailable.
 
 **Rate Limit:** 10 requests per 15 minutes per IP.
 

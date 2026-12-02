@@ -3,7 +3,7 @@
 [![React](https://img.shields.io/badge/React-19.1.1-61dafb?style=flat-square&logo=react)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7.1.2-646cff?style=flat-square&logo=vite)](https://vitejs.dev/)
 [![Express](https://img.shields.io/badge/Express-4.19.2-000000?style=flat-square&logo=express)](https://expressjs.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](LICENSE)
 [![Deployment](https://img.shields.io/badge/Vercel-Deployed-black?style=flat-square&logo=vercel)](https://port-folio-pi-six.vercel.app/)
 
@@ -22,48 +22,56 @@ A professional, decoupled full-stack portfolio application for **Vishal Jatav**,
 
 ```
 portfolio/
+├── .ai/                          # Persistent AI project context & architecture decisions
+├── .github/workflows/ci.yml      # GitHub Actions CI (lint, test, build)
 ├── frontend/                     # 🌐 Client Application (React 19, Vite 7)
-│   ├── public/                   # Static assets (Resume.pdf, vite.svg)
+│   ├── public/                   # Static assets (Resume.pdf, favicon.svg, projects/*.webp)
 │   ├── src/
-│   │   ├── assets/               # Images and project media
+│   │   ├── assets/               # Optimized WebP profile/about media
 │   │   ├── components/
-│   │   │   ├── common/           # Reusable UI primitives (Button)
-│   │   │   └── layout/           # Chrome components (Header, Footer)
+│   │   │   ├── common/           # Reusable UI primitives (Button, ErrorBoundary)
+│   │   │   └── layout/           # Accessible chrome components (Header, Footer)
+│   │   ├── hooks/                # Custom React hooks (useInView)
 │   │   ├── sections/             # Page sections (Hero, About, Skills, Projects, Education, Achievements, Contact)
 │   │   ├── pages/                # Top-level view compositions (HomePage)
 │   │   ├── services/             # Centralized API service & HTTP client (api.js, projectService.js, contactService.js)
+│   │   ├── test/                 # Vitest + React Testing Library unit/component suites
 │   │   ├── constants/            # Route and application constants
-│   │   ├── utils/                # Helpers and validators
-│   │   ├── styles/               # CSS Design tokens (variables.css) & reset
+│   │   ├── utils/                # Helpers and form validators
+│   │   ├── styles/               # CSS Design tokens (variables.css) & base styles
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   ├── index.html                # SEO & OpenGraph metadata
+│   ├── index.html                # Preconnect fonts, SEO, OpenGraph & JSON-LD metadata
 │   ├── package.json
 │   ├── README.md
 │   └── vite.config.js
 │
 ├── backend/                      # ⚙️ Server Application (Node.js, Express REST API)
 │   ├── src/
-│   │   ├── config/               # Database (db.js) & environment (env.js)
+│   │   ├── config/               # MongoDB lifecycle (db.js) & environment (env.js)
 │   │   ├── constants/            # Project data & system constants
 │   │   ├── controllers/          # HTTP request handlers (health, projects, contact)
 │   │   ├── routes/               # API route definitions
-│   │   ├── middleware/           # Security (Helmet, CORS), rate limiting, error handler
-│   │   ├── models/               # Mongoose schemas (Project, Contact)
-│   │   ├── services/             # Business logic (email notification, data access)
-│   │   ├── validators/           # Contact form input validation
-│   │   ├── utils/                # Custom AppError and structured logger
+│   │   ├── middleware/           # Security (Helmet, CORS), rate limiting, logging, error handler
+│   │   ├── models/               # Indexed Mongoose schemas (Project, Contact)
+│   │   ├── services/             # Business logic (pooled email notification, data access)
+│   │   ├── validators/           # Contact input & honeypot validation
+│   │   ├── utils/                # AppError, logger, HTML/control-char sanitizer
 │   │   ├── app.js                # Express application setup
-│   │   └── server.js             # HTTP server entry point
+│   │   └── server.js             # HTTP server & graceful DB shutdown
 │   ├── scripts/
-│   │   └── seedProjects.js       # Database seeder utility
+│   │   └── seedProjects.js       # Non-destructive upsert database seeder
+│   ├── tests/                    # Node built-in test runner + Supertest suites
+│   ├── Dockerfile                # Production container image
+│   ├── eslint.config.js
 │   ├── package.json
 │   └── README.md                 # Backend & REST API documentation
 │
 ├── .env.example                  # Consolidated environment variable template
 ├── .gitignore                    # Comprehensive Git ignore rules
 ├── package.json                  # Root monorepo runner scripts
-├── vercel.json                   # Zero-config Vercel build specification
+├── render.yaml                   # Render backend service Blueprint
+├── vercel.json                   # Vercel frontend build, CSP & cache headers
 ├── LICENSE                       # Apache License 2.0
 └── README.md                     # Project documentation
 ```
@@ -131,10 +139,24 @@ npm run dev
 npm run dev:backend
 ```
 
-### 3. Production Build
+### 3. Quality Checks & Production Build
 ```bash
+# Run ESLint across frontend & backend
+npm run lint
+
+# Run backend (node:test + supertest) and frontend (Vitest) suites
+npm test
+
+# Build optimized frontend bundle
 npm run build
 ```
+
+---
+
+## 🚀 Production Deployment
+
+- **Frontend (Vercel):** Configured via [`vercel.json`](vercel.json) with security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`) and asset caching. Set `VITE_API_URL` in Vercel Project Settings to your deployed backend `/api` URL.
+- **Backend (Render / Docker):** Configured via [`render.yaml`](render.yaml) and [`backend/Dockerfile`](backend/Dockerfile). Set `MONGODB_URI`, `CORS_ORIGIN` (e.g. `https://port-folio-pi-six.vercel.app`), and optional `SMTP_*` variables on the backend host.
 
 ---
 

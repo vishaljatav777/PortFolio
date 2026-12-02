@@ -9,10 +9,17 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const env = process.env.NODE_ENV || 'development';
+const parsedCorsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 export const config = {
-  env: process.env.NODE_ENV || 'development',
+  env,
+  isProduction: env === 'production',
   port: parseInt(process.env.PORT, 10) || 5000,
-  corsOrigin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:5173', 'http://localhost:3000'],
+  corsOrigin: parsedCorsOrigins,
   mongodbUri: process.env.MONGODB_URI || '',
   smtp: {
     host: process.env.SMTP_HOST || '',

@@ -1,33 +1,48 @@
 import { AppError } from '../utils/AppError.js';
+import { stripControlChars } from '../utils/sanitize.js';
+
+const STRICT_EMAIL_REGEX = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 
 export function validateContactInput(data) {
-  const { name, email, message } = data || {};
+  const { name, email, message, website } = data || {};
 
-  if (!name || typeof name !== 'string' || name.trim().length < 2) {
-    throw new AppError('Name is required and must be at least 2 characters.', 400);
+  // Honeypot trap: bots filling hidden field receive a benign response without persistence or email
+  if (typeof website === 'string' && website.trim().length > 0) {
+    return { isSpam: true };
   }
 
-  if (name.trim().length > 100) {
+  const sanitizedName = typeof name === 'string'
+    ? stripControlChars(name, { replacement: ' ' }).trim()
+    : '';
+  if (sanitizedName.length < 2) {
+    throw new AppError('Name is required and must be at least 2 characters.', 400);
+  }
+  if (sanitizedName.length > 100) {
     throw new AppError('Name cannot exceed 100 characters.', 400);
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!email || typeof email !== 'string' || !emailRegex.test(email.trim())) {
+  const sanitizedEmail = typeof email === 'string'
+    ? stripControlChars(email).trim().toLowerCase()
+    : '';
+  if (!sanitizedEmail || sanitizedEmail.length > 254 || !STRICT_EMAIL_REGEX.test(sanitizedEmail)) {
     throw new AppError('Please provide a valid email address.', 400);
   }
 
-  if (!message || typeof message !== 'string' || message.trim().length < 10) {
+  const normalizedMessage = typeof message === 'string'
+    ? stripControlChars(message, { preserveNewlines: true }).trim()
+    : '';
+  if (normalizedMessage.length < 10) {
     throw new AppError('Message is required and must be at least 10 characters.', 400);
   }
-
-  if (message.trim().length > 5000) {
+  if (normalizedMessage.length > 5000) {
     throw new AppError('Message cannot exceed 5000 characters.', 400);
   }
 
   return {
-    name: name.trim(),
-    email: email.trim().toLowerCase(),
-    message: message.trim(),
+    isSpam: false,
+    name: sanitizedName,
+    email: sanitizedEmail,
+    message: normalizedMessage,
   };
 }
 

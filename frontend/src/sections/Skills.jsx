@@ -1,35 +1,17 @@
-import React, { useRef, useEffect } from 'react';
+import React from 'react';
 import { skillCategories } from '../data/skillsData';
+import { useInView } from '../hooks/useInView';
 import './Skills.css';
 
 export function Skills() {
-  const sectionRef = useRef(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('section-visible');
-            entry.target.classList.remove('section-hidden');
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(section);
-
-    return () => {
-      if (section) observer.unobserve(section);
-    };
-  }, []);
+  const { ref: sectionRef, isInView } = useInView({ threshold: 0.15 });
 
   return (
-    <section id="skills" ref={sectionRef} className="skills-section section-hidden">
+    <section
+      id="skills"
+      ref={sectionRef}
+      className={`skills-section ${isInView ? 'section-visible' : 'section-hidden'}`}
+    >
       <div className="container">
         <h2 className="section-title">Technical Skills</h2>
 

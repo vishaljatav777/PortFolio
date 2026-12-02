@@ -3,13 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "description": "Full-Stack Portfolio Application for Vishal Jatav",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
     "build": "npm --prefix frontend run build",
     "start:backend": "npm --prefix backend start",
     "seed:backend": "npm --prefix backend run seed",
-    "lint": "npm --prefix frontend run lint"
+    "lint": "npm --prefix frontend run lint && npm --prefix backend run lint",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint:backend": "npm --prefix backend run lint",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test"
   },
   "keywords": [
     "portfolio",

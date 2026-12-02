@@ -1,29 +1,57 @@
 import { Contact } from '../models/Contact.js';
 import { isDbConnected } from '../config/db.js';
 import { sendContactNotification } from './emailService.js';
+import { AppError } from '../utils/AppError.js';
 import { logger } from '../utils/logger.js';
 
 export async function processContactMessage(validatedData, ipAddress = '') {
+  if (validatedData?.isSpam) {
+    logger.info('Honeypot triggered on contact submission; skipping persistence and email.');
+    return {
+      success: true,
+      message: 'Thank you! Your message has been received successfully.',
+      id: null,
+    };
+  }
+
+  const { name, email, message } = validatedData;
   let savedContact = null;
 
   if (isDbConnected()) {
     try {
       savedContact = await Contact.create({
-        ...validatedData,
+        name,
+        email,
+        message,
         ipAddress,
       });
       logger.info(`Contact message saved to database with ID: ${savedContact._id}`);
     } catch (err) {
-      logger.warn('Failed to save contact to MongoDB, proceeding:', err.message);
+      logger.error('Failed to save contact to MongoDB:', err.message);
     }
-  } else {
-    logger.info(`Received contact inquiry from ${validatedData.name} <${validatedData.email}>`);
   }
 
-  // Attempt email notification in background
-  sendContactNotification(validatedData).catch((err) => {
-    logger.error('Background notification error:', err.message);
-  });
+  // If persisted in DB, dispatch email in background and record delivery status
+  if (savedContact) {
+    sendContactNotification({ name, email, message })
+      .then((sent) =>
+        Contact.findByIdAndUpdate(savedContact._id, {
+          emailSent: Boolean(sent),
+          emailError: sent ? '' : 'SMTP unconfigured or delivery failed',
+        })
+      )
+      .catch((err) => {
+        logger.error('Background notification/status update error:', err.message);
+      });
+  } else {
+    const emailDelivered = await sendContactNotification({ name, email, message });
+    if (!emailDelivered) {
+      throw new AppError(
+        'Contact service is temporarily unavailable. Please try again later or email directly.',
+        503
+      );
+    }
+  }
 
   return {
     success: true,
