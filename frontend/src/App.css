@@ -7,3 +7,27 @@
 main {
   flex: 1;
 }
+
+.main-content:focus {
+  outline: none;
+}
+
+.route-transition {
+  animation: routeFadeIn 0.25s ease-out;
+}
+
+@keyframes routeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.standalone-page > section:first-child {
+  padding-top: calc(var(--header-height) + 3.5rem);
+  min-height: calc(100vh - var(--header-height) - 120px);
+}

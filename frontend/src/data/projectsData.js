@@ -7,6 +7,7 @@ export const projectsData = [
     tags: ['HTML', 'CSS', 'JavaScript'],
     liveLink: 'https://vishaljatav777.github.io/Calculator/',
     codeLink: 'https://github.com/vishaljatav777/Calculator',
+    featured: true,
   },
   {
     id: 'portfolio-website',
@@ -16,6 +17,7 @@ export const projectsData = [
     tags: ['React', 'CSS3', 'JavaScript', 'Vite', 'Express'],
     liveLink: 'https://port-folio-pi-six.vercel.app/',
     codeLink: 'https://github.com/vishaljatav777/PortFolio.git',
+    featured: true,
   },
   {
     id: 'weather-app',
@@ -25,6 +27,7 @@ export const projectsData = [
     tags: ['React.js', 'API', 'JavaScript'],
     liveLink: '',
     codeLink: 'https://github.com/vishaljatav777/Weather-App.git',
+    featured: true,
   },
   {
     id: 'board-sharing',
@@ -34,6 +37,7 @@ export const projectsData = [
     tags: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Socket.IO'],
     liveLink: '',
     codeLink: '',
+    featured: false,
   },
   {
     id: 'elearning',
@@ -43,6 +47,7 @@ export const projectsData = [
     tags: ['React.js', 'MySQL', 'Node.js', 'Express.js'],
     liveLink: '',
     codeLink: '',
+    featured: true,
   },
   {
     id: 'task-management',
@@ -52,6 +57,7 @@ export const projectsData = [
     tags: ['HTML5', 'CSS3', 'JavaScript'],
     liveLink: '',
     codeLink: '',
+    featured: false,
   },
 ];
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { Projects } from '../sections/Projects';
 import * as projectService from '../services/projectService';
 
@@ -19,6 +19,7 @@ describe('Projects', () => {
         image: '/projects/calculator.webp',
         liveLink: 'https://example.com',
         codeLink: 'https://github.com/example',
+        featured: true,
       },
     ]);
 
@@ -29,6 +30,25 @@ describe('Projects', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Simple Calculator (API)')).toBeInTheDocument();
+    });
+  });
+
+  it('supports featured filtering, empty state, and error retry', async () => {
+    const spy = vi
+      .spyOn(projectService, 'fetchProjects')
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValueOnce([]);
+
+    render(<Projects showFilters />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unable to refresh live projects/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Featured (4)' }));
+    expect(screen.getByRole('button', { name: 'Featured (4)' })).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledTimes(2);
+      expect(screen.getByText(/No projects match this view right now/i)).toBeInTheDocument();
     });
   });
 });

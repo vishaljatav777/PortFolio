@@ -20,7 +20,7 @@ export function Hero() {
           </p>
 
           <div className="hero-cta">
-            <Button variant="primary" href="#projects">
+            <Button variant="primary" to="/projects">
               View My Work
             </Button>
             <Button variant="secondary" href={RESUME_URL} download="Vishal_Jatav_Resume.pdf">

@@ -3,11 +3,12 @@ import { FaGraduationCap } from 'react-icons/fa';
 import { educationData } from '../data/educationData';
 import './Education.css';
 
-export function Education() {
+export function Education({ headingTag = 'h2' }) {
+  const Heading = headingTag;
   return (
     <section id="education" className="education-section">
       <div className="container">
-        <h2 className="section-title">Education</h2>
+        <Heading className="section-title">Education</Heading>
 
         <div className="education-timeline">
           {educationData.map((edu, index) => (

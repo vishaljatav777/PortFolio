@@ -4,7 +4,7 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!assets/|projects/|Resume\\.pdf|favicon\\.svg).*)",
+      "source": "/((?!assets/|projects/|Resume\\.pdf|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],

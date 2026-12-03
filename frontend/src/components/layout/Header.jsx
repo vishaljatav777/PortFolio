@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa';
 import { NAV_LINKS } from '../../constants';
 import './Header.css';
@@ -6,7 +7,6 @@ import './Header.css';
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('#home');
   const headerRef = useRef(null);
 
   useEffect(() => {
@@ -16,30 +16,6 @@ export function Header() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return undefined;
-
-    const sectionElements = NAV_LINKS
-      .map((link) => document.getElementById(link.href.slice(1)))
-      .filter(Boolean);
-
-    if (sectionElements.length === 0) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`);
-          }
-        }
-      },
-      { rootMargin: '-40% 0px -50% 0px', threshold: 0 }
-    );
-
-    sectionElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -72,9 +48,9 @@ export function Header() {
   return (
     <header ref={headerRef} className={`header ${scrolled ? 'header-scrolled' : ''}`}>
       <div className="header-container">
-        <a href="#home" className="header-logo" onClick={handleLinkClick}>
+        <Link to="/" className="header-logo" onClick={handleLinkClick} aria-label="Vishal Jatav Home">
           <h1>VJ<span>.</span></h1>
-        </a>
+        </Link>
 
         <nav
           id="primary-navigation"
@@ -82,21 +58,18 @@ export function Header() {
           aria-label="Primary"
         >
           <ul className="nav-links">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href;
-              return (
-                <li key={link.href} className="nav-item">
-                  <a
-                    href={link.href}
-                    onClick={handleLinkClick}
-                    className={`nav-link ${isActive ? 'active' : ''}`}
-                    aria-current={isActive ? 'location' : undefined}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
+            {NAV_LINKS.map((link) => (
+              <li key={link.path} className="nav-item">
+                <NavLink
+                  to={link.path}
+                  end={link.path === '/'}
+                  onClick={handleLinkClick}
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 

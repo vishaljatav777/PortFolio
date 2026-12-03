@@ -1,20 +1,20 @@
 # Current Task
 
 ## Active Phase
-- **Phase:** Post-Deployment Cleanup & Security Hardening (Completed)
-- **Next Phase:** Push & Verify Production
+- **Phase:** Multi-Page React Router Upgrade (Phases 1–5 Complete)
+- **Next Phase:** Commit, Push & Verify Live Multi-Page Routes
 
 ## Task Objective
-Maintain a single root `.env` / `.env.example`, remove duplicate `frontend/` config/doc files, move `vercel.json` to `frontend/vercel.json`, and strip hardcoded API URLs/route maps from source code.
+Convert the single-page hash-link portfolio into a multi-page React Router SPA with dedicated page content, accessible UX states, and per-route SEO metadata.
 
 ## Files Involved
-- `.gitignore`, `.env.example`, `README.md`, `frontend/vercel.json`, `frontend/vite.config.js`
-- `frontend/src/{constants/index.js,services/api.js,services/projectService.js,sections/Contact.css,test/helpers.test.js}`
-- `backend/src/{config/env.js,app.js,controllers/healthController.js,services/emailService.js}`
-- `backend/tests/integration/api.test.js`
+- `frontend/src/{App.jsx,App.css,constants/index.js,hooks/usePageMeta.js}`
+- `frontend/src/components/{common/Button.jsx,layout/Header.jsx,layout/Layout.jsx}`
+- `frontend/src/pages/*`, `frontend/src/sections/*`, `frontend/src/test/*`
+- `frontend/{index.html,vercel.json,public/robots.txt,public/sitemap.xml}`
 
 ## Current Implementation Status
-- Single root `.env` wiring (`envDir: '..'` in Vite, root `.env` in Express) and API info cleanup implemented.
+- Phases 1–5 complete; awaiting user approval to commit/push and verify all 7 routes on live Vercel deployment.
 
 ## Next Recommended Task
-Commit and push changes to `origin/main` (upon user approval), then confirm Render env vars (`NODE_ENV=production`, `CORS_ORIGIN`, `MONGODB_URI`) and Vercel `VITE_API_URL`.
+Upon user approval, commit and push changes to `origin/main` so Vercel deploys the multi-page routes, then verify direct URL access and refresh for `/`, `/about`, `/education`, `/skills`, `/projects`, `/achievements`, `/contact`, and `404` on `https://port-folio-psi-coral.vercel.app/`.

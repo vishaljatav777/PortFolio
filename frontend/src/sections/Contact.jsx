@@ -8,7 +8,8 @@ import './Contact.css';
 
 const INITIAL_FORM_DATA = { name: '', email: '', message: '', website: '' };
 
-export function Contact() {
+export function Contact({ headingTag = 'h2' }) {
+  const Heading = headingTag;
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
@@ -59,7 +60,7 @@ export function Contact() {
   return (
     <section id="contact" className="contact-section">
       <div className="container">
-        <h2 className="section-title">Get In Touch</h2>
+        <Heading className="section-title">Get In Touch</Heading>
 
         <div className="contact-container">
           <div className="contact-info">

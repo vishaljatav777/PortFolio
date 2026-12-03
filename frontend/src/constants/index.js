@@ -11,12 +11,65 @@ export function normalizeApiBaseUrl(rawUrl) {
 export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 export const RESUME_URL = import.meta.env.VITE_RESUME_URL || '/Resume.pdf';
 
+export const SITE_URL = 'https://port-folio-psi-coral.vercel.app';
+
 export const NAV_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Education', href: '#education' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Achievements', href: '#achievements' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', path: '/' },
+  { label: 'About', path: '/about' },
+  { label: 'Education', path: '/education' },
+  { label: 'Skills', path: '/skills' },
+  { label: 'Projects', path: '/projects' },
+  { label: 'Achievements', path: '/achievements' },
+  { label: 'Contact', path: '/contact' },
 ];
+
+export const ROUTE_META = {
+  '/': {
+    title: 'Vishal Jatav | Full-Stack Web Developer Portfolio',
+    description:
+      'Portfolio of Vishal Jatav, Full-Stack Web Developer and MCA candidate at MANIT Bhopal specializing in React, Node.js, Express, and MongoDB.',
+    canonicalPath: '/',
+  },
+  '/about': {
+    title: 'About | Vishal Jatav',
+    description:
+      'Learn about Vishal Jatav, background in computer science, MCA studies at MANIT Bhopal, and full-stack software engineering goals.',
+    canonicalPath: '/about',
+  },
+  '/education': {
+    title: 'Education | Vishal Jatav',
+    description:
+      'Academic qualifications and computer science coursework of Vishal Jatav, including MCA at MANIT Bhopal.',
+    canonicalPath: '/education',
+  },
+  '/skills': {
+    title: 'Technical Skills | Vishal Jatav',
+    description:
+      'Programming languages, web technologies, frameworks, databases, and engineering tools used by Vishal Jatav.',
+    canonicalPath: '/skills',
+  },
+  '/projects': {
+    title: 'Projects | Vishal Jatav',
+    description:
+      'Full-stack and frontend software engineering projects built by Vishal Jatav with React, Node.js, Express, MongoDB, and MySQL.',
+    canonicalPath: '/projects',
+  },
+  '/achievements': {
+    title: 'Achievements | Vishal Jatav',
+    description:
+      'Certifications, technical competitions, and cloud milestones achieved by Vishal Jatav.',
+    canonicalPath: '/achievements',
+  },
+  '/contact': {
+    title: 'Contact | Vishal Jatav',
+    description:
+      'Get in touch with Vishal Jatav for software engineering roles, internships, or project collaborations.',
+    canonicalPath: '/contact',
+  },
+};
+
+export const NOT_FOUND_META = {
+  title: 'Page Not Found | Vishal Jatav',
+  description: 'The requested page could not be found on Vishal Jatav Portfolio.',
+  robots: 'noindex, nofollow',
+};

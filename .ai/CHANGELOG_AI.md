@@ -1,5 +1,11 @@
 # AI Changelog
 
+## 2026-12-03 — Multi-Page React Router Upgrade (Phases 1–5)
+- **Task:** Converted the single-page portfolio into a 7-route multi-page React Router application (`/`, `/about`, `/education`, `/skills`, `/projects`, `/achievements`, `/contact`, plus custom `404`), separated `HomePage` into Hero + Engineering Focus + 3-project preview + CTA, added filter/loading/empty/retry states on `Projects`, accessible route transitions & focus restoration in `Layout`, and per-route SEO/canonical metadata (`usePageMeta`, `robots.txt`, `sitemap.xml`).
+- **Files Created/Modified:** `frontend/package.json`, `frontend/package-lock.json`, `frontend/index.html`, `frontend/vercel.json`, `frontend/public/{robots.txt,sitemap.xml}`, `frontend/src/{App.jsx,App.css,constants/index.js}`, `frontend/src/components/{common/Button.jsx,layout/Header.jsx,layout/Layout.jsx}`, `frontend/src/hooks/usePageMeta.js`, `frontend/src/pages/*`, `frontend/src/sections/{About.jsx,Education.jsx,Skills.jsx,Projects.jsx,Projects.css,Achievements.jsx,Contact.jsx,Hero.jsx}`, `frontend/src/data/projectsData.js`, `frontend/src/test/{Header.test.jsx,Projects.test.jsx,AppRoutes.test.jsx}`, `.ai/*`.
+- **Checks Executed:** `frontend/vercel.json` valid JSON; `npm run lint` (`frontend` + `backend` passed); `npm test` (backend `11` passed / `1` skipped because SMTP env is configured, frontend `13/13` passed across `5` files); `npm run build` (`vite build` succeeded in `4.18s`, `100` modules, `index-CDy05DiA.js` `271.40 kB`).
+- **Remaining Issues:** Changes are uncommitted locally; user must approve commit/push and Vercel deploy to verify all 7 live routes on `https://port-folio-psi-coral.vercel.app/`.
+
 ## 2026-12-03 — Single Root .env, Duplicate Cleanup, & Hide API Details in Code
 - **Task:** Consolidated to a single root `.env` / `.env.example`, removed duplicate `frontend/README.md`, `frontend/.gitignore`, `frontend/.env`, and `frontend/.env.example`, moved `vercel.json` to `frontend/vercel.json`, removed hardcoded API URLs/emails/route maps from source code, and normalized `VITE_API_URL` `/api` suffix handling.
 - **Files Created/Modified/Removed:**

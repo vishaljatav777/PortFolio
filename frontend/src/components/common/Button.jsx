@@ -1,9 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import './Button.css';
 
 export function Button({
   children,
   variant = 'primary',
+  to,
   href,
   download,
   target,
@@ -15,6 +17,14 @@ export function Button({
   ...props
 }) {
   const combinedClassName = `btn btn-${variant} ${className}`.trim();
+
+  if (to) {
+    return (
+      <Link to={to} className={combinedClassName} onClick={onClick} {...props}>
+        {children}
+      </Link>
+    );
+  }
 
   if (href) {
     return (

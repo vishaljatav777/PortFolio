@@ -6,7 +6,7 @@ Full-stack personal software engineering portfolio for **Vishal Jatav** (MCA can
 ## Technology Stack & Verified Versions
 - **Runtime / Tooling (local):** Node.js `v24.22.3`, npm `11.10.0`
 - **Frontend (`frontend/package.json`, installed):**
-  - `react`: `19.1.1`, `react-dom`: `19.1.1`
+  - `react`: `19.1.1`, `react-dom`: `19.1.1`, `react-router-dom`: `7.18.7`
   - `vite`: `7.1.2`, `@vitejs/plugin-react`: `5.0.0`
   - `react-icons`: `5.5.0`
   - `eslint`: `9.33.0`, `@eslint/js`: `9.33.0`, `eslint-plugin-react-hooks`: `5.2.0`, `eslint-plugin-react-refresh`: `0.4.20`, `globals`: `16.3.0`
@@ -18,7 +18,7 @@ Full-stack personal software engineering portfolio for **Vishal Jatav** (MCA can
 - **Deployment:** Vercel (`frontend/vercel.json`) configured for `frontend/` with SPA rewrites and security/cache headers; Render Blueprint (`render.yaml`) and Docker (`backend/Dockerfile`) configured for `backend/`; CI pipeline in `.github/workflows/ci.yml`. Local runtime env uses a single root `.env` (loaded by Vite via `envDir: '..'` and by `backend/src/config/env.js`).
 
 ## Architecture Summary
-- **Frontend:** Single-page React application (`HomePage`) composed of `Header`, `Hero`, `About`, `Education`, `Skills`, `Projects`, `Achievements`, `Contact`, `ScrollToTopButton`, and `Footer`. Uses CSS custom properties (`frontend/src/styles/variables.css`) and per-component/section CSS files. Communicates with the backend via native `fetch` in `frontend/src/services/api.js`.
+- **Frontend:** Multi-page React Router SPA (`BrowserRouter` + shared `Layout` with `Header`, `Footer`, `ErrorBoundary`, `ScrollToTopButton`, and `usePageMeta` SEO sync) serving `/`, `/about`, `/education`, `/skills`, `/projects`, `/achievements`, `/contact`, and `*` (`NotFoundPage`). Uses CSS custom properties (`frontend/src/styles/variables.css`) and native `fetch` in `frontend/src/services/api.js`.
 - **Backend:** Layered Express REST API (`server.js` -> `app.js` -> `routes/` -> `controllers/` -> `services/` -> `models/`), with `validators/`, `middleware/` (`rateLimiter.js`, `errorMiddleware.js`), `config/` (`env.js`, `db.js`), and `utils/` (`AppError.js`, `logger.js`).
 
 ## Actual Folder Structure

@@ -2,11 +2,12 @@ import React from 'react';
 import aboutPic from '../assets/images/about-picture.webp';
 import './About.css';
 
-export function About() {
+export function About({ headingTag = 'h2' }) {
+  const Heading = headingTag;
   return (
     <section id="about" className="about-section">
       <div className="container">
-        <h2 className="section-title">About Me</h2>
+        <Heading className="section-title">About Me</Heading>
 
         <div className="about-container">
           <div className="about-image-wrapper">

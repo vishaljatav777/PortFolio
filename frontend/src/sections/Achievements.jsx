@@ -2,11 +2,12 @@ import React from 'react';
 import { achievementsData } from '../data/achievementsData';
 import './Achievements.css';
 
-export function Achievements() {
+export function Achievements({ headingTag = 'h2' }) {
+  const Heading = headingTag;
   return (
     <section id="achievements" className="achievements-section">
       <div className="container">
-        <h2 className="section-title">My Achievements</h2>
+        <Heading className="section-title">My Achievements</Heading>
 
         <div className="achievements-timeline">
           {achievementsData.map((item, index) => {

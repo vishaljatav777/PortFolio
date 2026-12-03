@@ -4,11 +4,11 @@ Only verified file paths are documented here. Update this file whenever files ar
 
 ## App Shell & Global Design System
 - Entry point: `frontend/src/main.jsx`
-- Root component & layout: `frontend/src/App.jsx`, `frontend/src/App.css`
-- Page composition: `frontend/src/pages/HomePage.jsx`
-- HTML & meta tags: `frontend/index.html`
+- Root router & layout: `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/components/layout/Layout.jsx`
+- Routed pages: `frontend/src/pages/{HomePage.jsx,HomePage.css,AboutPage.jsx,EducationPage.jsx,SkillsPage.jsx,ProjectsPage.jsx,AchievementsPage.jsx,ContactPage.jsx,NotFoundPage.jsx,NotFoundPage.css}`
+- HTML, SEO & meta tags: `frontend/index.html`, `frontend/src/hooks/usePageMeta.js`, `frontend/public/{robots.txt,sitemap.xml}`
 - Design tokens & base CSS: `frontend/src/styles/variables.css`, `frontend/src/styles/index.css`
-- App constants & env reads: `frontend/src/constants/index.js`
+- App constants, route metadata & env reads: `frontend/src/constants/index.js`
 
 ## Navbar / Header
 - Component & styles: `frontend/src/components/layout/Header.jsx`, `frontend/src/components/layout/Header.css`

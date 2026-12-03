@@ -1,26 +1,40 @@
 import React from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { Header } from './components/layout/Header';
-import { Footer } from './components/layout/Footer';
-import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { EducationPage } from './pages/EducationPage';
+import { SkillsPage } from './pages/SkillsPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { AchievementsPage } from './pages/AchievementsPage';
+import { ContactPage } from './pages/ContactPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import './App.css';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/education" element={<EducationPage />} />
+        <Route path="/skills" element={<SkillsPage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/achievements" element={<AchievementsPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
 
 export function App() {
   return (
-    <div className="portfolio-app">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      <Header />
-      <main id="main-content">
-        <ErrorBoundary>
-          <HomePage />
-        </ErrorBoundary>
-      </main>
-      <Footer />
+    <BrowserRouter>
+      <AppRoutes />
       <Analytics />
-    </div>
+    </BrowserRouter>
   );
 }
 

@@ -3,17 +3,19 @@ import { skillCategories } from '../data/skillsData';
 import { useInView } from '../hooks/useInView';
 import './Skills.css';
 
-export function Skills() {
+export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
+  const Heading = headingTag;
   const { ref: sectionRef, isInView } = useInView({ threshold: 0.15 });
+  const visibilityClass = !animateOnScroll || isInView ? 'section-visible' : 'section-hidden';
 
   return (
     <section
       id="skills"
       ref={sectionRef}
-      className={`skills-section ${isInView ? 'section-visible' : 'section-hidden'}`}
+      className={`skills-section ${visibilityClass}`}
     >
       <div className="container">
-        <h2 className="section-title">Technical Skills</h2>
+        <Heading className="section-title">Technical Skills</Heading>
 
         <div className="skills-grid">
           {skillCategories.map((category, index) => (
