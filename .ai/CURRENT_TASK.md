@@ -1,19 +1,20 @@
 # Current Task
 
 ## Active Phase
-- **Phase:** Phase 10 — Deployment and Documentation (Completed)
-- **Next Phase:** All Phases (1–10) Complete
+- **Phase:** Post-Deployment Cleanup & Security Hardening (Completed)
+- **Next Phase:** Push & Verify Production
 
 ## Task Objective
-Finalize production deployment manifests, CI workflow, repository documentation, final verification, and project memory.
+Maintain a single root `.env` / `.env.example`, remove duplicate `frontend/` config/doc files, move `vercel.json` to `frontend/vercel.json`, and strip hardcoded API URLs/route maps from source code.
 
 ## Files Involved
-- `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml`, `.github/workflows/ci.yml`
-- `package.json`, `backend/package.json`, `frontend/package.json`
-- `README.md`, `frontend/README.md`, `backend/README.md`
+- `.gitignore`, `.env.example`, `README.md`, `frontend/vercel.json`, `frontend/vite.config.js`
+- `frontend/src/{constants/index.js,services/api.js,services/projectService.js,sections/Contact.css,test/helpers.test.js}`
+- `backend/src/{config/env.js,app.js,controllers/healthController.js,services/emailService.js}`
+- `backend/tests/integration/api.test.js`
 
 ## Current Implementation Status
-- Phases 1–10: Completed.
+- Single root `.env` wiring (`envDir: '..'` in Vite, root `.env` in Express) and API info cleanup implemented.
 
 ## Next Recommended Task
-Review `git status` / `git diff` and, when ready, commit and push changes, configure `VITE_API_URL` on Vercel and `MONGODB_URI`/`CORS_ORIGIN`/`SMTP_*` on Render (or Docker host), and optionally run `npm run seed:backend` against MongoDB Atlas.
+Commit and push changes to `origin/main` (upon user approval), then confirm Render env vars (`NODE_ENV=production`, `CORS_ORIGIN`, `MONGODB_URI`) and Vercel `VITE_API_URL`.

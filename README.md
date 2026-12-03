@@ -43,6 +43,7 @@ portfolio/
 │   │   └── main.jsx
 │   ├── index.html                # Preconnect fonts, SEO, OpenGraph & JSON-LD metadata
 │   ├── package.json
+│   ├── vercel.json               # Vercel frontend build, SPA rewrites, CSP & cache headers
 │   └── vite.config.js
 │
 ├── backend/                      # ⚙️ Server Application (Node.js, Express REST API)
@@ -69,7 +70,6 @@ portfolio/
 ├── .gitignore                    # Comprehensive Git ignore rules
 ├── package.json                  # Root monorepo runner scripts
 ├── render.yaml                   # Render backend service Blueprint
-├── vercel.json                   # Vercel frontend build, CSP & cache headers
 ├── LICENSE                       # Apache License 2.0
 └── README.md                     # Project documentation
 ```
@@ -80,7 +80,7 @@ portfolio/
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Returns server health status, uptime, and database state |
+| `GET` | `/api/health` | Returns server health status and database state |
 | `GET` | `/api/projects` | Retrieves all portfolio projects (MongoDB or fallback data) |
 | `GET` | `/api/projects/:id` | Retrieves a single project by slug `id` or MongoDB `_id` |
 | `POST` | `/api/contact` | Validates/sanitizes message, saves to MongoDB and/or sends SMTP email (`201` on success, `503` if both unavailable) |
@@ -160,7 +160,7 @@ npm run build
 
 ## 🚀 Production Deployment
 
-- **Frontend (Vercel):** Configured via [`vercel.json`](vercel.json) with security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`) and asset caching. Set `VITE_API_URL` in Vercel Project Settings to your deployed backend `/api` URL.
+- **Frontend (Vercel):** Configured via [`frontend/vercel.json`](frontend/vercel.json) with SPA rewrites, security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`), and asset caching (with Vercel **Root Directory** set to `frontend`). Set `VITE_API_URL` in Vercel Project Settings to your deployed backend URL.
 - **Backend (Render / Docker):** Configured via [`render.yaml`](render.yaml) and [`backend/Dockerfile`](backend/Dockerfile). Set `MONGODB_URI`, `CORS_ORIGIN` (e.g. `https://port-folio-pi-six.vercel.app`), and optional `SMTP_*` variables on the backend host.
 
 ---

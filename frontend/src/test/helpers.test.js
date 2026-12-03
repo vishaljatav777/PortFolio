@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { CONTACT_LIMITS, validateContactForm, validateEmail } from '../utils/helpers';
+import { normalizeApiBaseUrl } from '../constants';
+
+describe('normalizeApiBaseUrl', () => {
+  it('appends /api when omitted and strips trailing slashes', () => {
+    expect(normalizeApiBaseUrl('https://api.example.com')).toBe('https://api.example.com/api');
+    expect(normalizeApiBaseUrl('https://api.example.com/')).toBe('https://api.example.com/api');
+    expect(normalizeApiBaseUrl('https://api.example.com/api/')).toBe('https://api.example.com/api');
+    expect(normalizeApiBaseUrl('')).toBe('');
+  });
+});
 
 describe('validateEmail', () => {
   it('accepts valid email addresses and rejects malformed or overly long ones', () => {

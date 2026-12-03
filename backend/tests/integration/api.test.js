@@ -6,12 +6,13 @@ import { isDbConnected } from '../../src/config/db.js';
 import { isSmtpConfigured } from '../../src/services/emailService.js';
 
 describe('Portfolio REST API', () => {
-  it('GET / returns API metadata without unimplemented docs link', async () => {
+  it('GET / returns minimal ok status without exposing API route map', async () => {
     const res = await request(app).get('/');
     assert.equal(res.status, 200);
-    assert.equal(res.body.name, 'Vishal Jatav Portfolio API');
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.status, 'ok');
+    assert.equal(res.body.endpoints, undefined);
     assert.equal(res.body.documentation, undefined);
-    assert.ok(res.body.endpoints.health);
   });
 
   it('GET /api/health returns healthy status payload', async () => {

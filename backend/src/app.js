@@ -55,22 +55,17 @@ app.use('/api', apiRateLimiter);
 // Mount API routes
 app.use('/api', apiRouter);
 
-// Root Health / Info endpoint
+// Root Health / Status endpoint (without exposing internal route map)
 app.get('/', (req, res) => {
   res.status(200).json({
-    name: 'Vishal Jatav Portfolio API',
-    version: '1.0.0',
-    endpoints: {
-      health: '/api/health',
-      projects: '/api/projects',
-      contact: '/api/contact (POST)',
-    },
+    success: true,
+    status: 'ok',
   });
 });
 
 // 404 Route Handler
 app.all('*', (req, res, next) => {
-  next(new AppError(`Cannot find endpoint ${req.method} ${req.originalUrl} on this server`, 404));
+  next(new AppError('Resource not found', 404));
 });
 
 // Centralized Error Handling Middleware

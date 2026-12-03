@@ -50,10 +50,12 @@ export async function sendContactNotification({ name, email, message }) {
   try {
     const transporter = getTransporter();
 
+    const recipient = config.smtp.to || config.smtp.user;
+
     await transporter.sendMail({
       from: `"Portfolio Contact" <${config.smtp.user}>`,
       replyTo: safeReplyTo,
-      to: config.smtp.to,
+      to: recipient,
       subject: `New Portfolio Message from ${safeSubjectName}`,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       html: `

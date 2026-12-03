@@ -162,6 +162,8 @@ a.info-value:hover {
   width: 1px;
   height: 1px;
   overflow: hidden;
+  user-select: none;
+  pointer-events: none;
 }
 
 @media (max-width: 850px) {

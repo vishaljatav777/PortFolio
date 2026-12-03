@@ -15,10 +15,7 @@ export async function fetchProjects() {
       }));
     }
     return projectsData;
-  } catch (error) {
-    if (import.meta.env.DEV) {
-      console.warn('Backend /api/projects unavailable, using fallback project data:', error.message);
-    }
+  } catch {
     return projectsData;
   }
 }

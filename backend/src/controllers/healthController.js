@@ -5,9 +5,7 @@ export function getHealth(req, res) {
     success: true,
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
     database: isDbConnected() ? 'connected' : 'disconnected',
-    environment: process.env.NODE_ENV || 'development',
   });
 }
 

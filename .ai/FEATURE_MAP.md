@@ -75,4 +75,4 @@ Only verified file paths are documented here. Update this file whenever files ar
 - Root scripts: `package.json`
 - Frontend build, lint & tests: `frontend/package.json`, `frontend/vite.config.js`, `frontend/eslint.config.js`, `frontend/src/test/{setup.js,helpers.test.js,Header.test.jsx,Projects.test.jsx,Contact.test.jsx}`
 - Backend manifest & tests: `backend/package.json`, `backend/package-lock.json`, `backend/eslint.config.js`, `backend/tests/unit/sanitizeAndValidator.test.js`, `backend/tests/integration/api.test.js`
-- Hosting, CI & git ignore: `vercel.json`, `render.yaml`, `backend/Dockerfile`, `backend/.dockerignore`, `.github/workflows/ci.yml`, `frontend/public/favicon.svg`, `.gitignore`, `frontend/.gitignore`, `.env.example`, `frontend/.env.example`
+- Hosting, CI & git ignore: `frontend/vercel.json`, `render.yaml`, `backend/Dockerfile`, `backend/.dockerignore`, `.github/workflows/ci.yml`, `frontend/public/favicon.svg`, `.gitignore`, `.env.example`

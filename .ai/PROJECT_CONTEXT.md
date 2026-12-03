@@ -15,7 +15,7 @@ Full-stack personal software engineering portfolio for **Vishal Jatav** (MCA can
   - `express`: `^4.19.2`, `mongoose`: `^8.3.1`, `cors`: `^2.8.5`, `helmet`: `^7.1.0`, `express-rate-limit`: `^7.2.0`, `dotenv`: `^16.4.5`, `nodemailer`: `^6.9.13`
   - Dev: `eslint`, `@eslint/js`, `globals` (`backend/eslint.config.js`)
 - **Database:** MongoDB (via Mongoose ODM) with in-memory fallback for `GET /api/projects` (`backend/src/constants/projects.js`)
-- **Deployment:** Vercel (`vercel.json`) configured for `frontend/` with security/cache headers; Render Blueprint (`render.yaml`) and Docker (`backend/Dockerfile`) configured for `backend/`; CI pipeline in `.github/workflows/ci.yml`.
+- **Deployment:** Vercel (`frontend/vercel.json`) configured for `frontend/` with SPA rewrites and security/cache headers; Render Blueprint (`render.yaml`) and Docker (`backend/Dockerfile`) configured for `backend/`; CI pipeline in `.github/workflows/ci.yml`. Local runtime env uses a single root `.env` (loaded by Vite via `envDir: '..'` and by `backend/src/config/env.js`).
 
 ## Architecture Summary
 - **Frontend:** Single-page React application (`HomePage`) composed of `Header`, `Hero`, `About`, `Education`, `Skills`, `Projects`, `Achievements`, `Contact`, `ScrollToTopButton`, and `Footer`. Uses CSS custom properties (`frontend/src/styles/variables.css`) and per-component/section CSS files. Communicates with the backend via native `fetch` in `frontend/src/services/api.js`.
@@ -57,19 +57,18 @@ Portfolio/
 │   │   ├── App.css
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   ├── .env.example
-│   ├── .gitignore
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
+│   ├── vercel.json
 │   └── vite.config.js
 ├── .env.example
 ├── .gitignore
 ├── LICENSE
 ├── package.json
 ├── README.md
-└── vercel.json
+└── render.yaml
 ```
 
 ## Coding Conventions

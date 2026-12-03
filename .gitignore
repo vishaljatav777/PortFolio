@@ -5,6 +5,7 @@ backend/node_modules/
 
 # Production builds
 dist/
+dist-ssr/
 frontend/dist/
 build/
 
@@ -12,11 +13,10 @@ build/
 .env
 .env.local
 .env.*.local
+*.local
 frontend/.env
 backend/.env
 !.env.example
-!frontend/.env.example
-!backend/.env.example
 
 # Logs
 logs/

@@ -4,6 +4,10 @@ import { API_BASE_URL } from '../constants';
  * Generic API request wrapper with timeout and error parsing
  */
 export async function apiClient(endpoint, options = {}) {
+  if (!API_BASE_URL) {
+    throw new Error('Service is currently unavailable.');
+  }
+
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
   const defaultHeaders = {

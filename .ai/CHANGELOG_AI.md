@@ -1,5 +1,16 @@
 # AI Changelog
 
+## 2026-12-03 — Single Root .env, Duplicate Cleanup, & Hide API Details in Code
+- **Task:** Consolidated to a single root `.env` / `.env.example`, removed duplicate `frontend/README.md`, `frontend/.gitignore`, `frontend/.env`, and `frontend/.env.example`, moved `vercel.json` to `frontend/vercel.json`, removed hardcoded API URLs/emails/route maps from source code, and normalized `VITE_API_URL` `/api` suffix handling.
+- **Files Created/Modified/Removed:**
+  - Removed: `frontend/.env`, `frontend/.env.example`, `frontend/README.md`, `frontend/.gitignore`
+  - Moved: `vercel.json` -> `frontend/vercel.json`
+  - Modified: `.gitignore`, `README.md`, `frontend/vite.config.js`, `frontend/src/constants/index.js`, `frontend/src/services/{api.js,projectService.js}`, `frontend/src/sections/Contact.css`, `frontend/src/test/helpers.test.js`, `backend/src/config/env.js`, `backend/src/app.js`, `backend/src/controllers/healthController.js`, `backend/src/services/emailService.js`, `backend/tests/integration/api.test.js`, `.ai/*`
+- **Reason for Change:** User requested a single `.env` outside `frontend/` and `backend/`, zero API metadata/hardcoded endpoints in code, and removal of duplicate files.
+- **Important Decisions:** Parsed only `VITE_*` keys from root `.env` in `frontend/vite.config.js` (`readRootViteEnv`) instead of `envDir: '..'` / `loadEnv` so backend `NODE_ENV=development` never forces React into dev-mode builds.
+- **Checks Executed:** `npm run lint` (`frontend` + `backend` passed), `npm test` (backend `11` passed / `1` skipped because SMTP is configured in `.env`, frontend `8/8` passed across `4` files), and `npm run build` (`vite build` succeeded in `5.51s`, `index-usbnbIou.js` `224.61 kB`, `hasDevWarning: false`).
+- **Remaining Issues:** Changes are uncommitted locally; user should push when ready and ensure Render has `NODE_ENV=production`, `CORS_ORIGIN`, and `MONGODB_URI`.
+
 ## 2026-12-02 — Fix Vercel Build Configuration (`vercel.json`)
 - **Task:** Fixed Vercel `BUILD_UTILS_SPAWN_1` (`cd: frontend: No such file or directory`) when deploying with Vercel `Root Directory: frontend`, and added SPA fallback `rewrites`.
 - **Files Modified:** `vercel.json`, `.ai/CHANGELOG_AI.md`.
