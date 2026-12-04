@@ -1,5 +1,5 @@
 import React from 'react';
-import { ErrorPage } from './ErrorPage';
+import { ErrorPage } from '../errors/ErrorPage';
 
 /**
  * Top-level error boundary to prevent unhandled React rendering errors

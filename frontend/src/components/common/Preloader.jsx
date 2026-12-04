@@ -126,6 +126,7 @@ export function Preloader({ onComplete }) {
       className={`preloader-overlay ${phase === 'exiting' ? 'preloader-exiting' : ''}`}
       role="status"
       aria-live="polite"
+      aria-busy={phase === 'transforming'}
       aria-label="Loading portfolio"
     >
       <div className="preloader-grid" aria-hidden="true" />

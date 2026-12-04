@@ -1,9 +1,17 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaExpand, FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
 import { projectsData } from '../data/projectsData';
 import { fetchProjects } from '../services/projectService';
 import { useInView } from '../hooks/useInView';
 import { Button } from '../components/common/Button';
+import {
+  AnimatedContent,
+  GlareHover,
+  Magnet,
+  ScrollReveal,
+  TiltedCard,
+} from '../components/animations';
+import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
 import './Projects.css';
 
 export function Projects({
@@ -19,6 +27,8 @@ export function Projects({
   const { ref: sectionRef, isInView } = useInView({ threshold: 0.1 });
   const [projects, setProjects] = useState(projectsData);
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'featured'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [previewProject, setPreviewProject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -54,9 +64,23 @@ export function Projects({
 
   const visibleProjects = useMemo(() => {
     const filterFeatured = featuredOnly || activeFilter === 'featured';
-    const filtered = filterFeatured ? projects.filter((project) => project.featured) : projects;
+    const byCategory = filterFeatured
+      ? projects.filter((project) => project.featured)
+      : projects;
+
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const filtered = normalizedQuery
+      ? byCategory.filter(
+          (project) =>
+            project.title.toLowerCase().includes(normalizedQuery) ||
+            project.description.toLowerCase().includes(normalizedQuery) ||
+            (Array.isArray(project.tags) &&
+              project.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery)))
+        )
+      : byCategory;
+
     return typeof limit === 'number' && limit > 0 ? filtered.slice(0, limit) : filtered;
-  }, [projects, featuredOnly, activeFilter, limit]);
+  }, [projects, featuredOnly, activeFilter, searchQuery, limit]);
 
   const visibilityClass = !animateOnScroll || isInView ? 'section-visible' : 'section-hidden';
 
@@ -67,26 +91,41 @@ export function Projects({
       className={`projects-section ${visibilityClass}`}
     >
       <div className="container">
-        <Heading className="section-title">{title}</Heading>
+        <ScrollReveal yOffset={16}>
+          <Heading className="section-title">{title}</Heading>
+        </ScrollReveal>
 
         {showFilters && (
-          <div className="projects-toolbar" role="group" aria-label="Filter projects">
-            <button
-              type="button"
-              className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
-              aria-pressed={activeFilter === 'all'}
-              onClick={() => setActiveFilter('all')}
-            >
-              All ({projects.length})
-            </button>
-            <button
-              type="button"
-              className={`filter-btn ${activeFilter === 'featured' ? 'active' : ''}`}
-              aria-pressed={activeFilter === 'featured'}
-              onClick={() => setActiveFilter('featured')}
-            >
-              Featured ({projects.filter((project) => project.featured).length})
-            </button>
+          <div className="projects-controls">
+            <div className="projects-toolbar" role="group" aria-label="Filter projects">
+              <button
+                type="button"
+                className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
+                aria-pressed={activeFilter === 'all'}
+                onClick={() => setActiveFilter('all')}
+              >
+                All ({projects.length})
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${activeFilter === 'featured' ? 'active' : ''}`}
+                aria-pressed={activeFilter === 'featured'}
+                onClick={() => setActiveFilter('featured')}
+              >
+                Featured ({projects.filter((project) => project.featured).length})
+              </button>
+            </div>
+
+            <div className="projects-search-wrap">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search by project or tech..."
+                aria-label="Search projects"
+                className="projects-search-input"
+              />
+            </div>
           </div>
         )}
 
@@ -112,8 +151,14 @@ export function Projects({
         {visibleProjects.length === 0 ? (
           <div className="projects-empty-state">
             <p>No projects match this view right now.</p>
-            {activeFilter === 'featured' && (
-              <Button variant="secondary" onClick={() => setActiveFilter('all')}>
+            {(activeFilter === 'featured' || searchQuery.trim()) && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setActiveFilter('all');
+                  setSearchQuery('');
+                }}
+              >
                 Show All Projects
               </Button>
             )}
@@ -121,77 +166,106 @@ export function Projects({
         ) : (
           <div className="projects-grid">
             {visibleProjects.map((project, index) => (
-            <div key={project.id || index} className="project-card">
-                <div className="project-image-container">
-                  {project.image ? (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      width={960}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      className="project-img"
-                    />
-                  ) : (
-                    <div className="project-image-fallback">
-                      <span>{project.title}</span>
+              <AnimatedContent
+                key={project.id || index}
+                distance={22}
+                delay={Math.min(index * 0.06, 0.3)}
+              >
+                <TiltedCard rotateAmplitude={4} scaleOnHover={1.015}>
+                  <GlareHover className="project-card-glare">
+                    <div className="project-card">
+                      <div className="project-image-container">
+                        {project.image ? (
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            width={960}
+                            height={600}
+                            loading="lazy"
+                            decoding="async"
+                            className="project-img"
+                          />
+                        ) : (
+                          <div className="project-image-fallback">
+                            <span>{project.title}</span>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className="project-preview-trigger"
+                          onClick={() => setPreviewProject(project)}
+                          aria-label={`Open preview for ${project.title}`}
+                        >
+                          <FaExpand aria-hidden="true" />
+                          <span>Preview</span>
+                        </button>
+                      </div>
+
+                      <div className="project-info">
+                        <h3 className="project-title">{project.title}</h3>
+                        <p className="project-description">{project.description}</p>
+
+                        <div className="project-tags">
+                          {project.tags &&
+                            project.tags.map((tag, i) => (
+                              <span key={i} className="project-tag">
+                                {tag}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="project-links">
+                          {project.liveLink && project.liveLink !== '#' && (
+                            <a
+                              href={project.liveLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="project-link-btn"
+                              aria-label={`Live demo for ${project.title}`}
+                            >
+                              <FaExternalLinkAlt aria-hidden="true" /> Live Demo
+                            </a>
+                          )}
+                          {project.codeLink && project.codeLink !== '#' && (
+                            <a
+                              href={project.codeLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="project-link-btn project-link-code"
+                              aria-label={`Source code for ${project.title}`}
+                            >
+                              <FaGithub aria-hidden="true" /> Source Code
+                            </a>
+                          )}
+                          {(!project.liveLink || project.liveLink === '#') &&
+                            (!project.codeLink || project.codeLink === '#') && (
+                              <span className="project-status-note">Private / Local Showcase</span>
+                            )}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
-
-                <div className="project-info">
-                  <h3 className="project-title">{project.title}</h3>
-                  <p className="project-description">{project.description}</p>
-
-                  <div className="project-tags">
-                    {project.tags && project.tags.map((tag, i) => (
-                      <span key={i} className="project-tag">{tag}</span>
-                    ))}
-                  </div>
-
-                  <div className="project-links">
-                    {project.liveLink && project.liveLink !== '#' && (
-                      <a
-                        href={project.liveLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-link-btn"
-                        aria-label={`Live demo for ${project.title}`}
-                      >
-                        <FaExternalLinkAlt aria-hidden="true" /> Live Demo
-                      </a>
-                    )}
-                    {project.codeLink && project.codeLink !== '#' && (
-                      <a
-                        href={project.codeLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-link-btn project-link-code"
-                        aria-label={`Source code for ${project.title}`}
-                      >
-                        <FaGithub aria-hidden="true" /> Source Code
-                      </a>
-                    )}
-                    {(!project.liveLink || project.liveLink === '#') &&
-                      (!project.codeLink || project.codeLink === '#') && (
-                        <span className="project-status-note">Private / Local Showcase</span>
-                      )}
-                  </div>
-                </div>
-            </div>
-          ))}
+                  </GlareHover>
+                </TiltedCard>
+              </AnimatedContent>
+            ))}
           </div>
         )}
 
         {showViewAll && (
           <div className="projects-view-all">
-            <Button variant="secondary" to="/projects">
-              Explore All Projects
-            </Button>
+            <Magnet padding={48} magnetStrength={4}>
+              <Button variant="secondary" to="/projects">
+                Explore All Projects
+              </Button>
+            </Magnet>
           </div>
         )}
       </div>
+
+      <ProjectPreviewModal
+        project={previewProject}
+        onClose={() => setPreviewProject(null)}
+      />
     </section>
   );
 }

@@ -2,9 +2,10 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { ErrorPage } from '../components/common/ErrorPage';
+import { ErrorPage } from '../components/errors/ErrorPage';
+import { ERROR_ANIMATIONS } from '../components/errors/animations';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
-import { HTTP_ERROR_MAP, ApiError, getSafeHttpErrorMessage } from '../utils/httpErrors';
+import { HTTP_ERROR_MAP, getSafeHttpErrorMessage } from '../utils/httpErrors';
 import { AppRoutes } from '../App';
 
 const REQUIRED_STATUS_CODES = [400, 401, 403, 404, 408, 429, 500, 502, 503, 504];
@@ -16,6 +17,32 @@ describe('HTTP Error Pages & ErrorBoundary', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('maps each required status code to a distinct independent animation component', () => {
+    const seenComponents = new Set();
+    const seenAnimationClasses = new Set();
+
+    for (const code of REQUIRED_STATUS_CODES) {
+      const AnimComponent = ERROR_ANIMATIONS[code];
+      expect(AnimComponent).toBeTypeOf('function');
+      seenComponents.add(AnimComponent);
+
+      const { container, unmount } = render(
+        <MemoryRouter>
+          <ErrorPage statusCode={code} />
+        </MemoryRouter>
+      );
+
+      const animNode = container.querySelector(`[data-animation="${code}"]`);
+      expect(animNode).toBeInTheDocument();
+      expect(animNode).toHaveClass(`err-anim-${code}`);
+      seenAnimationClasses.add(`err-anim-${code}`);
+      unmount();
+    }
+
+    expect(seenComponents.size).toBe(10);
+    expect(seenAnimationClasses.size).toBe(10);
   });
 
   it('supports all required HTTP status codes (400-504) with title, description, and actions', () => {
@@ -34,18 +61,21 @@ describe('HTTP Error Pages & ErrorBoundary', () => {
       expect(screen.getByRole('button', { name: 'Go Back' })).toBeInTheDocument();
       if (info.retryable) {
         expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+      } else {
+        expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
       }
       unmount();
     }
   });
 
   it('renders custom 404 page on unknown frontend route without fabricating an HTTP status', () => {
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={['/does-not-exist']}>
         <AppRoutes />
       </MemoryRouter>
     );
 
+    expect(container.querySelector('[data-animation="404"]')).toBeInTheDocument();
     expect(screen.getByText('Route Not Found')).toBeInTheDocument();
     expect(screen.getByLabelText('Error code 404')).toHaveTextContent('404');
     expect(screen.getByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument();
@@ -64,7 +94,7 @@ describe('HTTP Error Pages & ErrorBoundary', () => {
       return <p>Recovered successfully</p>;
     }
 
-    render(
+    const { container } = render(
       <MemoryRouter>
         <ErrorBoundary>
           <UnstableWidget />
@@ -72,6 +102,7 @@ describe('HTTP Error Pages & ErrorBoundary', () => {
       </MemoryRouter>
     );
 
+    expect(container.querySelector('[data-animation="500"]')).toBeInTheDocument();
     expect(screen.getByText('Application Error')).toBeInTheDocument();
     expect(screen.getByLabelText('Error code 500')).toHaveTextContent('500');
     expect(screen.getByRole('heading', { name: 'Something Went Wrong' })).toBeInTheDocument();
@@ -173,12 +204,14 @@ describe('HTTP Error Pages & ErrorBoundary', () => {
 
   it('renders cleanly outside Router and supports light/dark theme selectors', () => {
     document.documentElement.setAttribute('data-theme', 'light');
-    const { rerender } = render(<ErrorPage statusCode={502} onRetry={vi.fn()} />);
+    const { container, rerender } = render(<ErrorPage statusCode={502} onRetry={vi.fn()} />);
+    expect(container.querySelector('[data-animation="502"]')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go Home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('button', { name: 'Go Back' })).toBeInTheDocument();
 
     document.documentElement.setAttribute('data-theme', 'dark');
     rerender(<ErrorPage statusCode={504} onRetry={vi.fn()} />);
+    expect(container.querySelector('[data-animation="504"]')).toBeInTheDocument();
     expect(screen.getByLabelText('Error code 504')).toHaveTextContent('504');
     document.documentElement.removeAttribute('data-theme');
   });

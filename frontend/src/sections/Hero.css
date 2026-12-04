@@ -1,13 +1,17 @@
 .hero-section {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   padding-top: calc(var(--header-height) + 2rem);
   padding-bottom: 4rem;
-  background: radial-gradient(circle at 80% 20%, rgba(0, 170, 255, 0.08) 0%, transparent 60%);
+  overflow: hidden;
+  background: radial-gradient(circle at 80% 20%, rgba(168, 137, 82, 0.08) 0%, transparent 60%);
 }
 
 .hero-container {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -35,6 +39,10 @@
   line-height: 1.15;
   margin-bottom: 0.75rem;
   color: var(--text-primary);
+}
+
+.hero-name-gradient {
+  font-weight: 700;
 }
 
 .hero-subtitle {
@@ -69,9 +77,9 @@
   width: 320px;
   height: 320px;
   border-radius: var(--border-radius-full);
-  padding: 8px;
-  background: linear-gradient(135deg, var(--accent-color), var(--accent-purple));
-  box-shadow: 0 10px 30px rgba(0, 170, 255, 0.25);
+  padding: 6px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--silver-gunmetal), var(--gold-champagne));
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
   animation: floatImage 4s ease-in-out infinite;
 }
 

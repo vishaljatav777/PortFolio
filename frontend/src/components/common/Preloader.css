@@ -1,17 +1,19 @@
 /* Style D — Code Transformation Portfolio Preloader (Dark & Light Theme Support) */
 .preloader-overlay {
-  --preloader-bg: var(--bg-primary, #1a1a1a);
-  --preloader-surface: var(--bg-card, #222222);
-  --preloader-text: var(--text-primary, #f0f0f0);
-  --preloader-muted: var(--text-muted, #a0a8b0);
-  --preloader-accent: var(--accent-color, #00aaff);
-  --preloader-accent-secondary: var(--accent-purple, #6f42c1);
-  --preloader-fragment-bg: rgba(0, 170, 255, 0.08);
-  --preloader-fragment-border: rgba(0, 170, 255, 0.24);
-  --preloader-rail: rgba(240, 244, 248, 0.22);
-  --preloader-grid-line: rgba(0, 170, 255, 0.055);
-  --preloader-aura-opacity: 0.18;
-  --preloader-sheen: rgba(255, 255, 255, 0.28);
+  --preloader-bg: var(--bg-primary, #060606);
+  --preloader-surface: var(--bg-secondary, #151515);
+  --preloader-text: var(--text-primary, #E1DDD5);
+  --preloader-muted: var(--text-muted, #A9A9A9);
+  --preloader-accent: var(--accent-primary, #A88952);
+  --preloader-accent-secondary: var(--silver-platinum, #A9A9A9);
+  --preloader-fragment-bg: rgba(168, 137, 82, 0.1);
+  --preloader-fragment-border: rgba(168, 137, 82, 0.32);
+  --preloader-fragment-secondary-bg: rgba(169, 169, 169, 0.08);
+  --preloader-fragment-secondary-border: rgba(169, 169, 169, 0.28);
+  --preloader-rail: rgba(225, 221, 213, 0.24);
+  --preloader-grid-line: rgba(168, 137, 82, 0.06);
+  --preloader-aura-opacity: 0.15;
+  --preloader-sheen: rgba(224, 200, 141, 0.35);
   --fragment-spread: 1;
 
   position: fixed;
@@ -30,35 +32,39 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) .preloader-overlay {
-    --preloader-bg: #f4f7fb;
-    --preloader-surface: #ffffff;
-    --preloader-text: #0f172a;
-    --preloader-muted: #334155;
-    --preloader-accent: #0284c7;
-    --preloader-accent-secondary: #6d28d9;
-    --preloader-fragment-bg: rgba(2, 132, 199, 0.08);
-    --preloader-fragment-border: rgba(2, 132, 199, 0.28);
-    --preloader-rail: rgba(15, 23, 42, 0.18);
-    --preloader-grid-line: rgba(2, 132, 199, 0.075);
+    --preloader-bg: #F3F1EC;
+    --preloader-surface: #FFFFFF;
+    --preloader-text: #171614;
+    --preloader-muted: #57534D;
+    --preloader-accent: #806535;
+    --preloader-accent-secondary: #57534D;
+    --preloader-fragment-bg: rgba(128, 101, 53, 0.09);
+    --preloader-fragment-border: rgba(128, 101, 53, 0.3);
+    --preloader-fragment-secondary-bg: rgba(87, 83, 77, 0.08);
+    --preloader-fragment-secondary-border: rgba(87, 83, 77, 0.26);
+    --preloader-rail: rgba(23, 22, 20, 0.2);
+    --preloader-grid-line: rgba(128, 101, 53, 0.075);
     --preloader-aura-opacity: 0.12;
-    --preloader-sheen: rgba(255, 255, 255, 0.65);
+    --preloader-sheen: rgba(255, 255, 255, 0.7);
   }
 }
 
 :root[data-theme='light'] .preloader-overlay,
 body.light-theme .preloader-overlay {
-  --preloader-bg: #f4f7fb;
-  --preloader-surface: #ffffff;
-  --preloader-text: #0f172a;
-  --preloader-muted: #334155;
-  --preloader-accent: #0284c7;
-  --preloader-accent-secondary: #6d28d9;
-  --preloader-fragment-bg: rgba(2, 132, 199, 0.08);
-  --preloader-fragment-border: rgba(2, 132, 199, 0.28);
-  --preloader-rail: rgba(15, 23, 42, 0.18);
-  --preloader-grid-line: rgba(2, 132, 199, 0.075);
+  --preloader-bg: #F3F1EC;
+  --preloader-surface: #FFFFFF;
+  --preloader-text: #171614;
+  --preloader-muted: #57534D;
+  --preloader-accent: #806535;
+  --preloader-accent-secondary: #57534D;
+  --preloader-fragment-bg: rgba(128, 101, 53, 0.09);
+  --preloader-fragment-border: rgba(128, 101, 53, 0.3);
+  --preloader-fragment-secondary-bg: rgba(87, 83, 77, 0.08);
+  --preloader-fragment-secondary-border: rgba(87, 83, 77, 0.26);
+  --preloader-rail: rgba(23, 22, 20, 0.2);
+  --preloader-grid-line: rgba(128, 101, 53, 0.075);
   --preloader-aura-opacity: 0.12;
-  --preloader-sheen: rgba(255, 255, 255, 0.65);
+  --preloader-sheen: rgba(255, 255, 255, 0.7);
 }
 
 /* Stage 4: Website Reveal */
@@ -147,8 +153,8 @@ body.light-theme .preloader-overlay {
 
 .preloader-fragment-secondary {
   color: var(--preloader-accent-secondary);
-  border-color: rgba(111, 66, 193, 0.28);
-  background-color: rgba(111, 66, 193, 0.09);
+  border-color: var(--preloader-fragment-secondary-border);
+  background-color: var(--preloader-fragment-secondary-bg);
 }
 
 .preloader-fragment-muted {
@@ -217,10 +223,10 @@ body.light-theme .preloader-overlay {
 .preloader-monogram {
   position: relative;
   z-index: 1;
-  font-family: var(--font-family);
-  font-size: 2.35rem;
+  font-family: var(--font-heading);
+  font-size: 2.65rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   line-height: 1;
   color: var(--preloader-text);
 }

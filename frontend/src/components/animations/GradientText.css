@@ -1,0 +1,60 @@
+.rb-gradient-text-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.rb-gradient-text-wrap.has-border {
+  padding: 0.25rem 0.9rem;
+  overflow: hidden;
+}
+
+.rb-gradient-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background-size: 250% 100%;
+  animation: rbGradientShift linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.rb-gradient-text-content {
+  display: inline-block;
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: rbGradientShift linear infinite;
+}
+
+@keyframes rbGradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-gradient-overlay,
+  .rb-gradient-text-content {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}

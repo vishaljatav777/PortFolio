@@ -1,5 +1,6 @@
 import React from 'react';
 import { socialLinks } from '../../data/socialLinks';
+import { Magnet } from '../animations';
 import './Footer.css';
 
 export function Footer() {
@@ -12,16 +13,17 @@ export function Footer() {
           {socialLinks.map((item) => {
             const IconComponent = item.icon;
             return (
-              <a
-                key={item.name}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Visit Vishal's ${item.name}`}
-                className="social-icon-link"
-              >
-                <IconComponent />
-              </a>
+              <Magnet key={item.name} padding={36} magnetStrength={5}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit Vishal's ${item.name}`}
+                  className="social-icon-link"
+                >
+                  <IconComponent />
+                </a>
+              </Magnet>
             );
           })}
         </div>

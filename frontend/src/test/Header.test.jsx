@@ -1,11 +1,16 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { NAV_LINKS } from '../constants';
 
 describe('Header', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+  });
+
   it('renders all primary navigation links with active route state and toggles mobile menu accessibly', () => {
     render(
       <MemoryRouter initialEntries={['/projects']}>
@@ -28,5 +33,20 @@ describe('Header', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('toggles between dark and light themes via accessible button and persists data-theme', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Header />
+      </MemoryRouter>
+    );
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    const themeButton = screen.getByRole('button', { name: 'Switch to light theme' });
+
+    fireEvent.click(themeButton);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeInTheDocument();
   });
 });

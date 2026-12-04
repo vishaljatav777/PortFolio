@@ -1,5 +1,5 @@
 import React from 'react';
-import { ErrorPage } from '../components/common/ErrorPage';
+import { ErrorPage } from '../components/errors/ErrorPage';
 
 export function NotFoundPage() {
   return (

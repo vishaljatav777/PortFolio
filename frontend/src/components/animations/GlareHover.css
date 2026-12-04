@@ -1,0 +1,36 @@
+.rb-glare-hover {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.rb-glare-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    var(--rb-glare-angle, -30deg),
+    transparent 35%,
+    var(--rb-glare-color, rgba(255, 255, 255, 0.22)) 50%,
+    transparent 65%
+  );
+  background-size: var(--rb-glare-size, 220%) 100%;
+  background-position: -120% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition:
+    background-position var(--rb-glare-duration, 650ms) ease,
+    opacity 0.2s ease;
+}
+
+.rb-glare-hover:hover .rb-glare-sweep {
+  opacity: 1;
+  background-position: 180% 0;
+}
+
+@media (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .rb-glare-sweep {
+    display: none;
+  }
+}

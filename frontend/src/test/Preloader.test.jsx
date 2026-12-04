@@ -32,6 +32,7 @@ describe('Preloader', () => {
 
     const status = screen.getByRole('status', { name: /Loading portfolio/i });
     expect(status).toBeInTheDocument();
+    expect(status).toHaveAttribute('aria-busy', 'true');
     expect(document.body.style.overflow).toBe('hidden');
 
     // Stage 1-3 visual identity & syntax fragments (no percentages or three-dot loaders)
@@ -53,6 +54,7 @@ describe('Preloader', () => {
       vi.advanceTimersByTime(750);
     });
     expect(status).toHaveClass('preloader-exiting');
+    expect(status).toHaveAttribute('aria-busy', 'false');
 
     // Unmounts cleanly after exit transition
     act(() => {

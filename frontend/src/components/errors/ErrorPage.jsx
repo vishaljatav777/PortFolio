@@ -1,8 +1,47 @@
 import React from 'react';
 import { useInRouterContext, useNavigate } from 'react-router-dom';
-import { Button } from './Button';
+import { Button } from '../common/Button';
+import { Magnet } from '../animations';
 import { getHttpErrorInfo } from '../../utils/httpErrors';
+import {
+  BadRequest400,
+  Unauthorized401,
+  Forbidden403,
+  NotFound404,
+  RequestTimeout408,
+  TooManyRequests429,
+  ServerError500,
+  BadGateway502,
+  ServiceUnavailable503,
+  GatewayTimeout504,
+} from './animations';
 import './ErrorPage.css';
+
+function StatusAnimation({ statusCode }) {
+  switch (Number(statusCode)) {
+    case 400:
+      return <BadRequest400 />;
+    case 401:
+      return <Unauthorized401 />;
+    case 403:
+      return <Forbidden403 />;
+    case 404:
+      return <NotFound404 />;
+    case 408:
+      return <RequestTimeout408 />;
+    case 429:
+      return <TooManyRequests429 />;
+    case 502:
+      return <BadGateway502 />;
+    case 503:
+      return <ServiceUnavailable503 />;
+    case 504:
+      return <GatewayTimeout504 />;
+    case 500:
+    default:
+      return <ServerError500 />;
+  }
+}
 
 function BackActionButton({ onBack }) {
   const navigate = useNavigate();
@@ -24,6 +63,7 @@ function BackActionButton({ onBack }) {
 /**
  * Reusable futuristic error view supporting HTTP status codes (400-504),
  * unknown client routes (404), and React ErrorBoundary recovery fallbacks.
+ * Renders a status-specific SVG/CSS animation component alongside accessible actions.
  */
 export function ErrorPage({
   statusCode = 500,
@@ -44,51 +84,26 @@ export function ErrorPage({
   const badgeText = contextLabel || `Status ${info.statusCode}`;
 
   return (
-    <section className="error-page-section" aria-labelledby="error-page-title">
+    <section
+      className={`error-page-section error-page-code-${info.statusCode}`}
+      aria-labelledby="error-page-title"
+    >
       <div className="error-page-grid" aria-hidden="true" />
-      <div className="error-page-glow error-page-glow-primary" aria-hidden="true" />
-      <div className="error-page-glow error-page-glow-secondary" aria-hidden="true" />
+      <div className="error-page-aura error-page-aura-primary" aria-hidden="true" />
+      <div className="error-page-aura error-page-aura-secondary" aria-hidden="true" />
 
       <div className="container error-page-card" role="alert">
-        <div className="error-page-emblem">
-          <svg
-            className="error-page-ring"
-            viewBox="0 0 120 120"
-            width="120"
-            height="120"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="error-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="var(--error-accent)" />
-                <stop offset="100%" stopColor="var(--error-accent-secondary)" />
-              </linearGradient>
-            </defs>
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              fill="none"
-              stroke="var(--error-track)"
-              strokeWidth="1.5"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="54"
-              fill="none"
-              stroke="url(#error-ring-grad)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="110 230"
-            />
-          </svg>
+        <div className="error-page-visual">
+          <StatusAnimation statusCode={info.statusCode} />
+        </div>
+
+        <div className="error-page-meta">
           <span className="error-page-code" aria-label={`Error code ${info.statusCode}`}>
             {info.statusCode}
           </span>
+          <span className="error-page-badge">{badgeText}</span>
         </div>
 
-        <span className="error-page-badge">{badgeText}</span>
         <h1 id="error-page-title" className="error-page-title">
           {resolvedTitle}
         </h1>
@@ -96,20 +111,26 @@ export function ErrorPage({
 
         <div className="error-page-actions">
           {typeof onRetry === 'function' && (
-            <Button variant="primary" onClick={onRetry}>
-              Retry
-            </Button>
+            <Magnet padding={36} magnetStrength={5}>
+              <Button variant="primary" onClick={onRetry}>
+                Retry
+              </Button>
+            </Magnet>
           )}
 
           {showHomeButton &&
             (inRouter ? (
-              <Button variant={onRetry ? 'secondary' : 'primary'} to="/">
-                Go Home
-              </Button>
+              <Magnet padding={36} magnetStrength={5}>
+                <Button variant={onRetry ? 'secondary' : 'primary'} to="/">
+                  Go Home
+                </Button>
+              </Magnet>
             ) : (
-              <Button variant={onRetry ? 'secondary' : 'primary'} href="/">
-                Go Home
-              </Button>
+              <Magnet padding={36} magnetStrength={5}>
+                <Button variant={onRetry ? 'secondary' : 'primary'} href="/">
+                  Go Home
+                </Button>
+              </Magnet>
             ))}
 
           {secondaryTo && secondaryLabel && inRouter && (

@@ -1,0 +1,13 @@
+.rb-tilted-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .rb-tilted-card {
+    transform: none !important;
+    transition: none;
+    will-change: auto;
+  }
+}
