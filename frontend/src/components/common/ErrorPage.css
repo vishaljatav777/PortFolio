@@ -1,0 +1,206 @@
+/* Futuristic ErrorPage — Dark & Light Theme Support */
+.error-page-section {
+  --error-bg: #14171f;
+  --error-surface: #1b202b;
+  --error-text: #f0f4f8;
+  --error-muted: #a8b3c2;
+  --error-accent: #00aaff;
+  --error-accent-secondary: #6f42c1;
+  --error-border: rgba(240, 244, 248, 0.14);
+  --error-track: rgba(240, 244, 248, 0.14);
+  --error-grid-line: rgba(0, 170, 255, 0.06);
+  --error-glow-opacity: 0.2;
+
+  position: relative;
+  min-height: calc(100vh - var(--header-height) - 100px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-height) + 3rem) 1.5rem 4rem;
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .error-page-section {
+    --error-bg: #f4f7fb;
+    --error-surface: #ffffff;
+    --error-text: #0f172a;
+    --error-muted: #334155;
+    --error-accent: #0284c7;
+    --error-accent-secondary: #6d28d9;
+    --error-border: rgba(15, 23, 42, 0.12);
+    --error-track: rgba(15, 23, 42, 0.14);
+    --error-grid-line: rgba(2, 132, 199, 0.08);
+    --error-glow-opacity: 0.12;
+  }
+}
+
+:root[data-theme='light'] .error-page-section,
+body.light-theme .error-page-section {
+  --error-bg: #f4f7fb;
+  --error-surface: #ffffff;
+  --error-text: #0f172a;
+  --error-muted: #334155;
+  --error-accent: #0284c7;
+  --error-accent-secondary: #6d28d9;
+  --error-border: rgba(15, 23, 42, 0.12);
+  --error-track: rgba(15, 23, 42, 0.14);
+  --error-grid-line: rgba(2, 132, 199, 0.08);
+  --error-glow-opacity: 0.12;
+}
+
+.error-page-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--error-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--error-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 25%, transparent 78%);
+  pointer-events: none;
+}
+
+.error-page-glow {
+  position: absolute;
+  width: min(50vw, 400px);
+  height: min(50vw, 400px);
+  border-radius: 50%;
+  opacity: var(--error-glow-opacity);
+  pointer-events: none;
+}
+
+.error-page-glow-primary {
+  top: 12%;
+  left: 16%;
+  background: radial-gradient(circle, var(--error-accent) 0%, transparent 70%);
+}
+
+.error-page-glow-secondary {
+  bottom: 10%;
+  right: 16%;
+  background: radial-gradient(circle, var(--error-accent-secondary) 0%, transparent 70%);
+}
+
+.error-page-card {
+  position: relative;
+  z-index: 1;
+  max-width: 580px;
+  width: 100%;
+  background-color: var(--error-surface);
+  border: 1px solid var(--error-border);
+  border-radius: var(--border-radius-lg);
+  padding: 3rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: errorCardIn 0.3s ease-out;
+}
+
+.error-page-emblem {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-page-ring {
+  position: absolute;
+  inset: 0;
+  animation: errorRingSpin 12s linear infinite;
+}
+
+.error-page-code {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--error-accent);
+  line-height: 1;
+}
+
+.error-page-badge {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--border-radius-full);
+  border: 1px solid var(--error-border);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--error-muted);
+}
+
+.error-page-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  color: var(--error-text);
+  margin-bottom: 0.75rem;
+}
+
+.error-page-description {
+  font-size: var(--font-size-base);
+  color: var(--error-muted);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.error-page-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+/* Ensure secondary/outline buttons maintain accessible contrast in light mode */
+.error-page-section .btn-secondary,
+.error-page-section .btn-outline {
+  color: var(--error-text);
+}
+
+.error-page-section .btn-secondary:hover:not(:disabled) {
+  color: var(--text-on-accent);
+}
+
+@keyframes errorCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes errorRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .error-page-card {
+    padding: 2.25rem 1.25rem;
+  }
+
+  .error-page-emblem {
+    width: 104px;
+    height: 104px;
+  }
+
+  .error-page-ring {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-page-card,
+  .error-page-ring {
+    animation: none;
+  }
+}
