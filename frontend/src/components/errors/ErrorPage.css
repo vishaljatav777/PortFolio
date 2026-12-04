@@ -1,0 +1,816 @@
+/* ErrorPage & Ten Unique Status-Code Animations — Dark & Light Theme Support */
+.error-page-section {
+  --error-bg: var(--bg-primary, #060606);
+  --error-surface: var(--bg-secondary, #151515);
+  --error-surface-alt: var(--gold-espresso, #11100E);
+  --error-text: var(--text-primary, #E1DDD5);
+  --error-muted: var(--text-muted, #A9A9A9);
+  --error-accent: var(--accent-primary, #A88952);
+  --error-accent-secondary: var(--silver-platinum, #A9A9A9);
+  --error-danger: var(--color-danger, #CF6464);
+  --error-warn: var(--color-warning, #D0B77C);
+  --error-border: rgba(225, 221, 213, 0.14);
+  --error-track: rgba(225, 221, 213, 0.16);
+  --error-grid-line: rgba(168, 137, 82, 0.06);
+  --error-grid-line-strong: rgba(168, 137, 82, 0.2);
+  --error-aura-opacity: 0.15;
+
+  position: relative;
+  min-height: calc(100vh - var(--header-height) - 100px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-height) + 2.5rem) 1.5rem 4rem;
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .error-page-section {
+    --error-bg: #F3F1EC;
+    --error-surface: #FFFFFF;
+    --error-surface-alt: #E8E5DE;
+    --error-text: #171614;
+    --error-muted: #57534D;
+    --error-accent: #806535;
+    --error-accent-secondary: #57534D;
+    --error-danger: #B33A3A;
+    --error-warn: #806535;
+    --error-border: rgba(23, 22, 20, 0.14);
+    --error-track: rgba(23, 22, 20, 0.16);
+    --error-grid-line: rgba(128, 101, 53, 0.075);
+    --error-grid-line-strong: rgba(128, 101, 53, 0.22);
+    --error-aura-opacity: 0.11;
+  }
+}
+
+:root[data-theme='light'] .error-page-section,
+body.light-theme .error-page-section {
+  --error-bg: #F3F1EC;
+  --error-surface: #FFFFFF;
+  --error-surface-alt: #E8E5DE;
+  --error-text: #171614;
+  --error-muted: #57534D;
+  --error-accent: #806535;
+  --error-accent-secondary: #57534D;
+  --error-danger: #B33A3A;
+  --error-warn: #806535;
+  --error-border: rgba(23, 22, 20, 0.14);
+  --error-track: rgba(23, 22, 20, 0.16);
+  --error-grid-line: rgba(128, 101, 53, 0.075);
+  --error-grid-line-strong: rgba(128, 101, 53, 0.22);
+  --error-aura-opacity: 0.11;
+}
+
+.error-page-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--error-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--error-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 22%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 22%, transparent 78%);
+  pointer-events: none;
+}
+
+.error-page-aura {
+  position: absolute;
+  width: min(50vw, 400px);
+  height: min(50vw, 400px);
+  border-radius: 50%;
+  opacity: var(--error-aura-opacity);
+  pointer-events: none;
+}
+
+.error-page-aura-primary {
+  top: 12%;
+  left: 16%;
+  background: radial-gradient(circle, var(--error-accent) 0%, transparent 70%);
+}
+
+.error-page-aura-secondary {
+  bottom: 10%;
+  right: 16%;
+  background: radial-gradient(circle, var(--error-accent-secondary) 0%, transparent 70%);
+}
+
+.error-page-card {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  width: 100%;
+  background-color: var(--error-surface);
+  border: 1px solid var(--error-border);
+  border-radius: var(--border-radius-lg);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: errorCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.error-page-visual {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.err-anim {
+  position: relative;
+  width: 240px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-md);
+  background-color: var(--error-surface-alt);
+  border: 1px solid var(--error-border);
+  overflow: hidden;
+}
+
+.err-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.err-rb-overlay-label {
+  position: absolute;
+  z-index: 2;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--error-muted);
+  pointer-events: none;
+}
+
+.err-rb-top-left {
+  top: 0.35rem;
+  left: 0.5rem;
+}
+
+.err-rb-top-right {
+  top: 0.35rem;
+  right: 0.5rem;
+}
+
+.err-rb-bottom-left {
+  bottom: 0.3rem;
+  left: 0.5rem;
+}
+
+.err-rb-bottom-right {
+  bottom: 0.3rem;
+  right: 0.5rem;
+}
+
+.err-rb-bottom-strip {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  font-size: 0.65rem;
+  pointer-events: none;
+}
+
+.err-rb-electric-wrap {
+  display: inline-block;
+}
+
+.err-404-pixel-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 114px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--error-accent);
+}
+
+.err-408-wrap,
+.err-503-wrap,
+.err-504-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* Shared SVG helper classes used across independent animation components */
+.err-surface-box {
+  fill: var(--error-surface);
+  stroke: var(--error-border);
+  stroke-width: 1.8;
+}
+
+.err-chip-bg {
+  fill: var(--error-surface);
+  stroke: var(--error-accent);
+  stroke-width: 1.3;
+}
+
+.err-chip-warn {
+  stroke: var(--error-warn);
+}
+
+.err-mono-token {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.err-token-accent {
+  fill: var(--error-accent);
+}
+
+.err-token-secondary {
+  fill: var(--error-accent-secondary);
+}
+
+.err-token-warn {
+  fill: var(--error-warn);
+}
+
+.err-badge-danger-fill {
+  fill: var(--error-danger);
+}
+
+/* Meta badge & status readout */
+.error-page-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.error-page-code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--error-accent);
+  line-height: 1;
+}
+
+.error-page-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--border-radius-full);
+  border: 1px solid var(--error-border);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--error-muted);
+}
+
+.error-page-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  color: var(--error-text);
+  margin-bottom: 0.75rem;
+  line-height: 1.25;
+}
+
+.error-page-description {
+  font-size: var(--font-size-base);
+  color: var(--error-muted);
+  line-height: 1.7;
+  max-width: 48ch;
+  margin: 0 auto 2rem;
+}
+
+.error-page-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.error-page-section .btn:focus-visible,
+.error-page-section a:focus-visible,
+.error-page-section button:focus-visible {
+  outline: 2px solid var(--error-accent);
+  outline-offset: 3px;
+}
+
+/* Maintain contrast on secondary/outline buttons across dark & light themes */
+.error-page-section .btn-secondary,
+.error-page-section .btn-outline {
+  color: var(--error-text);
+}
+
+.error-page-section .btn-secondary:hover:not(:disabled) {
+  color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+   Unique Animation 1: 400 — Malformed code fragments attempting alignment
+   ========================================================================== */
+.err-400-frag {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.err-400-frag-a {
+  animation: err400AssembleA 2.8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.err-400-frag-b {
+  animation: err400AssembleB 2.8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.err-400-frag-c {
+  animation: err400AssembleC 2.8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.err-400-frag-d {
+  animation: err400AssembleD 2.8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.err-400-conflict-core {
+  fill: var(--error-warn);
+  transform-origin: 120px 65px;
+  animation: err400ConflictPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes err400AssembleA {
+  0%, 100% { transform: translate(-8px, -4px) rotate(-6deg); }
+  45% { transform: translate(12px, 3px) rotate(0deg); }
+  58% { transform: translate(2px, -2px) rotate(-4deg); }
+}
+
+@keyframes err400AssembleB {
+  0%, 100% { transform: translate(8px, 4px) rotate(5deg); }
+  45% { transform: translate(-10px, -2px) rotate(0deg); }
+  58% { transform: translate(6px, 3px) rotate(6deg); }
+}
+
+@keyframes err400AssembleC {
+  0%, 100% { transform: translate(-6px, 4px) rotate(4deg); }
+  45% { transform: translate(10px, -2px) rotate(0deg); }
+  58% { transform: translate(-4px, 5px) rotate(5deg); }
+}
+
+@keyframes err400AssembleD {
+  0%, 100% { transform: translate(8px, -3px) rotate(-5deg); }
+  45% { transform: translate(-8px, 2px) rotate(0deg); }
+  58% { transform: translate(5px, -4px) rotate(-6deg); }
+}
+
+@keyframes err400ConflictPulse {
+  0%, 38%, 100% { opacity: 0.25; transform: scale(0.8); }
+  52%, 68% { opacity: 1; transform: scale(1.12); }
+}
+
+/* ==========================================================================
+   Unique Animation 2: 401 — Identity scanning & authentication failure
+   ========================================================================== */
+.err-401-beam {
+  stroke: var(--error-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: err401LaserScan 3s ease-in-out infinite;
+}
+
+.err-401-denied {
+  transform-origin: 164px 84px;
+  animation: err401DeniedPulse 3s ease-in-out infinite;
+}
+
+@keyframes err401LaserScan {
+  0% { transform: translateX(0); opacity: 0.3; }
+  20% { opacity: 1; }
+  55% { transform: translateX(116px); opacity: 1; stroke: var(--error-accent); }
+  70% { transform: translateX(62px); stroke: var(--error-danger); }
+  100% { transform: translateX(0); opacity: 0.35; stroke: var(--error-accent); }
+}
+
+@keyframes err401DeniedPulse {
+  0%, 52% { opacity: 0.25; transform: scale(0.75); }
+  65%, 85% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* ==========================================================================
+   Unique Animation 3: 403 — Security shield & locked digital barrier
+   ========================================================================== */
+.err-403-aura {
+  stroke: var(--error-danger);
+  stroke-width: 1.8;
+  transform-origin: 120px 65px;
+  animation: err403Perimeter 2.8s ease-out infinite;
+}
+
+.err-barrier-bar {
+  stroke: var(--error-accent-secondary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.err-403-gate-left {
+  animation: err403GateLeft 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.err-403-gate-right {
+  animation: err403GateRight 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.err-403-shield {
+  fill: var(--error-surface);
+  stroke: var(--error-accent);
+  stroke-width: 2.5;
+}
+
+.err-403-shackle {
+  stroke: var(--error-danger);
+  animation: err403LockSnap 2.8s ease-in-out infinite;
+}
+
+.err-403-lock-body {
+  fill: var(--error-danger);
+}
+
+@keyframes err403GateLeft {
+  0%, 100% { transform: translateX(-14px); opacity: 0.45; }
+  35%, 75% { transform: translateX(6px); opacity: 1; }
+}
+
+@keyframes err403GateRight {
+  0%, 100% { transform: translateX(14px); opacity: 0.45; }
+  35%, 75% { transform: translateX(-6px); opacity: 1; }
+}
+
+@keyframes err403LockSnap {
+  0%, 25% { transform: translateY(-4px); }
+  40%, 100% { transform: translateY(0); }
+}
+
+@keyframes err403Perimeter {
+  0% { opacity: 0.7; transform: scale(0.95); }
+  75%, 100% { opacity: 0; transform: scale(1.16); }
+}
+
+/* ==========================================================================
+   Unique Animation 4: 404 — Broken portal & disappearing fragments
+   ========================================================================== */
+.err-404-portal-left {
+  animation: err404DriftLeft 3.2s ease-in-out infinite;
+}
+
+.err-404-portal-right {
+  animation: err404DriftRight 3.2s ease-in-out infinite;
+}
+
+.err-404-shard {
+  fill: var(--error-accent);
+  opacity: 0;
+}
+
+.err-404-shard-1 { animation: err404VanishUL 3s ease-out infinite; }
+.err-404-shard-2 { fill: var(--error-accent-secondary); animation: err404VanishUR 3s ease-out 0.45s infinite; }
+.err-404-shard-3 { fill: var(--error-accent-secondary); animation: err404VanishDL 3s ease-out 0.9s infinite; }
+.err-404-shard-4 { animation: err404VanishDR 3s ease-out 1.35s infinite; }
+.err-404-shard-5 { animation: err404VanishUp 3s ease-out 0.7s infinite; }
+
+@keyframes err404DriftLeft {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-6px, -2px); }
+}
+
+@keyframes err404DriftRight {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(6px, 2px); }
+}
+
+@keyframes err404VanishUL {
+  0% { opacity: 0.95; transform: translate(12px, 8px) scale(1); }
+  100% { opacity: 0; transform: translate(-18px, -16px) scale(0.25); }
+}
+
+@keyframes err404VanishUR {
+  0% { opacity: 0.95; transform: translate(-12px, 8px) scale(1); }
+  100% { opacity: 0; transform: translate(18px, -16px) scale(0.25); }
+}
+
+@keyframes err404VanishDL {
+  0% { opacity: 0.95; transform: translate(12px, -8px) scale(1); }
+  100% { opacity: 0; transform: translate(-18px, 16px) scale(0.25); }
+}
+
+@keyframes err404VanishDR {
+  0% { opacity: 0.95; transform: translate(-12px, -8px) scale(1); }
+  100% { opacity: 0; transform: translate(18px, 16px) scale(0.25); }
+}
+
+@keyframes err404VanishUp {
+  0% { opacity: 0.9; transform: translateY(10px) scale(1); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.2); }
+}
+
+/* ==========================================================================
+   Unique Animation 5: 408 — Digital clock freezing & fading
+   ========================================================================== */
+.err-408-dial-group {
+  animation: err408DialFade 3.4s ease-in-out infinite;
+}
+
+.err-408-hand {
+  transform-origin: 120px 68px;
+  animation: err408HandFreeze 3.4s ease-in-out infinite;
+}
+
+.err-408-arc {
+  animation: err408ArcSweep 3.4s ease-in-out infinite;
+}
+
+.err-408-freeze-badge {
+  animation: err408BadgeFlash 3.4s ease-in-out infinite;
+}
+
+@keyframes err408HandFreeze {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(120deg); }
+  45% { transform: rotate(240deg); }
+  58% { transform: rotate(318deg); }
+  62%, 88% { transform: rotate(322deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes err408ArcSweep {
+  0% { stroke-dashoffset: 264; }
+  60%, 88% { stroke-dashoffset: 28; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes err408DialFade {
+  0%, 55% { opacity: 1; }
+  75%, 88% { opacity: 0.38; }
+  100% { opacity: 1; }
+}
+
+@keyframes err408BadgeFlash {
+  0%, 52% { opacity: 0.25; }
+  62%, 88% { opacity: 1; }
+  100% { opacity: 0.25; }
+}
+
+/* ==========================================================================
+   Unique Animation 6: 429 — Overloaded incoming packets slowing down
+   ========================================================================== */
+.err-429-gate {
+  fill: var(--error-surface);
+  stroke: var(--error-warn);
+  stroke-width: 1.8;
+}
+
+.err-429-particle {
+  fill: var(--error-accent);
+  opacity: 0;
+}
+
+.err-429-p1 { animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 0s infinite; }
+.err-429-p2 { fill: var(--error-warn); animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 0.35s infinite; }
+.err-429-p3 { animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 0.7s infinite; }
+.err-429-p4 { fill: var(--error-accent-secondary); animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 1.05s infinite; }
+.err-429-p5 { animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 1.4s infinite; }
+.err-429-p6 { fill: var(--error-warn); animation: err429Throttle 2.4s cubic-bezier(0.08, 0.72, 0.18, 1) 1.75s infinite; }
+
+.err-429-bar {
+  fill: var(--error-warn);
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: err429Equalize 1.8s ease-in-out infinite alternate;
+}
+
+.err-429-b2 { fill: var(--error-danger); animation-delay: 0.25s; }
+.err-429-b3 { fill: var(--error-accent); animation-delay: 0.5s; }
+
+@keyframes err429Throttle {
+  0% { opacity: 0; transform: translateX(0) scale(1); }
+  12% { opacity: 1; }
+  36% { opacity: 1; transform: translateX(88px) scale(1.08); }
+  75% { opacity: 0.75; transform: translateX(116px) scale(0.85); }
+  100% { opacity: 0; transform: translateX(132px) scale(0.6); }
+}
+
+@keyframes err429Equalize {
+  from { transform: scaleY(0.55); }
+  to { transform: scaleY(1); }
+}
+
+/* ==========================================================================
+   Unique Animation 7: 500 — Glitching code fragments reconstructing
+   ========================================================================== */
+.err-500-slice-1 { animation: err500GlitchA 2.6s steps(2, end) infinite; }
+.err-500-slice-2 { animation: err500GlitchB 2.6s steps(2, end) infinite; }
+.err-500-slice-3 { animation: err500GlitchC 2.6s steps(2, end) infinite; }
+.err-500-crack { animation: err500CrackFlash 2.6s ease-in-out infinite; }
+
+@keyframes err500GlitchA {
+  0%, 35%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-8px); }
+  58% { transform: translateX(6px); }
+  72% { transform: translateX(-2px); }
+}
+
+@keyframes err500GlitchB {
+  0%, 35%, 100% { transform: translateX(0); }
+  42% { transform: translateX(10px); }
+  56% { transform: translateX(-7px); }
+  70% { transform: translateX(3px); }
+}
+
+@keyframes err500GlitchC {
+  0%, 35%, 100% { transform: translateX(0); }
+  48% { transform: translateX(-6px); }
+  62% { transform: translateX(7px); }
+  76% { transform: translateX(0); }
+}
+
+@keyframes err500CrackFlash {
+  0%, 30%, 82%, 100% { opacity: 0.2; }
+  45%, 65% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Unique Animation 8: 502 — Two digital servers losing connection
+   ========================================================================== */
+.err-502-link-left {
+  transform-origin: 78px 65px;
+  animation: err502SeverLeft 2.8s ease-in-out infinite;
+}
+
+.err-502-link-right {
+  transform-origin: 162px 65px;
+  animation: err502SeverRight 2.8s ease-in-out infinite;
+}
+
+.err-502-rupture {
+  transform-origin: 120px 65px;
+  animation: err502Spark 2.8s ease-in-out infinite;
+}
+
+.err-502-led-left {
+  fill: var(--error-accent);
+}
+
+.err-502-led-right {
+  fill: var(--error-danger);
+  animation: err502LedBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes err502SeverLeft {
+  0%, 25% { transform: translateX(4px) rotate(0deg); }
+  50%, 80% { transform: translateX(-4px) rotate(12deg); }
+  100% { transform: translateX(4px) rotate(0deg); }
+}
+
+@keyframes err502SeverRight {
+  0%, 25% { transform: translateX(-4px) rotate(0deg); }
+  50%, 80% { transform: translateX(4px) rotate(-12deg); }
+  100% { transform: translateX(-4px) rotate(0deg); }
+}
+
+@keyframes err502Spark {
+  0%, 32%, 88%, 100% { opacity: 0; transform: scale(0.6); }
+  48%, 68% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes err502LedBlink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Unique Animation 9: 503 — System shutting down with offline signal
+   ========================================================================== */
+.err-503-wave {
+  stroke: var(--error-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.err-503-wave-outer {
+  animation: err503WaveDrop 3s ease-in-out infinite;
+}
+
+.err-503-wave-inner {
+  animation: err503WaveDrop 3s ease-in-out 0.25s infinite;
+}
+
+.err-503-power-arc,
+.err-503-power-stem {
+  stroke: var(--error-accent);
+  animation: err503PowerFade 3s ease-in-out infinite;
+}
+
+@keyframes err503WaveDrop {
+  0%, 15% { opacity: 0.9; transform: scale(1); }
+  55%, 80% { opacity: 0.14; }
+  100% { opacity: 0.9; }
+}
+
+@keyframes err503PowerFade {
+  0%, 15% { stroke: var(--error-accent); opacity: 1; }
+  55%, 80% { stroke: var(--error-danger); opacity: 0.42; }
+  100% { stroke: var(--error-accent); opacity: 1; }
+}
+
+/* ==========================================================================
+   Unique Animation 10: 504 — Signal fading before reaching destination
+   ========================================================================== */
+.err-504-signal {
+  animation: err504SignalAttenuate 3s cubic-bezier(0.18, 0.82, 0.35, 1) infinite;
+}
+
+.err-504-cutoff {
+  animation: err504CutoffPulse 3s ease-in-out infinite;
+}
+
+.err-504-target-ring {
+  animation: err504TargetDim 3s ease-in-out infinite;
+}
+
+@keyframes err504SignalAttenuate {
+  0% { opacity: 0; transform: translateX(0) scale(0.75); }
+  15% { opacity: 1; transform: translateX(12px) scale(1); }
+  68% { opacity: 0.35; transform: translateX(88px) scale(0.82); }
+  84%, 100% { opacity: 0; transform: translateX(102px) scale(0.5); }
+}
+
+@keyframes err504CutoffPulse {
+  0%, 55%, 100% { opacity: 0.35; }
+  70%, 82% { opacity: 1; }
+}
+
+@keyframes err504TargetDim {
+  0%, 100% { stroke: var(--error-border); }
+  75% { stroke: var(--error-warn); }
+}
+
+@keyframes errorCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 768px) {
+  .error-page-card {
+    padding: 2.25rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .error-page-section {
+    padding: calc(var(--header-height) + 1.5rem) 1rem 3rem;
+  }
+
+  .error-page-card {
+    padding: 1.85rem 1.15rem;
+  }
+
+  .err-anim {
+    width: 210px;
+    height: 114px;
+  }
+
+  .error-page-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Reduced Motion Fallback: Static Crisp Diagrams */
+@media (prefers-reduced-motion: reduce) {
+  .error-page-card,
+  .err-anim * {
+    animation: none !important;
+  }
+
+  .err-404-shard,
+  .err-504-signal {
+    opacity: 0.85;
+  }
+
+  .err-429-particle {
+    opacity: 0.85;
+    transform: translateX(62px);
+  }
+
+  .err-502-rupture {
+    opacity: 1;
+  }
+}

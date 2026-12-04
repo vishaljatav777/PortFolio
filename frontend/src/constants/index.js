@@ -23,6 +23,19 @@ export const NAV_LINKS = [
   { label: 'Contact', path: '/contact' },
 ];
 
+export const PRIMARY_NAV_LINKS = [
+  { label: 'Home', path: '/' },
+  { label: 'About', path: '/about' },
+  { label: 'Skills', path: '/skills' },
+  { label: 'Projects', path: '/projects' },
+];
+
+export const SECONDARY_NAV_LINKS = [
+  { label: 'Education', path: '/education' },
+  { label: 'Achievements', path: '/achievements' },
+  { label: 'Contact', path: '/contact' },
+];
+
 export const ROUTE_META = {
   '/': {
     title: 'Vishal Jatav | Full-Stack Web Developer Portfolio',

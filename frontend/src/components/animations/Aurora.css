@@ -1,0 +1,11 @@
+.rb-aurora-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(168, 137, 82, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(169, 169, 169, 0.08) 0%, transparent 55%);
+}

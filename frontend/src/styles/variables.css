@@ -1,38 +1,62 @@
-/* Design Tokens & CSS Variables */
+/* THE SILVER EMPIRE × BLACK SOVEREIGN — Centralized Design Token System */
 :root {
-  /* Colors */
-  --bg-primary: #1a1a1a;
-  --bg-card: #222222;
-  --bg-card-hover: #2a2a2a;
-  --bg-header: rgba(26, 26, 26, 0.95);
-  
-  --text-primary: #f0f0f0;
-  --text-secondary: #cccccc;
-  --text-muted: #a0a8b0;
-  --text-on-accent: #07131d;
-  
-  --accent-color: #00aaff;
-  --accent-hover: #0088cc;
-  --accent-purple: #6f42c1;
-  --accent-purple-hover: #5a32a3;
-  
-  --border-color: #333333;
-  --border-hover: #444444;
-  
-  --color-success: #4ade80;
-  --color-danger: #f87171;
-  --color-warning: #facc15;
+  /* Primary Palette — Silver Empire */
+  --silver-obsidian: #060606;
+  --silver-carbon: #151515;
+  --silver-graphite: #282828;
+  --silver-gunmetal: #565656;
+  --silver-platinum: #A9A9A9;
+  --silver-pearl: #E1DDD5;
+
+  /* Secondary Palette — Black Sovereign */
+  --gold-espresso: #11100E;
+  --gold-bronze-dark: #25211C;
+  --gold-bronze: #66502D;
+  --gold-antique: #A88952;
+  --gold-champagne: #D0B77C;
+  --gold-light: #E0C88D;
+
+  /* Semantic Dark Theme (Default) */
+  --bg-primary: var(--silver-obsidian);
+  --bg-secondary: var(--silver-carbon);
+  --bg-elevated: var(--silver-graphite);
+  --text-primary: var(--silver-pearl);
+  --text-secondary: #B8B5AF;
+  --text-muted: var(--silver-platinum);
+  --accent-primary: var(--gold-antique);
+  --accent-hover: var(--gold-champagne);
+  --accent-subtle: rgba(168, 137, 82, 0.14);
+  --border-subtle: #343434;
+  --border-metallic: rgba(225, 221, 213, 0.14);
+
+  /* Compatibility Semantic Aliases */
+  --bg-card: var(--bg-secondary);
+  --bg-card-hover: var(--bg-elevated);
+  --bg-header: rgba(6, 6, 6, 0.92);
+  --text-on-accent: #060606;
+  --accent-color: var(--accent-primary);
+  --accent-purple: var(--silver-platinum);
+  --accent-purple-hover: var(--silver-pearl);
+  --border-color: var(--border-subtle);
+  --border-hover: var(--silver-gunmetal);
+
+  /* Restrained Luxury Status Colors */
+  --color-success: #64A87E;
+  --color-danger: #CF6464;
+  --color-warning: var(--gold-champagne);
 
   /* Typography */
-  --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: var(--font-body);
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.125rem;
   --font-size-xl: 1.25rem;
   --font-size-2xl: 1.5rem;
-  --font-size-3xl: 2rem;
-  --font-size-4xl: 2.5rem;
+  --font-size-3xl: 2.15rem;
+  --font-size-4xl: 2.75rem;
 
   /* Spacing */
   --spacing-xs: 0.25rem;
@@ -44,16 +68,33 @@
 
   /* Layout */
   --max-width: 1200px;
-  --header-height: 70px;
+  --header-height: 76px;
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-full: 9999px;
 
+  /* Liquid Glass Tokens (Dark Obsidian Default) */
+  --glass-bg: rgba(18, 18, 18, 0.62);
+  --glass-bg-scrolled: rgba(12, 12, 12, 0.8);
+  --glass-dropdown-bg: rgba(18, 18, 18, 0.9);
+  --glass-border: rgba(225, 221, 213, 0.16);
+  --glass-border-hover: rgba(168, 137, 82, 0.42);
+  --glass-specular: rgba(225, 221, 213, 0.22);
+  --glass-specular-soft: rgba(225, 221, 213, 0.07);
+  --glass-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(225, 221, 213, 0.22),
+    inset 0 -1px 0 0 rgba(168, 137, 82, 0.12);
+  --glass-shadow-scrolled:
+    0 22px 48px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(225, 221, 213, 0.28),
+    inset 0 -1px 0 0 rgba(168, 137, 82, 0.18);
+
   /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
 
   /* Transitions */
   --transition-fast: 0.15s ease;
@@ -61,3 +102,103 @@
   --transition-slow: 0.5s ease;
 }
 
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg-primary: #F3F1EC;
+    --bg-secondary: #E8E5DE;
+    --bg-elevated: #FFFFFF;
+    --text-primary: #171614;
+    --text-secondary: #57534D;
+    --text-muted: #777169;
+    --accent-primary: #806535;
+    --accent-hover: #A88952;
+    --accent-subtle: rgba(128, 101, 53, 0.12);
+    --border-subtle: #D6D1C7;
+    --border-metallic: rgba(23, 22, 20, 0.12);
+
+    --bg-card: var(--bg-elevated);
+    --bg-card-hover: var(--bg-secondary);
+    --bg-header: rgba(243, 241, 236, 0.94);
+    --text-on-accent: #FFFFFF;
+    --accent-color: var(--accent-primary);
+    --accent-purple: var(--text-secondary);
+    --accent-purple-hover: var(--text-primary);
+    --border-color: var(--border-subtle);
+    --border-hover: #B8B1A5;
+
+    --color-success: #2F6F49;
+    --color-danger: #B33A3A;
+    --color-warning: #806535;
+
+    --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
+    --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
+    --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+
+    /* Liquid Glass Tokens (Light Warm Pearl) */
+    --glass-bg: rgba(248, 246, 241, 0.72);
+    --glass-bg-scrolled: rgba(248, 246, 241, 0.88);
+    --glass-dropdown-bg: rgba(255, 255, 255, 0.94);
+    --glass-border: rgba(23, 22, 20, 0.12);
+    --glass-border-hover: rgba(128, 101, 53, 0.42);
+    --glass-specular: rgba(255, 255, 255, 0.92);
+    --glass-specular-soft: rgba(255, 255, 255, 0.48);
+    --glass-shadow:
+      0 16px 36px rgba(23, 22, 20, 0.09),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 0 rgba(128, 101, 53, 0.1);
+    --glass-shadow-scrolled:
+      0 20px 44px rgba(23, 22, 20, 0.14),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 0 rgba(128, 101, 53, 0.14);
+  }
+}
+
+:root[data-theme='light'],
+body.light-theme {
+  --bg-primary: #F3F1EC;
+  --bg-secondary: #E8E5DE;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #171614;
+  --text-secondary: #57534D;
+  --text-muted: #777169;
+  --accent-primary: #806535;
+  --accent-hover: #A88952;
+  --accent-subtle: rgba(128, 101, 53, 0.12);
+  --border-subtle: #D6D1C7;
+  --border-metallic: rgba(23, 22, 20, 0.12);
+
+  --bg-card: var(--bg-elevated);
+  --bg-card-hover: var(--bg-secondary);
+  --bg-header: rgba(243, 241, 236, 0.94);
+  --text-on-accent: #FFFFFF;
+  --accent-color: var(--accent-primary);
+  --accent-purple: var(--text-secondary);
+  --accent-purple-hover: var(--text-primary);
+  --border-color: var(--border-subtle);
+  --border-hover: #B8B1A5;
+
+  --color-success: #2F6F49;
+  --color-danger: #B33A3A;
+  --color-warning: #806535;
+
+  --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
+  --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
+  --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+
+  /* Liquid Glass Tokens (Light Warm Pearl) */
+  --glass-bg: rgba(248, 246, 241, 0.72);
+  --glass-bg-scrolled: rgba(248, 246, 241, 0.88);
+  --glass-dropdown-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(23, 22, 20, 0.12);
+  --glass-border-hover: rgba(128, 101, 53, 0.42);
+  --glass-specular: rgba(255, 255, 255, 0.92);
+  --glass-specular-soft: rgba(255, 255, 255, 0.48);
+  --glass-shadow:
+    0 16px 36px rgba(23, 22, 20, 0.09),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 0 rgba(128, 101, 53, 0.1);
+  --glass-shadow-scrolled:
+    0 20px 44px rgba(23, 22, 20, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(128, 101, 53, 0.14);
+}

@@ -1,23 +1,39 @@
 import React from 'react';
+import { FaExternalLinkAlt } from 'react-icons/fa';
+import {
+  AnimatedContent,
+  ChromaGrid,
+  CountUp,
+  GlareHover,
+  ScrollReveal,
+  SpotlightCard,
+} from '../components/animations';
 import { achievementsData } from '../data/achievementsData';
 import './Achievements.css';
 
 export function Achievements({ headingTag = 'h2' }) {
   const Heading = headingTag;
+
   return (
     <section id="achievements" className="achievements-section">
       <div className="container">
-        <Heading className="section-title">My Achievements</Heading>
+        <ScrollReveal yOffset={16}>
+          <Heading className="section-title">My Achievements</Heading>
+          <p className="achievements-summary">
+            <CountUp to={achievementsData.length} duration={0.9} /> verified certifications &amp;
+            technical milestones
+          </p>
+        </ScrollReveal>
 
-        <div className="achievements-timeline">
+        <ChromaGrid className="achievements-grid">
           {achievementsData.map((item, index) => {
             const Icon = item.icon;
             return (
-              <div key={index} className="achievement-timeline-item">
-                <div className="achievement-dot-container">
-                  <div className="achievement-dot" aria-hidden="true"></div>
-                </div>
-
+              <AnimatedContent
+                key={item.title}
+                distance={22}
+                delay={Math.min(index * 0.08, 0.3)}
+              >
                 <a
                   href={item.link}
                   target="_blank"
@@ -25,25 +41,32 @@ export function Achievements({ headingTag = 'h2' }) {
                   className="achievement-card-link"
                   aria-label={`View certificate for ${item.title}`}
                 >
-                  <div className="achievement-content-card">
-                    <div className="achievement-header">
-                      <span className="achievement-icon">
-                        <Icon />
+                  <GlareHover className="achievement-glare-wrap">
+                    <SpotlightCard className="achievement-content-card">
+                      <div className="achievement-header">
+                        <span className="achievement-icon" aria-hidden="true">
+                          <Icon />
+                        </span>
+                        <h3 className="achievement-title">{item.title}</h3>
+                      </div>
+
+                      <p className="achievement-issuer">
+                        {item.issuer} &bull; <span className="achievement-year">{item.year}</span>
+                      </p>
+
+                      <p className="achievement-description">{item.description}</p>
+
+                      <span className="achievement-verify-cue">
+                        <span>View Credential</span>
+                        <FaExternalLinkAlt aria-hidden="true" />
                       </span>
-                      <h3 className="achievement-title">{item.title}</h3>
-                    </div>
-
-                    <p className="achievement-issuer">
-                      {item.issuer} &bull; <span className="achievement-year">{item.year}</span>
-                    </p>
-
-                    <p className="achievement-description">{item.description}</p>
-                  </div>
+                    </SpotlightCard>
+                  </GlareHover>
                 </a>
-              </div>
+              </AnimatedContent>
             );
           })}
-        </div>
+        </ChromaGrid>
       </div>
     </section>
   );

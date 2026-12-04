@@ -1,46 +1,95 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Hero } from '../sections/Hero';
 import { Projects } from '../sections/Projects';
 import { Button } from '../components/common/Button';
+import {
+  AnimatedContent,
+  LogoLoop,
+  Magnet,
+  ScrollReveal,
+  SpotlightCard,
+} from '../components/animations';
+import { skillCategories } from '../data/skillsData';
 import './HomePage.css';
 
+const HIGHLIGHTS = [
+  {
+    title: 'Frontend Craft',
+    description: 'Modular React interfaces, responsive layouts, and WCAG-conscious accessibility.',
+  },
+  {
+    title: 'Backend & APIs',
+    description: 'RESTful Express services with strict validation, rate limiting, and error handling.',
+  },
+  {
+    title: 'Databases',
+    description: 'Schema design, indexing, and query optimization in MongoDB and MySQL.',
+  },
+];
+
 export function HomePage() {
+  const techLogos = useMemo(
+    () =>
+      skillCategories.flatMap((category) =>
+        category.skills.map((skill) => {
+          const Icon = skill.icon;
+          return {
+            id: `${category.title}-${skill.name}`,
+            label: skill.name,
+            node: (
+              <span className="home-tech-pill">
+                <Icon className="home-tech-icon" aria-hidden="true" />
+                <span>{skill.name}</span>
+              </span>
+            ),
+          };
+        })
+      ),
+    []
+  );
+
   return (
     <>
       <Hero />
 
       <section className="home-intro-section" aria-labelledby="home-intro-heading">
         <div className="container home-intro-card">
-          <h2 id="home-intro-heading" className="section-title">
-            Engineering Focus
-          </h2>
-          <p className="home-intro-text">
-            MCA candidate at <strong>MANIT Bhopal</strong> building maintainable, accessible,
-            and production-ready web applications with React, Node.js, Express, MongoDB, and MySQL.
-          </p>
+          <ScrollReveal yOffset={16}>
+            <h2 id="home-intro-heading" className="section-title">
+              Engineering Focus
+            </h2>
+            <p className="home-intro-text">
+              MCA candidate at <strong>MANIT Bhopal</strong> building maintainable, accessible,
+              and production-ready web applications with React, Node.js, Express, MongoDB, and MySQL.
+            </p>
+          </ScrollReveal>
 
           <div className="home-intro-highlights">
-            <div className="home-highlight-item">
-              <h3>Frontend Craft</h3>
-              <p>Modular React interfaces, responsive layouts, and WCAG-conscious accessibility.</p>
-            </div>
-            <div className="home-highlight-item">
-              <h3>Backend &amp; APIs</h3>
-              <p>RESTful Express services with strict validation, rate limiting, and error handling.</p>
-            </div>
-            <div className="home-highlight-item">
-              <h3>Databases</h3>
-              <p>Schema design, indexing, and query optimization in MongoDB and MySQL.</p>
-            </div>
+            {HIGHLIGHTS.map((item, idx) => (
+              <AnimatedContent key={item.title} distance={20} delay={idx * 0.08}>
+                <SpotlightCard className="home-highlight-item">
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </SpotlightCard>
+              </AnimatedContent>
+            ))}
+          </div>
+
+          <div className="home-tech-loop-wrap">
+            <LogoLoop logos={techLogos} speed={32} pauseOnHover ariaLabel="Core technologies" />
           </div>
 
           <div className="home-intro-actions">
-            <Button variant="primary" to="/about">
-              More About Me
-            </Button>
-            <Button variant="secondary" to="/skills">
-              Explore Skills
-            </Button>
+            <Magnet padding={48} magnetStrength={4}>
+              <Button variant="primary" to="/about">
+                More About Me
+              </Button>
+            </Magnet>
+            <Magnet padding={48} magnetStrength={4}>
+              <Button variant="secondary" to="/skills">
+                Explore Skills
+              </Button>
+            </Magnet>
           </div>
         </div>
       </section>
@@ -54,7 +103,7 @@ export function HomePage() {
       />
 
       <section className="home-cta-section" aria-labelledby="home-cta-heading">
-        <div className="container home-cta-card">
+        <ScrollReveal className="container home-cta-card" yOffset={18}>
           <h2 id="home-cta-heading" className="home-cta-title">
             Let&apos;s Build Something Reliable
           </h2>
@@ -62,18 +111,21 @@ export function HomePage() {
             Looking for software engineering roles, internships, or collaborative full-stack projects.
           </p>
           <div className="home-cta-actions">
-            <Button variant="primary" to="/contact">
-              Get In Touch
-            </Button>
-            <Button variant="outline" to="/education">
-              View Education &amp; Credentials
-            </Button>
+            <Magnet padding={48} magnetStrength={4}>
+              <Button variant="primary" to="/contact">
+                Get In Touch
+              </Button>
+            </Magnet>
+            <Magnet padding={48} magnetStrength={4}>
+              <Button variant="outline" to="/education">
+                View Education &amp; Credentials
+              </Button>
+            </Magnet>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </>
   );
 }
 
 export default HomePage;
-

@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { Projects } from '../sections/Projects';
+import { projectsData } from '../data/projectsData';
 import * as projectService from '../services/projectService';
 
 describe('Projects', () => {
@@ -33,7 +34,7 @@ describe('Projects', () => {
     });
   });
 
-  it('supports featured filtering, empty state, and error retry', async () => {
+  it('supports featured filtering, search filtering, and error retry', async () => {
     const spy = vi
       .spyOn(projectService, 'fetchProjects')
       .mockRejectedValueOnce(new Error('Network down'))
@@ -45,10 +46,40 @@ describe('Projects', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Featured (4)' }));
     expect(screen.getByRole('button', { name: 'Featured (4)' })).toHaveAttribute('aria-pressed', 'true');
 
+    fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'Weather' } });
+    expect(screen.getByText('React Weather App')).toBeInTheDocument();
+    expect(screen.queryByText('Simple Calculator')).not.toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => {
       expect(spy).toHaveBeenCalledTimes(2);
       expect(screen.getByText(/No projects match this view right now/i)).toBeInTheDocument();
     });
+  });
+
+  it('opens an accessible enlarged preview modal and closes on Escape', async () => {
+    vi.spyOn(projectService, 'fetchProjects').mockResolvedValue(projectsData);
+    render(<Projects />);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    const previewBtn = screen.getByRole('button', { name: 'Open preview for Simple Calculator' });
+    fireEvent.click(previewBtn);
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Simple Calculator' })).toBeInTheDocument();
+    expect(within(dialog).getByAltText('Simple Calculator preview')).toHaveAttribute(
+      'src',
+      '/projects/calculator.webp'
+    );
+    expect(within(dialog).getByRole('link', { name: /Live Demo/i })).toHaveAttribute(
+      'href',
+      'https://vishaljatav777.github.io/Calculator/'
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

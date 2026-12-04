@@ -1,0 +1,48 @@
+.rb-electric-border {
+  position: relative;
+  border-radius: var(--rb-electric-radius, 12px);
+  padding: 1.5px;
+  overflow: hidden;
+  background: var(--border-color, #333333);
+}
+
+.rb-electric-glow {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--rb-electric-primary, #A88952) 60deg,
+    transparent 120deg,
+    var(--rb-electric-secondary, #565656) 240deg,
+    transparent 300deg
+  );
+  animation: rbElectricRotate var(--rb-electric-speed, 4s) linear infinite;
+  pointer-events: none;
+}
+
+.rb-electric-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(var(--rb-electric-radius, 12px) - 1.5px);
+  background-color: var(--bg-card, #222222);
+}
+
+@keyframes rbElectricRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-electric-glow {
+    animation: none;
+    background: linear-gradient(
+      135deg,
+      var(--rb-electric-primary, #A88952),
+      var(--rb-electric-secondary, #565656)
+    );
+    inset: 0;
+    opacity: 0.45;
+  }
+}

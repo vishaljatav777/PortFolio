@@ -62,6 +62,42 @@
   font-weight: 600;
 }
 
+.about-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.about-metric-item {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 1rem 0.75rem;
+  text-align: center;
+  transition: border-color var(--transition-fast);
+}
+
+.about-metric-item:hover {
+  border-color: var(--accent-color);
+}
+
+.about-metric-value {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--accent-primary);
+  line-height: 1.1;
+}
+
+.about-metric-label {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
 @media (max-width: 900px) {
   .about-container {
     flex-direction: column;
@@ -71,6 +107,12 @@
 
   .about-content {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .about-metrics {
+    grid-template-columns: 1fr;
   }
 }
 

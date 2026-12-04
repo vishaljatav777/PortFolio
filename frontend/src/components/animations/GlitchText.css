@@ -1,0 +1,59 @@
+.rb-glitch-text {
+  position: relative;
+  display: inline-block;
+  font-weight: 700;
+}
+
+.rb-glitch-text::before,
+.rb-glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.rb-glitch-text:not(.on-hover)::before,
+.rb-glitch-text.on-hover:hover::before {
+  opacity: 0.75;
+  color: var(--accent-primary, #A88952);
+  transform: translate(-2px, 0);
+  animation: rbGlitchClipA var(--glitch-duration, 1s) infinite linear alternate-reverse;
+}
+
+.rb-glitch-text:not(.on-hover)::after,
+.rb-glitch-text.on-hover:hover::after {
+  opacity: 0.75;
+  color: var(--color-danger, #f87171);
+  transform: translate(2px, 0);
+  animation: rbGlitchClipB var(--glitch-duration, 1s) infinite linear alternate-reverse;
+}
+
+.rb-glitch-text.with-shadows:not(.on-hover) {
+  text-shadow:
+    -1px 0 var(--accent-primary, #A88952),
+    1px 0 var(--silver-platinum, #A9A9A9);
+}
+
+@keyframes rbGlitchClipA {
+  0% { clip-path: inset(15% 0 65% 0); }
+  50% { clip-path: inset(48% 0 22% 0); }
+  100% { clip-path: inset(70% 0 8% 0); }
+}
+
+@keyframes rbGlitchClipB {
+  0% { clip-path: inset(65% 0 12% 0); }
+  50% { clip-path: inset(25% 0 52% 0); }
+  100% { clip-path: inset(8% 0 68% 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-glitch-text::before,
+  .rb-glitch-text::after {
+    display: none;
+  }
+
+  .rb-glitch-text.with-shadows:not(.on-hover) {
+    text-shadow: none;
+  }
+}

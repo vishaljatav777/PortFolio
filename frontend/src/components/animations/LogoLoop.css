@@ -1,0 +1,68 @@
+.rb-logo-loop {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.rb-logo-track {
+  display: flex;
+  width: max-content;
+  animation: rbLogoMarquee var(--rb-loop-duration, 26s) linear infinite;
+}
+
+.rb-logo-loop.is-reverse .rb-logo-track {
+  animation-direction: reverse;
+}
+
+.rb-logo-loop.pause-on-hover:hover .rb-logo-track,
+.rb-logo-loop.pause-on-hover:focus-within .rb-logo-track {
+  animation-play-state: paused;
+}
+
+.rb-logo-list,
+.rb-logo-static-list {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 0;
+}
+
+.rb-logo-loop.is-reduced {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.rb-logo-static-list {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.rb-logo-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--border-radius-md, 8px);
+  border: 1px solid var(--border-color, #333333);
+  background-color: var(--bg-card, #222222);
+  color: var(--text-primary, #f0f0f0);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@keyframes rbLogoMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-logo-track {
+    animation: none;
+  }
+}
