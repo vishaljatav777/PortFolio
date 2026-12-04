@@ -55,9 +55,11 @@ export default defineConfig(() => {
             'icons-vendor': ['react-icons'],
             'motion-vendor': ['motion'],
             'gsap-vendor': ['gsap', '@gsap/react'],
+            'three-vendor': ['three'],
           },
         },
       },
+      chunkSizeWarningLimit: 700,
     },
   }
 })

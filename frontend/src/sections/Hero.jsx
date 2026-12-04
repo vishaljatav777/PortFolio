@@ -13,12 +13,17 @@ import { RESUME_URL } from '../constants';
 import './Hero.css';
 
 const Aurora = lazy(() => import('../components/animations/Aurora'));
+const DriftCarExperience = lazy(() => import('../components/hero/DriftCarExperience'));
 
 export function Hero() {
   return (
     <section id="home" className="hero-section">
       <Suspense fallback={<div className="rb-aurora-bg" aria-hidden="true" />}>
         <Aurora amplitude={0.85} speed={0.75} />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <DriftCarExperience />
       </Suspense>
 
       <div className="hero-container container">

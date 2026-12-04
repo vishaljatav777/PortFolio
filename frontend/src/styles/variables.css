@@ -68,11 +68,28 @@
 
   /* Layout */
   --max-width: 1200px;
-  --header-height: 70px;
+  --header-height: 76px;
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-full: 9999px;
+
+  /* Liquid Glass Tokens (Dark Obsidian Default) */
+  --glass-bg: rgba(18, 18, 18, 0.62);
+  --glass-bg-scrolled: rgba(12, 12, 12, 0.8);
+  --glass-dropdown-bg: rgba(18, 18, 18, 0.9);
+  --glass-border: rgba(225, 221, 213, 0.16);
+  --glass-border-hover: rgba(168, 137, 82, 0.42);
+  --glass-specular: rgba(225, 221, 213, 0.22);
+  --glass-specular-soft: rgba(225, 221, 213, 0.07);
+  --glass-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 0 rgba(225, 221, 213, 0.22),
+    inset 0 -1px 0 0 rgba(168, 137, 82, 0.12);
+  --glass-shadow-scrolled:
+    0 22px 48px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(225, 221, 213, 0.28),
+    inset 0 -1px 0 0 rgba(168, 137, 82, 0.18);
 
   /* Shadows */
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -116,6 +133,23 @@
     --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
     --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
     --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+
+    /* Liquid Glass Tokens (Light Warm Pearl) */
+    --glass-bg: rgba(248, 246, 241, 0.72);
+    --glass-bg-scrolled: rgba(248, 246, 241, 0.88);
+    --glass-dropdown-bg: rgba(255, 255, 255, 0.94);
+    --glass-border: rgba(23, 22, 20, 0.12);
+    --glass-border-hover: rgba(128, 101, 53, 0.42);
+    --glass-specular: rgba(255, 255, 255, 0.92);
+    --glass-specular-soft: rgba(255, 255, 255, 0.48);
+    --glass-shadow:
+      0 16px 36px rgba(23, 22, 20, 0.09),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 0 rgba(128, 101, 53, 0.1);
+    --glass-shadow-scrolled:
+      0 20px 44px rgba(23, 22, 20, 0.14),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 0 rgba(128, 101, 53, 0.14);
   }
 }
 
@@ -150,4 +184,21 @@ body.light-theme {
   --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
   --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
   --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+
+  /* Liquid Glass Tokens (Light Warm Pearl) */
+  --glass-bg: rgba(248, 246, 241, 0.72);
+  --glass-bg-scrolled: rgba(248, 246, 241, 0.88);
+  --glass-dropdown-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(23, 22, 20, 0.12);
+  --glass-border-hover: rgba(128, 101, 53, 0.42);
+  --glass-specular: rgba(255, 255, 255, 0.92);
+  --glass-specular-soft: rgba(255, 255, 255, 0.48);
+  --glass-shadow:
+    0 16px 36px rgba(23, 22, 20, 0.09),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 0 rgba(128, 101, 53, 0.1);
+  --glass-shadow-scrolled:
+    0 20px 44px rgba(23, 22, 20, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(128, 101, 53, 0.14);
 }
