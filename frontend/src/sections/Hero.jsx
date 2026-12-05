@@ -49,7 +49,7 @@ export function Hero() {
 
           <div className="hero-cta">
             <Magnet padding={52} magnetStrength={4}>
-              <Button variant="primary" to="/projects">
+              <Button variant="primary" to="/projects" withArrow>
                 View My Work
               </Button>
             </Magnet>

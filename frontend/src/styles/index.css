@@ -102,9 +102,14 @@ section {
   display: block;
   width: 64px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent-primary), var(--gold-champagne), transparent);
   margin: 0.65rem auto 0;
   border-radius: 2px;
+  transition: width var(--motion-cinematic) var(--motion-ease);
+}
+
+section:hover .section-title::after {
+  width: 88px;
 }
 
 /* --- Highlight Text --- */

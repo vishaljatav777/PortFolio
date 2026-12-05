@@ -131,10 +131,14 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
-  transition: color var(--transition-fast);
+  transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
   padding: 0.45rem 0.9rem;
   border-radius: var(--border-radius-full);
   white-space: nowrap;
+}
+
+.nav-link:active {
+  transform: scale(0.97);
 }
 
 .nav-link-text {

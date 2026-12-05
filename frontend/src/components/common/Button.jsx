@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { FaArrowRight } from 'react-icons/fa';
 import './Button.css';
 
 export function Button({
@@ -14,14 +15,31 @@ export function Button({
   type = 'button',
   className = '',
   disabled = false,
+  withArrow = false,
+  shimmer = true,
   ...props
 }) {
-  const combinedClassName = `btn btn-${variant} ${className}`.trim();
+  const combinedClassName = [
+    'btn',
+    `btn-${variant}`,
+    shimmer ? 'btn-shimmer' : '',
+    withArrow ? 'btn-with-arrow' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const content = (
+    <>
+      <span className="btn-label">{children}</span>
+      {withArrow && <FaArrowRight className="btn-arrow-icon" aria-hidden="true" />}
+    </>
+  );
 
   if (to) {
     return (
       <Link to={to} className={combinedClassName} onClick={onClick} {...props}>
-        {children}
+        {content}
       </Link>
     );
   }
@@ -37,7 +55,7 @@ export function Button({
         onClick={onClick}
         {...props}
       >
-        {children}
+        {content}
       </a>
     );
   }
@@ -50,10 +68,9 @@ export function Button({
       disabled={disabled}
       {...props}
     >
-      {children}
+      {content}
     </button>
   );
 }
 
 export default Button;
-

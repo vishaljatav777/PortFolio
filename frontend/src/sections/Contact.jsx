@@ -218,6 +218,7 @@ export function Contact({ headingTag = 'h2' }) {
                         variant="primary"
                         disabled={status === 'sending'}
                         className="submit-btn"
+                        withArrow={status !== 'sending'}
                       >
                         {status === 'sending' ? 'Sending Message...' : 'Send Message'}
                       </Button>
