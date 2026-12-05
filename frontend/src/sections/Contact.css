@@ -102,6 +102,11 @@ a.info-value:hover {
   font-size: var(--font-size-sm);
   font-weight: 500;
   color: var(--text-secondary);
+  transition: color var(--motion-fast) var(--motion-ease);
+}
+
+.form-group:focus-within .form-label {
+  color: var(--accent-hover);
 }
 
 .form-input {
@@ -113,13 +118,22 @@ a.info-value:hover {
   color: var(--text-primary);
   font-family: inherit;
   font-size: var(--font-size-base);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
 }
 
 .form-input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(168, 137, 82, 0.22);
+  box-shadow:
+    0 0 0 3px rgba(168, 137, 82, 0.22),
+    inset 0 -2px 0 var(--accent-hover);
+}
+
+.form-input[aria-invalid='true'] {
+  border-color: rgba(207, 100, 100, 0.68);
 }
 
 .form-textarea {
@@ -138,6 +152,18 @@ a.info-value:hover {
   border-radius: var(--border-radius-md);
   font-size: 0.9rem;
   line-height: 1.5;
+  animation: contactAlertIn var(--motion-normal) var(--motion-ease);
+}
+
+@keyframes contactAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .alert-success {

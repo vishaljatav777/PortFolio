@@ -131,10 +131,14 @@
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
-  transition: color var(--transition-fast);
+  transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
   padding: 0.45rem 0.9rem;
   border-radius: var(--border-radius-full);
   white-space: nowrap;
+}
+
+.nav-link:active {
+  transform: scale(0.97);
 }
 
 .nav-link-text {
@@ -264,9 +268,11 @@
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.header-resume-btn:hover {
+.header-resume-btn:hover,
+.header-resume-btn.active {
   background-color: var(--accent-hover);
   transform: translateY(-1px);
+  box-shadow: 0 0 0 2px rgba(224, 200, 141, 0.25);
 }
 
 .hamburger-toggle {

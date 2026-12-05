@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Hero } from '../sections/Hero';
 import { Projects } from '../sections/Projects';
 import { Button } from '../components/common/Button';
+import { WebsiteRating } from '../components/feedback/WebsiteRating';
 import {
   AnimatedContent,
   LogoLoop,
@@ -81,7 +82,7 @@ export function HomePage() {
 
           <div className="home-intro-actions">
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="primary" to="/about">
+              <Button variant="primary" to="/about" withArrow>
                 More About Me
               </Button>
             </Magnet>
@@ -103,7 +104,7 @@ export function HomePage() {
       />
 
       <section className="home-cta-section" aria-labelledby="home-cta-heading">
-        <ScrollReveal className="container home-cta-card" yOffset={18}>
+        <ScrollReveal className="container home-cta-card" yOffset={18} enableBlur blurStrength={4}>
           <h2 id="home-cta-heading" className="home-cta-title">
             Let&apos;s Build Something Reliable
           </h2>
@@ -112,7 +113,7 @@ export function HomePage() {
           </p>
           <div className="home-cta-actions">
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="primary" to="/contact">
+              <Button variant="primary" to="/contact" withArrow>
                 Get In Touch
               </Button>
             </Magnet>
@@ -124,6 +125,8 @@ export function HomePage() {
           </div>
         </ScrollReveal>
       </section>
+
+      <WebsiteRating />
     </>
   );
 }

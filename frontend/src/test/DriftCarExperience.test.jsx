@@ -12,13 +12,17 @@ import {
   stepDriftPhysics,
 } from '../components/hero/driftPhysics';
 import {
+  QUALITY_TIERS,
   classifyMaterialRole,
+  detectGraphicsProfile,
+  getResponsiveCameraPose,
   upgradeCarMaterials,
 } from '../components/hero/carModelLoader';
 
 describe('BMW M-Inspired 3D Cursor & Drift Physics', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('accelerates toward distant cursor target and stays inside hero boundaries', () => {
@@ -327,5 +331,107 @@ describe('BMW M-Inspired 3D Cursor & Drift Physics', () => {
     }
     expect(reverseState.isBraking).toBe(false);
     expect(reverseState.brakingIntensity).toBeLessThan(peakBrake * 0.4);
+  });
+
+  it('selects device-adaptive quality tiers (HIGH / BALANCED / LOW) and portrait camera framing without blocking mobile WebGL', () => {
+    // Desktop WebGL2 capability mock
+    const mockGl = {
+      MAX_TEXTURE_SIZE: 0x0d33,
+      getParameter: vi.fn((param) => (param === 0x0d33 ? 8192 : '')),
+      getExtension: vi.fn(() => null),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(mockGl);
+    vi.stubGlobal('WebGL2RenderingContext', function WebGL2RenderingContext() {});
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 8 });
+
+    const desktopProfile = detectGraphicsProfile({ isTouch: false, width: 1440, height: 900 });
+    expect(desktopProfile.webglSupported).toBe(true);
+    expect(desktopProfile.tier).toBe(QUALITY_TIERS.HIGH);
+    expect(desktopProfile.shadowsEnabled).toBe(true);
+
+    // Touch mobile device (including iOS omitting navigator.deviceMemory) -> BALANCED WebGL2, not blocked
+    vi.stubGlobal('navigator', { hardwareConcurrency: 6 });
+    const mobileProfile = detectGraphicsProfile({ isTouch: true, width: 390, height: 844 });
+    expect(mobileProfile.webglSupported).toBe(true);
+    expect(mobileProfile.tier).toBe(QUALITY_TIERS.BALANCED);
+    expect(mobileProfile.maxDpr).toBeLessThanOrEqual(1.5);
+    expect(mobileProfile.shadowsEnabled).toBe(true);
+
+    // Memory-constrained mobile -> LOW WebGL2 (preserves geometry/lights while disabling shadow pass)
+    vi.stubGlobal('navigator', { hardwareConcurrency: 2, deviceMemory: 2 });
+    const lowProfile = detectGraphicsProfile({ isTouch: true, width: 360, height: 740 });
+    expect(lowProfile.webglSupported).toBe(true);
+    expect(lowProfile.tier).toBe(QUALITY_TIERS.LOW);
+    expect(lowProfile.shadowsEnabled).toBe(false);
+
+    // Portrait framing widens FOV slightly vs desktop
+    const portraitCam = getResponsiveCameraPose(390, 844);
+    const desktopCam = getResponsiveCameraPose(1440, 900);
+    expect(portraitCam.fov).toBeGreaterThan(desktopCam.fov);
+    expect(portraitCam.y).toBeGreaterThanOrEqual(desktopCam.y);
+  });
+
+  it('enforces tier-specific smoke particle caps and pauses animation loop cleanly when tab is hidden on touch devices', () => {
+    const bounds = { width: 390, height: 780, maxSmokeParticles: 16 };
+    const state = createInitialCarPose(bounds.width, bounds.height);
+    state.x = 120;
+    state.y = 580;
+    state.heading = 0;
+    state.vx = 360;
+    state.vy = 0;
+
+    for (let i = 0; i < 60; i += 1) {
+      const a = (i % 4) * (Math.PI / 2);
+      stepDriftPhysics(
+        state,
+        { x: 195 + Math.cos(a) * 140, y: 580 + Math.sin(a) * 100 },
+        0.016,
+        bounds
+      );
+    }
+    expect(state.smokeParticles.length).toBeLessThanOrEqual(16);
+
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === '(pointer: coarse)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const mockCtx = {
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      ellipse: vi.fn(),
+      closePath: vi.fn(),
+      fillRect: vi.fn(),
+      roundRect: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      setTransform: vi.fn(),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(mockCtx);
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(202);
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
+
+    const { unmount } = render(
+      <div className="hero-section">
+        <DriftCarExperience />
+      </div>
+    );
+
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(cancelSpy).toHaveBeenCalledWith(202);
+
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    unmount();
   });
 });

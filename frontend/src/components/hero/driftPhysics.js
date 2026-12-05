@@ -247,12 +247,20 @@ export function stepDriftPhysics(state, target, rawDt, bounds) {
   state.prevRearLeft = rearLeft;
   state.prevRearRight = rearRight;
 
+  const smokeBudget = Math.max(
+    4,
+    Math.min(bounds?.maxSmokeParticles ?? MAX_SMOKE_PARTICLES, MAX_SMOKE_PARTICLES)
+  );
+  if (state.smokeParticles.length > smokeBudget) {
+    state.smokeParticles.splice(0, state.smokeParticles.length - smokeBudget);
+  }
+
   state.emitCooldown = Math.max(0, state.emitCooldown - dt);
   if (isDrifting && state.emitCooldown <= 0) {
     state.emitCooldown = lerpInterval(0.06, 0.025, state.driftIntensity);
     const wheels = [rearLeft, rearRight];
     for (const wheel of wheels) {
-      if (state.smokeParticles.length >= MAX_SMOKE_PARTICLES) {
+      if (state.smokeParticles.length >= smokeBudget) {
         state.smokeParticles.shift();
       }
       const spreadX = (Math.random() - 0.5) * 28 - newForwardX * 26;

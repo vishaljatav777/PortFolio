@@ -10,6 +10,7 @@ import {
   TiltedCard,
 } from '../components/animations';
 import { RESUME_URL } from '../constants';
+import { resolveResumeSources } from '../utils/resumeDrive';
 import './Hero.css';
 
 const Aurora = lazy(() => import('../components/animations/Aurora'));
@@ -48,12 +49,18 @@ export function Hero() {
 
           <div className="hero-cta">
             <Magnet padding={52} magnetStrength={4}>
-              <Button variant="primary" to="/projects">
+              <Button variant="primary" to="/projects" withArrow>
                 View My Work
               </Button>
             </Magnet>
             <Magnet padding={52} magnetStrength={4}>
-              <Button variant="secondary" href={RESUME_URL} download="Vishal_Jatav_Resume.pdf">
+              <Button
+                variant="secondary"
+                href={resolveResumeSources(RESUME_URL).downloadUrl || RESUME_URL}
+                download="Vishal_Resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Download CV
               </Button>
             </Magnet>

@@ -9,7 +9,7 @@ import {
   FaTimes,
 } from 'react-icons/fa';
 import { motion as Motion } from 'motion/react';
-import { PRIMARY_NAV_LINKS, RESUME_URL, SECONDARY_NAV_LINKS } from '../../constants';
+import { PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS } from '../../constants';
 import { useTheme } from '../../hooks/useTheme';
 import { useIsTouchDevice, useReducedMotion } from '../../hooks/useReducedMotion';
 import './Header.css';
@@ -230,15 +230,15 @@ export function Header() {
             {theme === 'dark' ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
           </button>
 
-          <a
-            href={RESUME_URL}
-            download="Vishal_Jatav_Resume.pdf"
-            className="header-resume-btn"
-            aria-label="Download Resume"
+          <NavLink
+            to="/resume"
+            onClick={closeAllMenus}
+            className={({ isActive }) => `header-resume-btn ${isActive ? 'active' : ''}`}
+            aria-label="View Resume"
           >
             <FaFileDownload aria-hidden="true" />
             <span className="header-resume-label">Resume</span>
-          </a>
+          </NavLink>
 
           <button
             ref={mobileToggleRef}

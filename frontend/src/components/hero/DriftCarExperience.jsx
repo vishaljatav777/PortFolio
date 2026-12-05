@@ -2,7 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useIsTouchDevice, useReducedMotion } from '../../hooks/useReducedMotion';
 import {
+  QUALITY_TIERS,
   createAutomotiveStudio,
+  detectGraphicsProfile,
+  getResponsiveCameraPose,
   loadBmwM4Model,
   projectScreenToGround,
 } from './carModelLoader';
@@ -10,7 +13,10 @@ import { createInitialCarPose, stepDriftPhysics } from './driftPhysics';
 import './DriftCarExperience.css';
 
 function computeDesiredWorldLength(camera, width, height) {
-  const targetPx = Math.min(180, Math.max(132, width * 0.125));
+  const targetPx =
+    width <= 640
+      ? Math.min(138, Math.max(96, width * 0.28))
+      : Math.min(180, Math.max(132, width * 0.125));
   const halfPx = targetPx * 0.5;
   const cx = width * 0.5;
   const cy = height * 0.5;
@@ -161,25 +167,28 @@ export function DriftCarExperience() {
     const target = { x: carState.x, y: carState.y, active: false };
     let themeMode = getActiveThemeMode();
 
-    // Photorealistic Three.js PBR studio & async GLB loader (desktop first, seamless Canvas2D fallback)
+    // Adaptive WebGL 2 PBR studio & async GLB loader across Desktop, Android, and iOS
     let isDisposed = false;
+    let isTabVisible = typeof document === 'undefined' ? true : !document.hidden;
+    let isInViewport = true;
+    let isContextLost = false;
+    let touchOverrideUntil = 0;
+
+    let profile = detectGraphicsProfile({ isTouch, width, height });
     const abortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
     let studio = null;
     let webglCanvas = null;
     let carRig = null;
     const groundPos = new THREE.Vector3();
 
-    const canAttemptWebGL =
-      !isTouch &&
-      typeof window !== 'undefined' &&
-      typeof window.WebGLRenderingContext !== 'undefined';
+    const canAttemptWebGL = profile.webglSupported && !profile.saveData;
 
     if (canAttemptWebGL) {
       try {
         webglCanvas = document.createElement('canvas');
         webglCanvas.className = 'drift-car-webgl';
         webglCanvas.setAttribute('aria-hidden', 'true');
-        studio = createAutomotiveStudio(webglCanvas, { width, height, themeMode });
+        studio = createAutomotiveStudio(webglCanvas, { width, height, themeMode, profile });
         container.appendChild(webglCanvas);
 
         loadBmwM4Model({ signal: abortController?.signal })
@@ -191,6 +200,10 @@ export function DriftCarExperience() {
             const worldLen = computeDesiredWorldLength(studio.camera, width, height);
             const scaleFactor = worldLen / loadedRig.lengthWorld;
             loadedRig.carRoot.scale.setScalar(scaleFactor);
+            loadedRig.updateEffects({
+              brakingIntensity: carState.brakingIntensity,
+              themeMode,
+            });
             studio.scene.add(loadedRig.carRoot);
             carRig = loadedRig;
           })
@@ -207,13 +220,13 @@ export function DriftCarExperience() {
     }
 
     const syncSizes = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const fxDpr = Math.min(window.devicePixelRatio || 1, profile.fxMaxDpr);
       width = Math.max(container.clientWidth || 1000, 320);
       height = Math.max(container.clientHeight || 640, 320);
 
-      fxCanvas.width = Math.round(width * dpr);
-      fxCanvas.height = Math.round(height * dpr);
-      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fxCanvas.width = Math.round(width * fxDpr);
+      fxCanvas.height = Math.round(height * fxDpr);
+      fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
 
       if (studio) {
         studio.resize(width, height);
@@ -256,39 +269,122 @@ export function DriftCarExperience() {
       target.active = false;
     };
 
+    const handleTouchTapSteer = (event) => {
+      if (event.pointerType === 'mouse') return;
+      const rect = container.getBoundingClientRect();
+      target.x = event.clientX - rect.left;
+      target.y = event.clientY - rect.top;
+      target.active = true;
+      touchOverrideUntil = performance.now() + 2800;
+    };
+
     if (!isTouch) {
       hostSection.addEventListener('mousemove', handleMouseMove, { passive: true });
       hostSection.addEventListener('mouseleave', handleMouseLeave, { passive: true });
+    } else {
+      hostSection.addEventListener('pointerdown', handleTouchTapSteer, { passive: true });
     }
 
-    let rafId;
+    let rafId = null;
     let lastTime = performance.now();
+    let lastDrawTime = 0;
     let idleClock = 0;
+    let slowFrameCount = 0;
 
-    const animate = (now) => {
+    const pauseLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      isContextLost = true;
+    };
+
+    const handleContextRestored = () => {
+      isContextLost = false;
+      syncSizes();
+      if (!isDisposed && isTabVisible && isInViewport && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    if (webglCanvas) {
+      webglCanvas.addEventListener('webglcontextlost', handleContextLost, false);
+      webglCanvas.addEventListener('webglcontextrestored', handleContextRestored, false);
+    }
+
+    function animate(now) {
+      rafId = null;
+      if (isDisposed || !isTabVisible || !isInViewport) {
+        return;
+      }
+
+      const minFrameMs = 1000 / profile.targetFps;
+      if (lastDrawTime > 0 && now - lastDrawTime < minFrameMs - 2) {
+        rafId = window.requestAnimationFrame(animate);
+        return;
+      }
+
+      const frameElapsed = lastDrawTime > 0 ? now - lastDrawTime : 16;
+      lastDrawTime = now;
+
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       idleClock += dt;
 
-      // Mobile or desktop idle figure-8 showcase cruise when user cursor isn't driving
-      if (isTouch || !target.active) {
+      // Rolling thermal / FPS monitor: smoothly step down quality if mobile GPU struggles
+      if (studio && !isContextLost && carRig && frameElapsed > 36) {
+        slowFrameCount += 1;
+        if (slowFrameCount >= 24) {
+          slowFrameCount = 0;
+          if (profile.tier === QUALITY_TIERS.HIGH) {
+            profile = studio.setQualityTier(QUALITY_TIERS.BALANCED);
+            syncSizes();
+          } else if (profile.tier === QUALITY_TIERS.BALANCED) {
+            profile = studio.setQualityTier(QUALITY_TIERS.LOW);
+            syncSizes();
+          }
+        }
+      } else {
+        slowFrameCount = Math.max(0, slowFrameCount - 1);
+      }
+
+      const touchTapActive = isTouch && target.active && now < touchOverrideUntil;
+      if (isTouch && !touchTapActive) {
+        target.active = false;
+      }
+
+      // Showcase figure-8 cruise across open Hero runway when cursor or tap isn't steering
+      if ((isTouch && !touchTapActive) || (!isTouch && !target.active)) {
         const anchorX = isTouch ? width * 0.5 : width * 0.72;
-        const anchorY = isTouch ? height * 0.78 : height * 0.64;
-        const sweepX = isTouch ? width * 0.24 : width * 0.14;
-        const sweepY = isTouch ? 24 : 52;
+        const anchorY = isTouch ? Math.min(height - 76, height * 0.84) : height * 0.64;
+        const sweepX = isTouch ? width * 0.28 : width * 0.14;
+        const sweepY = isTouch ? 28 : 52;
         target.x = anchorX + Math.sin(idleClock * 0.55) * sweepX;
         target.y = anchorY + Math.sin(idleClock * 1.1) * sweepY;
       }
 
-      stepDriftPhysics(carState, target, dt, { width, height });
+      const padX = width <= 640 ? 44 : 68;
+      const padY = height <= 640 ? 46 : 64;
+      stepDriftPhysics(carState, target, dt, {
+        width,
+        height,
+        padX,
+        padY,
+        maxSmokeParticles: profile.maxSmokeParticles,
+      });
 
       fxCtx.clearRect(0, 0, width, height);
       drawDriftParticles2D(fxCtx, carState, themeMode);
 
-      if (studio && carRig) {
-        // Subtle cinematic camera response to lateral drift intensity
+      if (studio && carRig && !isContextLost) {
+        const camBase = getResponsiveCameraPose(width, height);
         const camOffsetX = Math.sin(carState.heading) * carState.driftIntensity * -0.42;
-        studio.camera.position.set(camOffsetX, 20, 14.5);
+        studio.camera.position.set(camOffsetX, camBase.y, camBase.z);
         studio.camera.lookAt(0, 0, 0);
         studio.camera.updateMatrixWorld();
 
@@ -307,27 +403,74 @@ export function DriftCarExperience() {
         });
 
         studio.renderer.render(studio.scene, studio.camera);
-      } else {
+      } else if (!studio || isContextLost) {
         drawFallbackCoupe2D(fxCtx, carState);
       }
 
       rafId = window.requestAnimationFrame(animate);
+    }
+
+    const scheduleResume = () => {
+      if (!isDisposed && isTabVisible && isInViewport && !rafId) {
+        lastTime = performance.now();
+        lastDrawTime = 0;
+        rafId = window.requestAnimationFrame(animate);
+      }
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (!isTabVisible) {
+        pauseLoop();
+      } else {
+        scheduleResume();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const visibilityObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              isInViewport = entry.isIntersecting;
+              if (!isInViewport) {
+                pauseLoop();
+              } else {
+                scheduleResume();
+              }
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (visibilityObserver) {
+      visibilityObserver.observe(container);
+    }
+
+    scheduleResume();
 
     return () => {
       isDisposed = true;
       abortController?.abort();
-      if (rafId) window.cancelAnimationFrame(rafId);
+      pauseLoop();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (visibilityObserver) visibilityObserver.disconnect();
       if (resizeObserver) resizeObserver.disconnect();
       if (themeObserver) themeObserver.disconnect();
       if (!isTouch) {
         hostSection.removeEventListener('mousemove', handleMouseMove);
         hostSection.removeEventListener('mouseleave', handleMouseLeave);
+      } else {
+        hostSection.removeEventListener('pointerdown', handleTouchTapSteer);
       }
-      if (webglCanvas && webglCanvas.parentNode === container) {
-        container.removeChild(webglCanvas);
+      if (webglCanvas) {
+        webglCanvas.removeEventListener('webglcontextlost', handleContextLost, false);
+        webglCanvas.removeEventListener('webglcontextrestored', handleContextRestored, false);
+        if (webglCanvas.parentNode === container) {
+          container.removeChild(webglCanvas);
+        }
       }
       carRig?.dispose?.();
       studio?.dispose?.();

@@ -17,18 +17,26 @@
 .project-card {
   height: 100%;
   background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-metallic);
   border-radius: var(--border-radius-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+  transition:
+    border-color var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
 }
 
 .project-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--accent-color);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  border-color: var(--accent-primary);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(168, 137, 82, 0.25);
+}
+
+.project-card:active {
+  transform: scale(0.99);
 }
 
 .project-image-container {
@@ -69,11 +77,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-normal);
+  transition: transform var(--motion-cinematic) var(--motion-ease);
 }
 
 .project-card:hover .project-img {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .project-image-fallback {
@@ -144,16 +152,32 @@
   font-size: 0.875rem;
   font-weight: 500;
   background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-metallic);
   color: var(--text-primary);
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.project-link-btn svg {
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 
 .project-link-btn:hover {
   background-color: var(--accent-primary);
-  border-color: var(--accent-primary);
+  border-color: var(--accent-hover);
   color: var(--text-on-accent);
   transform: translateY(-2px);
+}
+
+.project-link-btn:hover svg {
+  transform: translate(2px, -1px);
+}
+
+.project-link-btn:active {
+  transform: scale(0.97);
 }
 
 .project-link-code:hover {

@@ -18,6 +18,7 @@ describe('AppRoutes', () => {
       { path: '/projects', heading: /All Projects/i },
       { path: '/achievements', heading: /My Achievements/i },
       { path: '/contact', heading: /Get In Touch/i },
+      { path: '/resume', heading: /My Resume/i },
     ];
 
     for (const { path, heading } of routeExpectations) {
@@ -63,6 +64,10 @@ describe('AppRoutes', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Skills' }));
     expect(screen.getByRole('heading', { name: /Technical Skills/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(screen.getByRole('link', { name: 'View Resume' }));
+    expect(screen.getByRole('heading', { name: /My Resume/i })).toBeInTheDocument();
+    expect(document.title).toBe('My Resume | Vishal Jatav');
   });
 
   it('updates document title, meta description, canonical link, and robots per route', () => {

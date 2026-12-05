@@ -1,0 +1,29 @@
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 1002;
+  pointer-events: none;
+  background-color: rgba(169, 169, 169, 0.14);
+}
+
+.scroll-progress-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0% 50%;
+  background: linear-gradient(
+    90deg,
+    var(--silver-platinum) 0%,
+    var(--accent-primary) 52%,
+    var(--gold-champagne) 100%
+  );
+  box-shadow: 0 0 10px rgba(208, 183, 124, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-fill {
+    box-shadow: none;
+  }
+}

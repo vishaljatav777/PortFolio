@@ -1,0 +1,77 @@
+.luxury-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.luxury-cursor-dot,
+.luxury-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.luxury-cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background-color: var(--text-primary);
+  transition:
+    opacity var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+
+.luxury-cursor-dot.is-hovering {
+  background-color: var(--gold-champagne);
+}
+
+.luxury-cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(225, 221, 213, 0.65);
+  transition:
+    width var(--motion-normal) var(--motion-ease),
+    height var(--motion-normal) var(--motion-ease),
+    margin var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    opacity var(--motion-fast) var(--motion-ease);
+}
+
+:root[data-theme='light'] .luxury-cursor-ring {
+  border-color: rgba(23, 22, 20, 0.45);
+}
+
+.luxury-cursor-ring.is-hovering {
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-color: var(--accent-hover);
+  background-color: rgba(168, 137, 82, 0.08);
+}
+
+.luxury-cursor-ring.is-magnetic {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-color: var(--gold-champagne);
+  background-color: rgba(208, 183, 124, 0.11);
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .luxury-cursor-layer {
+    display: none;
+  }
+}

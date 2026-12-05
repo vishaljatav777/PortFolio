@@ -9,6 +9,7 @@ import {
   GlareHover,
   Magnet,
   ScrollReveal,
+  SpotlightCard,
   TiltedCard,
 } from '../components/animations';
 import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
@@ -173,7 +174,10 @@ export function Projects({
               >
                 <TiltedCard rotateAmplitude={4} scaleOnHover={1.015}>
                   <GlareHover className="project-card-glare">
-                    <div className="project-card">
+                    <SpotlightCard
+                      className="project-card"
+                      spotlightColor="rgba(225, 221, 213, 0.14)"
+                    >
                       <div className="project-image-container">
                         {project.image ? (
                           <img
@@ -243,7 +247,7 @@ export function Projects({
                             )}
                         </div>
                       </div>
-                    </div>
+                    </SpotlightCard>
                   </GlareHover>
                 </TiltedCard>
               </AnimatedContent>
@@ -254,7 +258,7 @@ export function Projects({
         {showViewAll && (
           <div className="projects-view-all">
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="secondary" to="/projects">
+              <Button variant="secondary" to="/projects" withArrow>
                 Explore All Projects
               </Button>
             </Magnet>
