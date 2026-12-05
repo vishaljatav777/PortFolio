@@ -51,11 +51,15 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks: {
-            'react-vendor': ['react', 'react-dom'],
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
             'icons-vendor': ['react-icons'],
+            'motion-vendor': ['motion'],
+            'gsap-vendor': ['gsap', '@gsap/react'],
+            'three-vendor': ['three'],
           },
         },
       },
+      chunkSizeWarningLimit: 700,
     },
   }
 })

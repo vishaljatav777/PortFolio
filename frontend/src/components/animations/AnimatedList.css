@@ -1,0 +1,12 @@
+.rb-animated-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-animated-list-item {
+  width: 100%;
+}

@@ -1,6 +1,5 @@
 import React from 'react';
-import { Button } from './Button';
-import './ErrorBoundary.css';
+import { ErrorPage } from '../errors/ErrorPage';
 
 /**
  * Top-level error boundary to prevent unhandled React rendering errors
@@ -24,23 +23,21 @@ export class ErrorBoundary extends React.Component {
 
   handleReset = () => {
     this.setState({ hasError: false });
-    window.location.reload();
+    if (typeof this.props.onReset === 'function') {
+      this.props.onReset();
+    }
   };
 
   render() {
     if (this.state.hasError) {
       return (
-        <section className="error-boundary" role="alert">
-          <div className="error-boundary-card">
-            <h2>Something went wrong</h2>
-            <p>
-              An unexpected error occurred while rendering this section. Please reload the page to try again.
-            </p>
-            <Button variant="primary" onClick={this.handleReset}>
-              Reload Page
-            </Button>
-          </div>
-        </section>
+        <ErrorPage
+          statusCode={500}
+          contextLabel="Application Error"
+          title="Something Went Wrong"
+          description="An unexpected rendering error occurred. Please retry or return to the home page."
+          onRetry={this.handleReset}
+        />
       );
     }
 

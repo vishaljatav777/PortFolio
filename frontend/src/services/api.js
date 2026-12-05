@@ -1,11 +1,13 @@
 import { API_BASE_URL } from '../constants';
+import { ApiError, getHttpErrorInfo, getSafeHttpErrorMessage } from '../utils/httpErrors';
 
 /**
- * Generic API request wrapper with timeout and error parsing
+ * Generic API request wrapper with timeout and safe HTTP status mapping.
+ * Never fabricates HTTP status codes when no HTTP response is received.
  */
 export async function apiClient(endpoint, options = {}) {
   if (!API_BASE_URL) {
-    throw new Error('Service is currently unavailable.');
+    throw new ApiError('Service is currently unavailable.');
   }
 
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
@@ -23,9 +25,10 @@ export async function apiClient(endpoint, options = {}) {
     },
   };
 
+  let timeoutId;
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), options.timeout || 8000);
+    timeoutId = setTimeout(() => controller.abort(), options.timeout || 8000);
     config.signal = controller.signal;
 
     const response = await fetch(url, config);
@@ -34,19 +37,21 @@ export async function apiClient(endpoint, options = {}) {
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-      const errorMessage = data?.message || data?.error || `HTTP error! Status: ${response.status}`;
-      const error = new Error(errorMessage);
-      error.status = response.status;
-      error.data = data;
-      throw error;
+      const errorInfo = getHttpErrorInfo(response.status);
+      const safeMessage = getSafeHttpErrorMessage(response.status, data?.message || data?.error);
+      throw new ApiError(safeMessage, { status: response.status, errorInfo });
     }
 
     return data;
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error('Request timeout. Please check your network connection.');
+    clearTimeout(timeoutId);
+    if (error instanceof ApiError) {
+      throw error;
     }
-    throw error;
+    if (error.name === 'AbortError') {
+      throw new ApiError('Request timed out. Please check your network connection and try again.');
+    }
+    throw new ApiError('Unable to reach the server. Please check your connection and try again.');
   }
 }
 

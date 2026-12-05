@@ -36,7 +36,7 @@ describe('AppRoutes', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { name: /Page Not Found/i, level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Back to Home/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /Go Home/i })).toHaveAttribute('href', '/');
   });
 
   it('renders Home with intro, 3 featured project previews, and CTAs without stacking all sections', () => {
