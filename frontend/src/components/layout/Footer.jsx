@@ -1,14 +1,124 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { FaEye, FaUsers } from 'react-icons/fa';
 import { socialLinks } from '../../data/socialLinks';
 import { Magnet } from '../animations';
+import {
+  registerPortfolioVisit,
+  sendAnalyticsHeartbeat,
+} from '../../services/analyticsService';
 import './Footer.css';
+
+const POLL_INTERVAL_MS = 45000;
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const [stats, setStats] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
+
+  const inFlightRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    const initVisit = async () => {
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
+      try {
+        const data = await registerPortfolioVisit();
+        if (!mountedRef.current) return;
+        setStats(data);
+        setUnavailable(false);
+      } catch {
+        if (!mountedRef.current) return;
+        setUnavailable(true);
+      } finally {
+        inFlightRef.current = false;
+      }
+    };
+
+    const pollHeartbeat = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
+      try {
+        const data = await sendAnalyticsHeartbeat();
+        if (!mountedRef.current) return;
+        setStats(data);
+        setUnavailable(false);
+      } catch {
+        // Keep last known stats smoothly if a transient poll fails
+        if (!mountedRef.current) return;
+        setStats((prev) => {
+          if (!prev) setUnavailable(true);
+          return prev;
+        });
+      } finally {
+        inFlightRef.current = false;
+      }
+    };
+
+    initVisit();
+    const intervalId = window.setInterval(pollHeartbeat, POLL_INTERVAL_MS);
+
+    return () => {
+      mountedRef.current = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  const totalVisitsText = stats ? Number(stats.totalVisits || 0).toLocaleString() : '—';
+  const uniqueText = stats ? Number(stats.uniqueVisitors || 0).toLocaleString() : '—';
+  const activeText = stats ? Number(stats.activeVisitors || 0).toLocaleString() : '—';
 
   return (
     <footer className="footer">
       <div className="footer-container">
+        <div
+          className="footer-analytics-bar"
+          aria-label="Live portfolio visitor statistics"
+        >
+          {unavailable && !stats ? (
+            <div className="footer-stat-fallback">
+              <FaEye aria-hidden="true" />
+              <span>Live visitor telemetry unavailable</span>
+            </div>
+          ) : (
+            <>
+              <div className="footer-stat-pill">
+                <FaUsers className="footer-stat-icon" aria-hidden="true" />
+                <div className="footer-stat-copy">
+                  <span className="footer-stat-label">Total Visitors</span>
+                  <span className="footer-stat-value">{totalVisitsText}</span>
+                </div>
+              </div>
+
+              <div className="footer-stat-divider" aria-hidden="true" />
+
+              <div className="footer-stat-pill">
+                <FaEye className="footer-stat-icon" aria-hidden="true" />
+                <div className="footer-stat-copy">
+                  <span className="footer-stat-label">Unique</span>
+                  <span className="footer-stat-value">{uniqueText}</span>
+                </div>
+              </div>
+
+              <div className="footer-stat-divider" aria-hidden="true" />
+
+              <div
+                className="footer-stat-pill"
+                title="Approximate active visitors within the last 3 minutes"
+              >
+                <span className="footer-live-dot" aria-hidden="true" />
+                <div className="footer-stat-copy">
+                  <span className="footer-stat-label">Online Now (approx.)</span>
+                  <span className="footer-stat-value footer-stat-live">{activeText}</span>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
         <div className="footer-social">
           {socialLinks.map((item) => {
             const IconComponent = item.icon;

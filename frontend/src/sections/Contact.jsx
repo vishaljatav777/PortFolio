@@ -13,6 +13,7 @@ import {
   SpotlightCard,
 } from '../components/animations';
 import { submitContactMessage } from '../services/contactService';
+import { WebsiteRating } from '../components/feedback/WebsiteRating';
 import { CONTACT_LIMITS, validateContactForm } from '../utils/helpers';
 import './Contact.css';
 
@@ -230,6 +231,8 @@ export function Contact({ headingTag = 'h2' }) {
           </AnimatedContent>
         </div>
       </div>
+
+      <WebsiteRating />
     </section>
   );
 }

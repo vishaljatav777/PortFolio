@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Hero } from '../sections/Hero';
 import { Projects } from '../sections/Projects';
 import { Button } from '../components/common/Button';
+import { WebsiteRating } from '../components/feedback/WebsiteRating';
 import {
   AnimatedContent,
   LogoLoop,
@@ -124,6 +125,8 @@ export function HomePage() {
           </div>
         </ScrollReveal>
       </section>
+
+      <WebsiteRating />
     </>
   );
 }

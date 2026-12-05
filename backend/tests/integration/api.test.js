@@ -88,4 +88,34 @@ describe('Portfolio REST API', () => {
     assert.equal(res.status, 404);
     assert.equal(res.body.success, false);
   });
+
+  it('validates analytics and rating endpoints and handles disconnected DB cleanly', async () => {
+    const badVisitRes = await request(app)
+      .post('/api/analytics/visit')
+      .send({ sessionId: 'short', visitorId: '' });
+    assert.equal(badVisitRes.status, 400);
+    assert.equal(badVisitRes.body.success, false);
+
+    const badRatingRes = await request(app)
+      .post('/api/ratings')
+      .send({ rating: 9, feedback: 'Invalid star score' });
+    assert.equal(badRatingRes.status, 400);
+    assert.equal(badRatingRes.body.success, false);
+
+    const spamRatingRes = await request(app)
+      .post('/api/ratings')
+      .send({ rating: 5, feedback: 'Spam message', website: 'http://bot.test' });
+    assert.equal(spamRatingRes.status, 201);
+    assert.equal(spamRatingRes.body.success, true);
+
+    if (!isDbConnected()) {
+      const visitorsRes = await request(app).get('/api/analytics/visitors');
+      assert.equal(visitorsRes.status, 503);
+      assert.equal(visitorsRes.body.success, false);
+
+      const ratingsRes = await request(app).get('/api/ratings');
+      assert.equal(ratingsRes.status, 503);
+      assert.equal(ratingsRes.body.success, false);
+    }
+  });
 });
