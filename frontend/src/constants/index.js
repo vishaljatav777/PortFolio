@@ -9,7 +9,9 @@ export function normalizeApiBaseUrl(rawUrl) {
 }
 
 export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
-export const RESUME_URL = import.meta.env.VITE_RESUME_URL || '/Resume.pdf';
+export const RESUME_URL =
+  import.meta.env.VITE_RESUME_URL ||
+  'https://drive.google.com/file/d/1hP_acuKE5K2w-2wWdI6KXylSsUt-0pm9/view?usp=drive_link';
 
 export const SITE_URL = 'https://port-folio-psi-coral.vercel.app';
 
@@ -78,6 +80,12 @@ export const ROUTE_META = {
     description:
       'Get in touch with Vishal Jatav for software engineering roles, internships, or project collaborations.',
     canonicalPath: '/contact',
+  },
+  '/resume': {
+    title: 'My Resume | Vishal Jatav',
+    description:
+      'View and download the resume of Vishal Jatav — Full-Stack Web Developer and MCA candidate at MANIT Bhopal.',
+    canonicalPath: '/resume',
   },
 };
 

@@ -7,6 +7,139 @@ export const BMW_GLB_URL = '/models/bmw-m4.glb';
 export const DRACO_DECODER_PATH = '/draco/';
 export const TARGET_CAR_LENGTH = 4.65;
 
+export const QUALITY_TIERS = {
+  HIGH: 'high',
+  BALANCED: 'balanced',
+  LOW: 'low',
+};
+
+export const TIER_PRESETS = {
+  [QUALITY_TIERS.HIGH]: {
+    tier: QUALITY_TIERS.HIGH,
+    maxDpr: 2,
+    fxMaxDpr: 2,
+    antialias: true,
+    shadowMapSize: 2048,
+    shadowsEnabled: true,
+    maxSmokeParticles: 54,
+    targetFps: 60,
+  },
+  [QUALITY_TIERS.BALANCED]: {
+    tier: QUALITY_TIERS.BALANCED,
+    maxDpr: 1.5,
+    fxMaxDpr: 1.25,
+    antialias: true,
+    shadowMapSize: 1024,
+    shadowsEnabled: true,
+    maxSmokeParticles: 30,
+    targetFps: 45,
+  },
+  [QUALITY_TIERS.LOW]: {
+    tier: QUALITY_TIERS.LOW,
+    maxDpr: 1.15,
+    fxMaxDpr: 1,
+    antialias: false,
+    shadowMapSize: 512,
+    shadowsEnabled: false,
+    maxSmokeParticles: 16,
+    targetFps: 36,
+  },
+};
+
+function probeWebGL2Capabilities() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return { supported: false, maxTextureSize: 0, isSoftware: false };
+  }
+  if (typeof window.WebGL2RenderingContext === 'undefined') {
+    return { supported: false, maxTextureSize: 0, isSoftware: false };
+  }
+  try {
+    const testCanvas = document.createElement('canvas');
+    const gl = testCanvas.getContext('webgl2', {
+      alpha: true,
+      powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: false,
+    });
+    if (!gl) {
+      return { supported: false, maxTextureSize: 0, isSoftware: false };
+    }
+    const maxTextureSize = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
+    let rendererStr = '';
+    const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
+    if (debugExt) {
+      rendererStr = String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || '');
+    }
+    const lower = rendererStr.toLowerCase();
+    const isSoftware =
+      lower.includes('swiftshader') ||
+      lower.includes('llvmpipe') ||
+      lower.includes('software rasterizer');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return { supported: true, maxTextureSize, isSoftware };
+  } catch {
+    return { supported: false, maxTextureSize: 0, isSoftware: false };
+  }
+}
+
+/**
+ * Probes actual WebGL2 capabilities and device compute/memory constraints to choose an
+ * adaptive quality tier (`high` / `balanced` / `low`) across Desktop, Android, and iOS.
+ */
+export function detectGraphicsProfile({ isTouch = false, width = 1000, height = 640 } = {}) {
+  const glCaps = probeWebGL2Capabilities();
+  const saveData = Boolean(
+    typeof navigator !== 'undefined' && navigator.connection?.saveData
+  );
+  const hardwareConcurrency =
+    typeof navigator !== 'undefined' && Number(navigator.hardwareConcurrency) > 0
+      ? Number(navigator.hardwareConcurrency)
+      : 4;
+  // iOS Safari omits navigator.deviceMemory; assume modern 4GB+ when omitted rather than downgrading
+  const deviceMemory =
+    typeof navigator !== 'undefined' && Number(navigator.deviceMemory) > 0
+      ? Number(navigator.deviceMemory)
+      : 4;
+
+  if (!glCaps.supported) {
+    return { ...TIER_PRESETS[QUALITY_TIERS.LOW], webglSupported: false, saveData };
+  }
+
+  if (
+    glCaps.isSoftware ||
+    glCaps.maxTextureSize < 4096 ||
+    hardwareConcurrency <= 2 ||
+    deviceMemory <= 2
+  ) {
+    return { ...TIER_PRESETS[QUALITY_TIERS.LOW], webglSupported: true, saveData };
+  }
+
+  if (
+    isTouch ||
+    width < 900 ||
+    height < 520 ||
+    deviceMemory < 4 ||
+    hardwareConcurrency < 4
+  ) {
+    return { ...TIER_PRESETS[QUALITY_TIERS.BALANCED], webglSupported: true, saveData };
+  }
+
+  return { ...TIER_PRESETS[QUALITY_TIERS.HIGH], webglSupported: true, saveData };
+}
+
+export function getResponsiveCameraPose(width, height) {
+  const safeW = Math.max(1, width);
+  const safeH = Math.max(1, height);
+  const aspect = safeW / safeH;
+
+  if (aspect < 0.65) {
+    return { fov: 42, y: 21.5, z: 16.2 };
+  }
+  if (aspect < 0.95) {
+    return { fov: 39, y: 20.8, z: 15.4 };
+  }
+  return { fov: 36, y: 20, z: 14.5 };
+}
+
 const HEADLIGHT_EMISSIVE_BASE = 1.25;
 const TAILLIGHT_RUNNING_INTENSITY = 0.92;
 const TAILLIGHT_BRAKE_ADD = 1.65;
@@ -539,32 +672,39 @@ function createGroundLightWashTexture(rgbaInner, rgbaMid) {
 
 /**
  * Initializes a calibrated automotive WebGL studio (ACES Filmic, HDRI RoomEnvironment,
- * soft key directional shadows, specular highlight fill, and transparent shadow receiver floor).
+ * device-adaptive shadows, specular highlight fill, and transparent shadow receiver floor).
  */
-export function createAutomotiveStudio(canvas, { width, height, themeMode = 'dark' }) {
+export function createAutomotiveStudio(
+  canvas,
+  { width, height, themeMode = 'dark', profile = TIER_PRESETS[QUALITY_TIERS.HIGH] }
+) {
+  let activeProfile = profile || TIER_PRESETS[QUALITY_TIERS.HIGH];
+  let currentTheme = themeMode;
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: true,
+    antialias: activeProfile.antialias,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, activeProfile.maxDpr));
   renderer.setSize(Math.max(1, width), Math.max(1, height), false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = themeMode === 'light' ? 1.14 : 1.32;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = activeProfile.shadowsEnabled;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
 
+  const initialPose = getResponsiveCameraPose(width, height);
   const camera = new THREE.PerspectiveCamera(
-    36,
+    initialPose.fov,
     Math.max(1, width) / Math.max(1, height),
     0.5,
     180
   );
-  camera.position.set(0, 20, 14.5);
+  camera.position.set(0, initialPose.y, initialPose.z);
   camera.lookAt(0, 0, 0);
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -584,8 +724,8 @@ export function createAutomotiveStudio(canvas, { width, height, themeMode = 'dar
   // Calibrated directional key casting natural grounded silhouette shadow
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.45);
   keyLight.position.set(-6.2, 9.6, 6.4);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.castShadow = activeProfile.shadowsEnabled;
+  keyLight.shadow.mapSize.set(activeProfile.shadowMapSize, activeProfile.shadowMapSize);
   keyLight.shadow.camera.near = 2;
   keyLight.shadow.camera.far = 34;
   const shadowExtent = 3.8;
@@ -621,28 +761,59 @@ export function createAutomotiveStudio(canvas, { width, height, themeMode = 'dar
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
   floorMesh.rotation.x = -Math.PI / 2;
   floorMesh.position.y = -0.002;
-  floorMesh.receiveShadow = true;
+  floorMesh.receiveShadow = activeProfile.shadowsEnabled;
+  floorMesh.visible = activeProfile.shadowsEnabled;
   scene.add(floorMesh);
 
-  const setTheme = (nextTheme) => {
-    const isLight = nextTheme === 'light';
-    renderer.toneMappingExposure = isLight ? 1.14 : 1.32;
-    hemiLight.intensity = isLight ? 0.88 : 0.72;
+  const applyThemeAndTierLights = () => {
+    const isLight = currentTheme === 'light';
+    const isLow = activeProfile.tier === QUALITY_TIERS.LOW;
+    renderer.toneMappingExposure = isLight ? 1.14 : isLow ? 1.38 : 1.32;
+    hemiLight.intensity = isLight ? 0.88 : isLow ? 0.8 : 0.72;
     floorMat.opacity = isLight ? 0.34 : 0.54;
-    rimLight.intensity = isLight ? 1.55 : 2.05;
-    specularStripLight.intensity = isLight ? 1.15 : 1.45;
+    rimLight.intensity = (isLight ? 1.55 : 2.05) * (isLow ? 1.08 : 1.0);
+    specularStripLight.intensity = (isLight ? 1.15 : 1.45) * (isLow ? 1.12 : 1.0);
+  };
+  applyThemeAndTierLights();
+
+  const setTheme = (nextTheme) => {
+    currentTheme = nextTheme;
+    applyThemeAndTierLights();
+  };
+
+  const setQualityTier = (nextTier) => {
+    const preset = TIER_PRESETS[nextTier];
+    if (!preset || preset.tier === activeProfile.tier) return activeProfile;
+    activeProfile = { ...preset, webglSupported: true };
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, activeProfile.maxDpr));
+    renderer.shadowMap.enabled = activeProfile.shadowsEnabled;
+    keyLight.castShadow = activeProfile.shadowsEnabled;
+    floorMesh.receiveShadow = activeProfile.shadowsEnabled;
+    floorMesh.visible = activeProfile.shadowsEnabled;
+    if (activeProfile.shadowsEnabled && keyLight.shadow.mapSize.x !== activeProfile.shadowMapSize) {
+      keyLight.shadow.mapSize.set(activeProfile.shadowMapSize, activeProfile.shadowMapSize);
+      if (keyLight.shadow.map) {
+        keyLight.shadow.map.dispose();
+        keyLight.shadow.map = null;
+      }
+    }
+    applyThemeAndTierLights();
+    return activeProfile;
   };
 
   const resize = (nextWidth, nextHeight) => {
     const safeW = Math.max(1, nextWidth);
     const safeH = Math.max(1, nextHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const pose = getResponsiveCameraPose(safeW, safeH);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, activeProfile.maxDpr));
     renderer.setSize(safeW, safeH, false);
+    camera.fov = pose.fov;
     camera.aspect = safeW / safeH;
     camera.updateProjectionMatrix();
   };
 
   const updateKeyShadowAnchor = (worldX, worldZ) => {
+    if (!activeProfile.shadowsEnabled) return;
     keyLight.position.set(worldX - 6.2, 9.6, worldZ + 6.4);
     keyLight.target.position.set(worldX, 0, worldZ);
     keyLight.target.updateMatrixWorld();
@@ -661,6 +832,8 @@ export function createAutomotiveStudio(canvas, { width, height, themeMode = 'dar
     scene,
     camera,
     setTheme,
+    setQualityTier,
+    getQualityTier: () => activeProfile.tier,
     resize,
     updateKeyShadowAnchor,
     dispose,

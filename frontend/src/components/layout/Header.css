@@ -264,9 +264,11 @@
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.header-resume-btn:hover {
+.header-resume-btn:hover,
+.header-resume-btn.active {
   background-color: var(--accent-hover);
   transform: translateY(-1px);
+  box-shadow: 0 0 0 2px rgba(224, 200, 141, 0.25);
 }
 
 .hamburger-toggle {

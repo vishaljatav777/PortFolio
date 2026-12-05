@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
-import { PRIMARY_NAV_LINKS, RESUME_URL, SECONDARY_NAV_LINKS } from '../constants';
+import { PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS } from '../constants';
 
 describe('Header', () => {
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('Header', () => {
 
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Download Resume' })).toHaveAttribute('href', RESUME_URL);
+    expect(screen.getByRole('link', { name: 'View Resume' })).toHaveAttribute('href', '/resume');
   });
 
   it('opens More dropdown for secondary links, tracks active secondary route, and closes on Escape', () => {

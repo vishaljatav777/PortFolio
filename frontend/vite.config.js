@@ -35,7 +35,7 @@ function readRootViteEnv() {
 export default defineConfig(() => {
   const rootEnv = readRootViteEnv()
   const apiUrl = process.env.VITE_API_URL ?? rootEnv.VITE_API_URL ?? ''
-  const resumeUrl = process.env.VITE_RESUME_URL ?? rootEnv.VITE_RESUME_URL ?? '/Resume.pdf'
+  const resumeUrl = process.env.VITE_RESUME_URL ?? rootEnv.VITE_RESUME_URL ?? ''
 
   return {
     plugins: [react()],
