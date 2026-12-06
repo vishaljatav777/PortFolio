@@ -66,13 +66,22 @@
   --spacing-xl: 2rem;
   --spacing-2xl: 3rem;
 
-  /* Layout */
+  /* Layout & Architectural Rhythm */
   --max-width: 1200px;
   --header-height: 76px;
+  --section-space-y: clamp(4.25rem, 7vw, 6.25rem);
+  --container-gutter: clamp(1.25rem, 3.5vw, 2rem);
+  --font-size-display: clamp(2.65rem, 5.8vw, 4.5rem);
+  --font-size-editorial: clamp(2.1rem, 4.2vw, 3.35rem);
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-full: 9999px;
+
+  /* Luxury Hairlines & Surfaces */
+  --hairline-gold: linear-gradient(90deg, var(--accent-primary), var(--gold-champagne) 55%, transparent);
+  --hairline-silver: linear-gradient(90deg, transparent, var(--border-metallic) 50%, transparent);
+  --surface-monolith: linear-gradient(180deg, rgba(225, 221, 213, 0.03) 0%, transparent 100%);
 
   /* Liquid Glass Tokens (Dark Obsidian Default) */
   --glass-bg: rgba(18, 18, 18, 0.62);
@@ -140,6 +149,7 @@
     --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
     --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
     --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+    --surface-monolith: linear-gradient(180deg, rgba(23, 22, 20, 0.025) 0%, transparent 100%);
 
     /* Liquid Glass Tokens (Light Warm Pearl) */
     --glass-bg: rgba(248, 246, 241, 0.72);
@@ -191,6 +201,7 @@ body.light-theme {
   --shadow-sm: 0 2px 6px rgba(23, 22, 20, 0.06);
   --shadow-md: 0 6px 18px rgba(23, 22, 20, 0.09);
   --shadow-lg: 0 14px 32px rgba(23, 22, 20, 0.12);
+  --surface-monolith: linear-gradient(180deg, rgba(23, 22, 20, 0.025) 0%, transparent 100%);
 
   /* Liquid Glass Tokens (Light Warm Pearl) */
   --glass-bg: rgba(248, 246, 241, 0.72);

@@ -145,6 +145,13 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
     viewerStatus === 'timeout' ||
     viewerStatus === 'error';
 
+  const statusBadgeLabel =
+    viewerStatus === 'ready'
+      ? 'Document Ready'
+      : viewerStatus === 'loading'
+        ? 'Syncing PDF'
+        : 'Preview Fallback';
+
   return (
     <div className="standalone-page">
       <section className="resume-section" aria-labelledby="resume-heading">
@@ -154,15 +161,19 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
               <FaArrowLeft aria-hidden="true" />
               <span>Back to Portfolio</span>
             </Link>
+            <span className="resume-dossier-tag">PDF // CURRICULUM VITAE</span>
           </div>
 
-          <header className="resume-header">
-            <h1 id="resume-heading" className="resume-title">
-              My Resume
-            </h1>
-            <p className="resume-subtitle">
-              Explore my professional experience, skills and projects.
-            </p>
+          <header className="resume-header monolith-surface">
+            <div className="resume-header-copy">
+              <span className="editorial-kicker">Executive Dossier</span>
+              <h1 id="resume-heading" className="resume-title">
+                My Resume
+              </h1>
+              <p className="resume-subtitle">
+                Explore my professional experience, skills and projects.
+              </p>
+            </div>
 
             <div className="resume-actions">
               <button
@@ -207,74 +218,84 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
             )}
           </header>
 
-          <div className="resume-stage">
-            {viewerStatus === 'loading' && (
-              <div className="resume-loading-overlay" role="status" aria-live="polite">
-                <div className="resume-spinner" aria-hidden="true" />
-                <p>Loading resume preview...</p>
-              </div>
-            )}
+          <div className="resume-stage monolith-surface">
+            <div className="resume-stage-chrome" aria-hidden="true">
+              <span className="resume-stage-filename">{DEFAULT_RESUME_FILENAME}</span>
+              <span className={`resume-stage-status is-${viewerStatus}`}>
+                <span className="resume-stage-dot" />
+                {statusBadgeLabel}
+              </span>
+            </div>
 
-            {showErrorCard ? (
-              <div className="resume-error-card" role="alert">
-                <FaExclamationTriangle className="resume-error-icon" aria-hidden="true" />
-                <h2>Unable to Load Embedded Preview</h2>
-                <p>
-                  {viewerStatus === 'invalid' &&
-                    'The configured Google Drive resume link is invalid or unavailable.'}
-                  {viewerStatus === 'offline' &&
-                    'Network connection is offline. Reconnect to view the embedded PDF preview.'}
-                  {(viewerStatus === 'timeout' || viewerStatus === 'error') &&
-                    'Google Drive took too long to respond or blocked embedded viewing in this browser.'}
-                </p>
-
-                <div className="resume-error-actions">
-                  {sources.isValid && (
-                    <>
-                      <a
-                        href={sources.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-primary"
-                      >
-                        <FaExternalLinkAlt aria-hidden="true" />
-                        <span>Open in Google Drive</span>
-                      </a>
-                      <a
-                        href={sources.downloadUrl}
-                        download={DEFAULT_RESUME_FILENAME}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-secondary"
-                      >
-                        <FaFileDownload aria-hidden="true" />
-                        <span>Download PDF</span>
-                      </a>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleRetryPreview}
-                  >
-                    <FaRedoAlt aria-hidden="true" />
-                    <span>Retry Preview</span>
-                  </button>
+            <div className="resume-stage-viewport">
+              {viewerStatus === 'loading' && (
+                <div className="resume-loading-overlay" role="status" aria-live="polite">
+                  <div className="resume-spinner" aria-hidden="true" />
+                  <p>Loading resume preview...</p>
                 </div>
-              </div>
-            ) : (
-              sources.isValid && (
-                <iframe
-                  key={`${sources.previewUrl}-${reloadNonce}`}
-                  src={sources.previewUrl}
-                  title="Vishal Jatav Resume PDF Preview"
-                  className={`resume-iframe ${viewerStatus === 'ready' ? 'is-ready' : ''}`}
-                  allow="autoplay"
-                  onLoad={handleIframeLoad}
-                  onError={handleIframeError}
-                />
-              )
-            )}
+              )}
+
+              {showErrorCard ? (
+                <div className="resume-error-card" role="alert">
+                  <FaExclamationTriangle className="resume-error-icon" aria-hidden="true" />
+                  <h2>Unable to Load Embedded Preview</h2>
+                  <p>
+                    {viewerStatus === 'invalid' &&
+                      'The configured Google Drive resume link is invalid or unavailable.'}
+                    {viewerStatus === 'offline' &&
+                      'Network connection is offline. Reconnect to view the embedded PDF preview.'}
+                    {(viewerStatus === 'timeout' || viewerStatus === 'error') &&
+                      'Google Drive took too long to respond or blocked embedded viewing in this browser.'}
+                  </p>
+
+                  <div className="resume-error-actions">
+                    {sources.isValid && (
+                      <>
+                        <a
+                          href={sources.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary"
+                        >
+                          <FaExternalLinkAlt aria-hidden="true" />
+                          <span>Open in Google Drive</span>
+                        </a>
+                        <a
+                          href={sources.downloadUrl}
+                          download={DEFAULT_RESUME_FILENAME}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary"
+                        >
+                          <FaFileDownload aria-hidden="true" />
+                          <span>Download PDF</span>
+                        </a>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={handleRetryPreview}
+                    >
+                      <FaRedoAlt aria-hidden="true" />
+                      <span>Retry Preview</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                sources.isValid && (
+                  <iframe
+                    key={`${sources.previewUrl}-${reloadNonce}`}
+                    src={sources.previewUrl}
+                    title="Vishal Jatav Resume PDF Preview"
+                    className={`resume-iframe ${viewerStatus === 'ready' ? 'is-ready' : ''}`}
+                    allow="autoplay"
+                    onLoad={handleIframeLoad}
+                    onError={handleIframeError}
+                  />
+                )
+              )}
+            </div>
           </div>
         </div>
       </section>

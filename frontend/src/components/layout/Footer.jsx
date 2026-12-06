@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FaEye, FaUsers } from 'react-icons/fa';
-import { socialLinks } from '../../data/socialLinks';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { FaEnvelope, FaEye, FaMapMarkerAlt, FaStar, FaUsers } from 'react-icons/fa';
+import { NAV_LINKS } from '../../constants';
+import { contactInfo, socialLinks } from '../../data/socialLinks';
 import { Magnet } from '../animations';
 import {
   registerPortfolioVisit,
@@ -9,6 +11,27 @@ import {
 import './Footer.css';
 
 const POLL_INTERVAL_MS = 45000;
+
+const FOOTER_ROUTES = [
+  ...NAV_LINKS,
+  { label: 'Resume', path: '/resume' },
+];
+
+function FooterNavLink({ to, className, ariaLabel, children }) {
+  const inRouter = useInRouterContext();
+  if (inRouter) {
+    return (
+      <Link to={to} className={className} aria-label={ariaLabel}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={to} className={className} aria-label={ariaLabel}>
+      {children}
+    </a>
+  );
+}
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -74,72 +97,129 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-container">
-        <div
-          className="footer-analytics-bar"
-          aria-label="Live portfolio visitor statistics"
-        >
-          {unavailable && !stats ? (
-            <div className="footer-stat-fallback">
-              <FaEye aria-hidden="true" />
-              <span>Live visitor telemetry unavailable</span>
+        <div className="footer-main-grid">
+          <div className="footer-brand-col">
+            <div className="footer-brand-mark">
+              <span className="footer-monogram" aria-hidden="true">VJ</span>
+              <div>
+                <span className="footer-brand-name">Vishal Jatav</span>
+                <span className="footer-brand-role">Full-Stack Software Engineer</span>
+              </div>
             </div>
-          ) : (
-            <>
-              <div className="footer-stat-pill">
-                <FaUsers className="footer-stat-icon" aria-hidden="true" />
-                <div className="footer-stat-copy">
-                  <span className="footer-stat-label">Total Visitors</span>
-                  <span className="footer-stat-value">{totalVisitsText}</span>
-                </div>
-              </div>
 
-              <div className="footer-stat-divider" aria-hidden="true" />
+            <p className="footer-brand-statement">
+              Engineered with architectural restraint, dependable backend systems, and tactile web craftsmanship.
+            </p>
 
-              <div className="footer-stat-pill">
-                <FaEye className="footer-stat-icon" aria-hidden="true" />
-                <div className="footer-stat-copy">
-                  <span className="footer-stat-label">Unique</span>
-                  <span className="footer-stat-value">{uniqueText}</span>
-                </div>
-              </div>
+            <div className="footer-contact-list">
+              <a href={`mailto:${contactInfo.email}`} className="footer-contact-item">
+                <FaEnvelope aria-hidden="true" />
+                <span>{contactInfo.email}</span>
+              </a>
+              <span className="footer-contact-item footer-contact-location">
+                <FaMapMarkerAlt aria-hidden="true" />
+                <span>{contactInfo.location}</span>
+              </span>
+            </div>
+          </div>
 
-              <div className="footer-stat-divider" aria-hidden="true" />
+          <nav className="footer-nav-col" aria-label="Footer navigation">
+            <span className="footer-col-heading">Navigation</span>
+            <ul className="footer-nav-list">
+              {FOOTER_ROUTES.map((route) => (
+                <li key={route.path}>
+                  <FooterNavLink
+                    to={route.path}
+                    className="footer-nav-link"
+                    ariaLabel={`Go to ${route.label} page`}
+                  >
+                    {route.label}
+                  </FooterNavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-              <div
-                className="footer-stat-pill"
-                title="Approximate active visitors within the last 3 minutes"
-              >
-                <span className="footer-live-dot" aria-hidden="true" />
-                <div className="footer-stat-copy">
-                  <span className="footer-stat-label">Online Now (approx.)</span>
-                  <span className="footer-stat-value footer-stat-live">{activeText}</span>
-                </div>
-              </div>
-            </>
-          )}
+          <div className="footer-connect-col">
+            <span className="footer-col-heading">Connect &amp; Feedback</span>
+            <div className="footer-social">
+              {socialLinks.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                  <Magnet key={item.name} padding={32} magnetStrength={5}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit Vishal's ${item.name}`}
+                      className="social-icon-link"
+                    >
+                      <IconComponent />
+                    </a>
+                  </Magnet>
+                );
+              })}
+            </div>
+
+            <FooterNavLink to="/contact" className="footer-feedback-link">
+              <FaStar className="footer-feedback-icon" aria-hidden="true" />
+              <span>Share Portfolio Feedback &rarr;</span>
+            </FooterNavLink>
+          </div>
         </div>
 
-        <div className="footer-social">
-          {socialLinks.map((item) => {
-            const IconComponent = item.icon;
-            return (
-              <Magnet key={item.name} padding={36} magnetStrength={5}>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Visit Vishal's ${item.name}`}
-                  className="social-icon-link"
+        <div className="footer-telemetry-band">
+          <div
+            className="footer-analytics-bar"
+            aria-label="Live portfolio visitor statistics"
+          >
+            {unavailable && !stats ? (
+              <div className="footer-stat-fallback">
+                <FaEye aria-hidden="true" />
+                <span>Live visitor telemetry unavailable</span>
+              </div>
+            ) : (
+              <>
+                <div className="footer-stat-pill">
+                  <FaUsers className="footer-stat-icon" aria-hidden="true" />
+                  <div className="footer-stat-copy">
+                    <span className="footer-stat-label">Total Visitors</span>
+                    <span className="footer-stat-value">{totalVisitsText}</span>
+                  </div>
+                </div>
+
+                <div className="footer-stat-divider" aria-hidden="true" />
+
+                <div className="footer-stat-pill">
+                  <FaEye className="footer-stat-icon" aria-hidden="true" />
+                  <div className="footer-stat-copy">
+                    <span className="footer-stat-label">Unique</span>
+                    <span className="footer-stat-value">{uniqueText}</span>
+                  </div>
+                </div>
+
+                <div className="footer-stat-divider" aria-hidden="true" />
+
+                <div
+                  className="footer-stat-pill"
+                  title="Approximate active visitors within the last 3 minutes"
                 >
-                  <IconComponent />
-                </a>
-              </Magnet>
-            );
-          })}
+                  <span className="footer-live-dot" aria-hidden="true" />
+                  <div className="footer-stat-copy">
+                    <span className="footer-stat-label">Online Now (approx.)</span>
+                    <span className="footer-stat-value footer-stat-live">{activeText}</span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="footer-copyright">
-          <p>&copy; {currentYear} Vishal Jatav. All rights reserved.</p>
+        <div className="footer-bottom-bar">
+          <div className="footer-copyright">
+            <p>&copy; {currentYear} Vishal Jatav. All rights reserved.</p>
+          </div>
+          <span className="footer-edition-mark">Silver Empire &times; Black Sovereign</span>
         </div>
       </div>
     </footer>

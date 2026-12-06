@@ -80,12 +80,37 @@ button {
 .container {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 var(--container-gutter);
 }
 
 section {
-  padding: 5rem 1.5rem;
+  padding: var(--section-space-y) var(--container-gutter);
   position: relative;
+}
+
+.editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.luxury-hairline {
+  width: 100%;
+  height: 1px;
+  background: var(--hairline-silver);
+  border: 0;
+}
+
+.monolith-surface {
+  background-color: var(--bg-secondary);
+  background-image: var(--surface-monolith);
+  border: 1px solid var(--border-metallic);
+  border-radius: var(--border-radius-lg);
 }
 
 .section-title {

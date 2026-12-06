@@ -1,14 +1,18 @@
-/* Resume Preview Page — THE SILVER EMPIRE × BLACK SOVEREIGN */
+/* Resume Preview Page — Executive Dossier Stage */
 .resume-section {
   background-color: var(--bg-primary);
-  padding-bottom: 4.5rem;
+  padding-bottom: 5rem;
 }
 
 .resume-container {
-  max-width: 980px;
+  max-width: 1040px;
 }
 
 .resume-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -16,7 +20,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.05rem;
   border-radius: var(--border-radius-full);
   background-color: var(--glass-bg);
   border: 1px solid var(--border-metallic);
@@ -37,34 +41,55 @@
   transform: translateX(-2px);
 }
 
+.resume-dossier-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .resume-header {
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1.5rem 2rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--border-radius-lg);
+  border-top: 2px solid var(--accent-primary);
   margin-bottom: 2rem;
+}
+
+.resume-header-copy {
+  min-width: 0;
+}
+
+.resume-header .editorial-kicker {
+  margin-bottom: 0.55rem;
 }
 
 .resume-title {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4.5vw, 3.25rem);
+  font-size: clamp(2.15rem, 4.2vw, 3.3rem);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   color: var(--text-primary);
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.55rem;
 }
 
 .resume-subtitle {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
-  max-width: 560px;
-  margin: 0 auto 1.65rem;
+  max-width: 540px;
+  margin: 0;
   line-height: 1.6;
 }
 
 .resume-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
 .resume-download-btn,
@@ -82,19 +107,18 @@
 }
 
 .resume-feedback-banner {
-  margin: 1.25rem auto 0;
-  max-width: 680px;
-  padding: 0.8rem 1.15rem;
+  grid-column: 1 / -1;
+  padding: 0.85rem 1.15rem;
   border-radius: var(--border-radius-md);
   background-color: var(--accent-subtle);
-  border: 1px solid rgba(168, 137, 82, 0.38);
+  border: 1px solid var(--glass-border-hover);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem 0.9rem;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 }
 
 .resume-feedback-link {
@@ -105,16 +129,67 @@
 }
 
 .resume-stage {
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-metallic);
+  box-shadow: var(--glass-shadow);
+}
+
+.resume-stage-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-metallic);
+  font-size: 0.75rem;
+}
+
+.resume-stage-filename {
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-stage-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.resume-stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+}
+
+.resume-stage-status.is-ready .resume-stage-dot {
+  background-color: var(--color-success);
+}
+
+.resume-stage-status.is-error .resume-stage-dot,
+.resume-stage-status.is-timeout .resume-stage-dot,
+.resume-stage-status.is-offline .resume-stage-dot,
+.resume-stage-status.is-invalid .resume-stage-dot {
+  background-color: var(--color-warning);
+}
+
+.resume-stage-viewport {
   position: relative;
   width: 100%;
   min-height: 620px;
   aspect-ratio: 8.5 / 11;
   max-height: 980px;
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
   background-color: var(--bg-secondary);
-  border: 1px solid var(--border-metallic);
-  box-shadow: var(--glass-shadow);
 }
 
 .resume-iframe {
@@ -211,7 +286,12 @@
 }
 
 @media (max-width: 900px) {
-  .resume-stage {
+  .resume-header {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .resume-stage-viewport {
     aspect-ratio: auto;
     min-height: 540px;
     height: clamp(520px, 72vh, 780px);
@@ -219,7 +299,13 @@
 }
 
 @media (max-width: 600px) {
+  .resume-top-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .resume-actions {
+    width: 100%;
     flex-direction: column;
     align-items: stretch;
   }
@@ -229,7 +315,7 @@
     width: 100%;
   }
 
-  .resume-stage {
+  .resume-stage-viewport {
     min-height: 440px;
     height: clamp(440px, 68vh, 660px);
   }
