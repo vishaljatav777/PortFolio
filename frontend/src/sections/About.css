@@ -170,6 +170,12 @@
   gap: 1rem;
 }
 
+.about-experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .about-interest-item {
   padding: 1.25rem;
   display: flex;

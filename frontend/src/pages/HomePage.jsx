@@ -12,29 +12,13 @@ import {
   ScrollReveal,
   SpotlightCard,
 } from '../components/animations';
-import { achievementsData } from '../data/achievementsData';
-import { skillCategories } from '../data/skillsData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import './HomePage.css';
 
-const HIGHLIGHTS = [
-  {
-    code: '01',
-    title: 'Frontend Craft',
-    description: 'Modular React interfaces, responsive layouts, and WCAG-conscious accessibility.',
-  },
-  {
-    code: '02',
-    title: 'Backend & APIs',
-    description: 'RESTful Express services with strict validation, rate limiting, and error handling.',
-  },
-  {
-    code: '03',
-    title: 'Databases',
-    description: 'Schema design, indexing, and query optimization in MongoDB and MySQL.',
-  },
-];
-
 export function HomePage() {
+  const { profile, skillCategories, achievements } = usePortfolioContent();
+  const highlights = profile.highlights || [];
+
   const techLogos = useMemo(
     () =>
       skillCategories.flatMap((category) =>
@@ -52,7 +36,7 @@ export function HomePage() {
           };
         })
       ),
-    []
+    [skillCategories]
   );
 
   const previewCapabilities = useMemo(
@@ -79,7 +63,7 @@ export function HomePage() {
           .flatMap((c) => c.skills),
       },
     ],
-    []
+    [skillCategories]
   );
 
   return (
@@ -122,7 +106,7 @@ export function HomePage() {
             </ScrollReveal>
 
             <div className="home-pillars-ledger">
-              {HIGHLIGHTS.map((item, idx) => (
+              {highlights.map((item, idx) => (
                 <AnimatedContent key={item.title} distance={18} delay={idx * 0.08}>
                   <SpotlightCard className="home-pillar-row">
                     <span className="home-pillar-code">{item.code}</span>
@@ -211,7 +195,7 @@ export function HomePage() {
           />
 
           <div className="home-milestones-grid">
-            {achievementsData.map((item, idx) => {
+            {achievements.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <AnimatedContent key={item.title} distance={18} delay={idx * 0.08}>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FaEnvelope, FaExternalLinkAlt, FaMapMarkerAlt } from 'react-icons/fa';
-import { contactInfo, socialLinks } from '../data/socialLinks';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { Button } from '../components/common/Button';
 import { EditorialHeader } from '../components/layout/EditorialHeader';
 import {
@@ -19,6 +19,10 @@ import './Contact.css';
 const INITIAL_FORM_DATA = { name: '', email: '', message: '', website: '' };
 
 export function Contact({ headingTag = 'h2' }) {
+  const { profile } = usePortfolioContent();
+  const displayEmail = profile.email || 'vishal.jatav.it@gmail.com';
+  const displayLocation = profile.location || 'Bhopal, Madhya Pradesh, India';
+  const displaySocials = profile.socialLinks || [];
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
@@ -100,8 +104,8 @@ export function Contact({ headingTag = 'h2' }) {
                 </span>
                 <div className="info-copy">
                   <span className="info-label">Direct Email</span>
-                  <a href={`mailto:${contactInfo.email}`} className="info-value">
-                    {contactInfo.email}
+                  <a href={`mailto:${displayEmail}`} className="info-value">
+                    {displayEmail}
                   </a>
                 </div>
               </SpotlightCard>
@@ -112,7 +116,7 @@ export function Contact({ headingTag = 'h2' }) {
                 </span>
                 <div className="info-copy">
                   <span className="info-label">Base Location</span>
-                  <span className="info-value">{contactInfo.location}</span>
+                  <span className="info-value">{displayLocation}</span>
                 </div>
               </SpotlightCard>
             </div>
@@ -120,7 +124,7 @@ export function Contact({ headingTag = 'h2' }) {
             <div className="contact-social-block">
               <span className="contact-social-title">Executive Channels</span>
               <div className="contact-social-rail">
-                {socialLinks.map((social) => {
+                {displaySocials.map((social) => {
                   const Icon = social.icon;
                   return (
                     <Magnet key={social.name} padding={18} magnetStrength={4}>
@@ -164,7 +168,7 @@ export function Contact({ headingTag = 'h2' }) {
                     <p>{feedbackMessage}</p>
                     <p className="alert-fallback">
                       You can also email me directly at{' '}
-                      <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>.
+                      <a href={`mailto:${displayEmail}`}>{displayEmail}</a>.
                     </p>
                   </div>
                 )}

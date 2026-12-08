@@ -10,6 +10,8 @@ import {
   TiltedCard,
 } from '../components/animations';
 import { RESUME_URL } from '../constants';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
+import { isSafeMediaUrl } from '../utils/mediaHelpers';
 import { resolveResumeSources } from '../utils/resumeDrive';
 import './Hero.css';
 
@@ -17,6 +19,12 @@ const Aurora = lazy(() => import('../components/animations/Aurora'));
 const DriftCarExperience = lazy(() => import('../components/hero/DriftCarExperience'));
 
 export function Hero() {
+  const { profile, resume } = usePortfolioContent();
+  const resolvedProfileImg = isSafeMediaUrl(profile.profileImage) ? profile.profileImage : profilePic;
+  const resumeSource = resume?.sourceUrl || RESUME_URL;
+  const downloadHref =
+    resume?.downloadUrl || resolveResumeSources(resumeSource).downloadUrl || resumeSource;
+
   return (
     <section id="home" className="hero-section">
       <Suspense fallback={<div className="rb-aurora-bg" aria-hidden="true" />}>
@@ -29,21 +37,23 @@ export function Hero() {
 
       <div className="hero-container container">
         <div className="hero-content">
-          <span className="hero-greeting">Welcome to my portfolio</span>
+          <span className="hero-greeting">{profile.heroGreeting || 'Welcome to my portfolio'}</span>
           <h1 className="hero-title">
             Hi, I&apos;m{' '}
-            <GradientText className="highlight hero-name-gradient">Vishal Jatav</GradientText>
+            <GradientText className="highlight hero-name-gradient">
+              {profile.fullName || 'Vishal Jatav'}
+            </GradientText>
           </h1>
           <SplitText
             as="h2"
-            text="A Creative Web Developer"
+            text={profile.professionalTitle || 'A Creative Web Developer'}
             className="hero-subtitle"
             delay={24}
           />
           <FadeContent blur duration={0.6} delay={0.12}>
             <p className="hero-description">
-              Specialized in building exceptional and accessible digital experiences,
-              with a focus on developing responsive full-stack web applications.
+              {profile.shortIntroduction ||
+                'Specialized in building exceptional and accessible digital experiences, with a focus on developing responsive full-stack web applications.'}
             </p>
           </FadeContent>
 
@@ -53,17 +63,19 @@ export function Hero() {
                 View My Work
               </Button>
             </Magnet>
-            <Magnet padding={52} magnetStrength={4}>
-              <Button
-                variant="secondary"
-                href={resolveResumeSources(RESUME_URL).downloadUrl || RESUME_URL}
-                download="Vishal_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download CV
-              </Button>
-            </Magnet>
+            {resume?.isVisible !== false && (
+              <Magnet padding={52} magnetStrength={4}>
+                <Button
+                  variant="secondary"
+                  href={downloadHref}
+                  download={resume?.filename || 'Vishal_Resume.pdf'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download CV
+                </Button>
+              </Magnet>
+            )}
           </div>
         </div>
 
@@ -72,8 +84,8 @@ export function Hero() {
             <TiltedCard rotateAmplitude={6} scaleOnHover={1.03}>
               <div className="image-placeholder">
                 <img
-                  src={profilePic}
-                  alt="Vishal Jatav - Profile"
+                  src={resolvedProfileImg}
+                  alt={`${profile.fullName || 'Vishal Jatav'} - Profile`}
                   width={640}
                   height={640}
                   decoding="async"

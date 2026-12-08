@@ -8,13 +8,27 @@ import {
   FaRedoAlt,
 } from 'react-icons/fa';
 import { RESUME_URL } from '../constants';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { DEFAULT_RESUME_FILENAME, resolveResumeSources } from '../utils/resumeDrive';
 import './ResumePage.css';
 
 const PREVIEW_TIMEOUT_MS = 10000;
 
-export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
-  const sources = useMemo(() => resolveResumeSources(resumeSourceUrl), [resumeSourceUrl]);
+export function ResumePage({ resumeSourceUrl }) {
+  const { resume } = usePortfolioContent();
+  const effectiveSourceUrl = resumeSourceUrl ?? resume?.sourceUrl ?? RESUME_URL;
+  const effectiveFilename = resume?.filename || DEFAULT_RESUME_FILENAME;
+  const isResumeVisible = resumeSourceUrl !== undefined ? true : resume?.isVisible !== false;
+  const resolvedSources = useMemo(() => {
+    const base = resolveResumeSources(effectiveSourceUrl);
+    if (!base.isValid || resumeSourceUrl !== undefined) return base;
+    return {
+      ...base,
+      downloadUrl: resume?.downloadUrl || base.downloadUrl,
+      externalUrl: resume?.externalUrl || base.externalUrl,
+    };
+  }, [effectiveSourceUrl, resumeSourceUrl, resume?.downloadUrl, resume?.externalUrl]);
+  const sources = resolvedSources;
 
   const [viewerStatus, setViewerStatus] = useState(() => {
     if (!sources.isValid) return 'invalid';
@@ -120,7 +134,7 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = DEFAULT_RESUME_FILENAME;
+      anchor.download = effectiveFilename;
       anchor.style.display = 'none';
       document.body.appendChild(anchor);
       anchor.click();
@@ -151,6 +165,33 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
       : viewerStatus === 'loading'
         ? 'Syncing PDF'
         : 'Preview Fallback';
+
+  if (!isResumeVisible) {
+    return (
+      <div className="standalone-page">
+        <section className="resume-section" aria-labelledby="resume-heading">
+          <div className="container resume-container">
+            <div className="resume-top-nav">
+              <Link to="/" className="resume-back-link">
+                <FaArrowLeft aria-hidden="true" />
+                <span>Back to Portfolio</span>
+              </Link>
+              <span className="resume-dossier-tag">PDF // CURRICULUM VITAE</span>
+            </div>
+
+            <div className="resume-stage monolith-surface">
+              <div className="resume-error-card" role="status">
+                <h1 id="resume-heading" className="resume-title">
+                  My Resume
+                </h1>
+                <p>The resume preview is currently hidden by the portfolio administrator.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="standalone-page">
@@ -220,7 +261,7 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
 
           <div className="resume-stage monolith-surface">
             <div className="resume-stage-chrome" aria-hidden="true">
-              <span className="resume-stage-filename">{DEFAULT_RESUME_FILENAME}</span>
+              <span className="resume-stage-filename">{effectiveFilename}</span>
               <span className={`resume-stage-status is-${viewerStatus}`}>
                 <span className="resume-stage-dot" />
                 {statusBadgeLabel}
@@ -262,7 +303,7 @@ export function ResumePage({ resumeSourceUrl = RESUME_URL }) {
                         </a>
                         <a
                           href={sources.downloadUrl}
-                          download={DEFAULT_RESUME_FILENAME}
+                          download={effectiveFilename}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-secondary"

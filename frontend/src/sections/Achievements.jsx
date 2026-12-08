@@ -8,11 +8,12 @@ import {
   GlareHover,
   SpotlightCard,
 } from '../components/animations';
-import { achievementsData } from '../data/achievementsData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import './Achievements.css';
 
 export function Achievements({ headingTag = 'h2' }) {
-  const ordered = [...achievementsData].reverse();
+  const { achievements } = usePortfolioContent();
+  const ordered = [...achievements].reverse();
   const [featured, ...secondary] = ordered;
   const FeaturedIcon = featured?.icon;
 
@@ -33,7 +34,7 @@ export function Achievements({ headingTag = 'h2' }) {
           action={
             <div className="achievements-count-pill monolith-surface">
               <span className="achievements-count-num">
-                <CountUp to={achievementsData.length} duration={0.9} />
+                <CountUp to={achievements.length} duration={0.9} />
               </span>
               <span className="achievements-count-label">Verified Credentials</span>
             </div>

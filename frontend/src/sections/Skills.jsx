@@ -8,11 +8,9 @@ import {
   MagicBentoCard,
   TrueFocus,
 } from '../components/animations';
-import { skillCategories } from '../data/skillsData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { useInView } from '../hooks/useInView';
 import './Skills.css';
-
-const TOTAL_SKILLS = skillCategories.reduce((sum, cat) => sum + cat.skills.length, 0);
 
 const SPAN_PATTERN = [
   'skills-span-5',
@@ -33,6 +31,8 @@ const CATEGORY_BRIEFS = {
 };
 
 export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
+  const { skillCategories } = usePortfolioContent();
+  const totalSkills = skillCategories.reduce((sum, cat) => sum + cat.skills.length, 0);
   const [selectedDomain, setSelectedDomain] = useState('All');
   const { ref: sectionRef, isInView } = useInView({ threshold: 0.15 });
   const visibilityClass = !animateOnScroll || isInView ? 'section-visible' : 'section-hidden';
@@ -40,7 +40,7 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
   const visibleCategories = useMemo(() => {
     if (selectedDomain === 'All') return skillCategories;
     return skillCategories.filter((cat) => cat.title === selectedDomain);
-  }, [selectedDomain]);
+  }, [selectedDomain, skillCategories]);
 
   const skillMarqueeItems = useMemo(
     () =>
@@ -52,14 +52,18 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
             label: skill.name,
             node: (
               <span className="skills-loop-item">
-                <Icon className={`skill-icon ${skill.className || ''}`} aria-hidden="true" />
+                {skill.imageUrl ? (
+                  <img src={skill.imageUrl} alt="" className="skill-custom-icon" aria-hidden="true" />
+                ) : (
+                  <Icon className={`skill-icon ${skill.className || ''}`} aria-hidden="true" />
+                )}
                 <span>{skill.name}</span>
               </span>
             ),
           };
         })
       ),
-    []
+    [skillCategories]
   );
 
   return (
@@ -88,7 +92,7 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
               <span className="skills-telemetry-sep" aria-hidden="true" />
               <div className="skills-telemetry-metric">
                 <span className="skills-telemetry-val">
-                  <CountUp to={TOTAL_SKILLS} duration={1.1} />
+                  <CountUp to={totalSkills} duration={1.1} />
                 </span>
                 <span className="skills-telemetry-label">Technologies</span>
               </div>
@@ -157,7 +161,11 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
                       return (
                         <div key={skill.name} className="skill-item">
                           <span className="skill-icon-wrapper" aria-hidden="true">
-                            <Icon className={`skill-icon ${skill.className || ''}`} />
+                            {skill.imageUrl ? (
+                              <img src={skill.imageUrl} alt="" className="skill-custom-icon" />
+                            ) : (
+                              <Icon className={`skill-icon ${skill.className || ''}`} />
+                            )}
                           </span>
                           <span className="skill-name">{skill.name}</span>
                         </div>

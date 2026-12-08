@@ -11,11 +11,17 @@ services:
       - key: NODE_ENV
         value: production
       - key: CORS_ORIGIN
-        value: https://port-folio-pi-six.vercel.app
+        value: https://port-folio-pi-six.vercel.app,https://port-folio-psi-coral.vercel.app
       - key: RATE_LIMIT_WINDOW_MS
         value: "900000"
       - key: RATE_LIMIT_MAX_REQUESTS
         value: "100"
+      - key: ADMIN_SESSION_SECRET
+        sync: false
+      - key: ADMIN_SESSION_TTL_MS
+        value: "43200000"
+      - key: ADMIN_COOKIE_SAME_SITE
+        value: none
       - key: MONGODB_URI
         sync: false
       - key: SMTP_HOST

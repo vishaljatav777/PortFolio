@@ -223,6 +223,12 @@
   font-weight: 500;
 }
 
+.skill-custom-icon {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+}
+
 /* Specific Skill Icon Accent Colors */
 .skill-icon.c { color: #A8B9CC; }
 .skill-icon.java { color: #f89820; }

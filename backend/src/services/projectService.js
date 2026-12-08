@@ -4,14 +4,19 @@ import { isDbConnected } from '../config/db.js';
 import { INITIAL_PROJECTS } from '../constants/projects.js';
 import { logger } from '../utils/logger.js';
 
+export const PUBLIC_PROJECT_FILTER = {
+  status: { $ne: 'draft' },
+  isVisible: { $ne: false },
+};
+
 export async function getAllProjects() {
   if (isDbConnected()) {
     try {
-      const dbProjects = await Project.find()
-        .sort({ order: 1, createdAt: -1 })
-        .lean();
-      if (dbProjects && dbProjects.length > 0) {
-        return dbProjects;
+      const hasAnyProjects = await Project.exists({});
+      if (hasAnyProjects) {
+        return await Project.find(PUBLIC_PROJECT_FILTER)
+          .sort({ order: 1, createdAt: -1 })
+          .lean();
       }
     } catch (err) {
       logger.warn('Error fetching projects from MongoDB, using fallback:', err.message);
@@ -24,11 +29,16 @@ export async function getAllProjects() {
 export async function getProjectById(id) {
   if (isDbConnected()) {
     try {
-      const query = mongoose.Types.ObjectId.isValid(id)
+      const idFilter = mongoose.Types.ObjectId.isValid(id)
         ? { $or: [{ _id: id }, { id }] }
         : { id };
-      const project = await Project.findOne(query).lean();
+      const project = await Project.findOne({
+        $and: [idFilter, PUBLIC_PROJECT_FILTER],
+      }).lean();
       if (project) return project;
+
+      const existsInDb = await Project.exists(idFilter);
+      if (existsInDb) return null;
     } catch (err) {
       logger.warn(`Error fetching project "${id}" from MongoDB, using fallback:`, err.message);
     }

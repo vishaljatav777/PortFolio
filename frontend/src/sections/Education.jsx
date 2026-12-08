@@ -11,10 +11,12 @@ import {
   SpotlightCard,
   TiltedCard,
 } from '../components/animations';
-import { educationData } from '../data/educationData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import './Education.css';
 
 export function Education({ headingTag = 'h2' }) {
+  const { education } = usePortfolioContent();
+
   return (
     <section id="education" className="education-section" aria-labelledby="education-heading">
       <div className="container">
@@ -48,11 +50,11 @@ export function Education({ headingTag = 'h2' }) {
           </aside>
 
           <div className="education-timeline">
-            {educationData.map((edu, index) => {
+            {education.map((edu, index) => {
               const chapterNumber = String(index + 1).padStart(2, '0');
               return (
                 <AnimatedContent
-                  key={edu.degree}
+                  key={edu._id || edu.degree}
                   className="education-item"
                   distance={24}
                   delay={index * 0.12}

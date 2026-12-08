@@ -17,8 +17,8 @@ export const apiRateLimiter = rateLimit({
   max: config.rateLimit.max,
   standardHeaders: true,
   legacyHeaders: false,
-  // Dedicated analytics limiters handle high-frequency live visitor polling/heartbeats
-  skip: (req) => req.path.startsWith('/analytics'),
+  // Dedicated limiters govern analytics polling and authenticated admin operations
+  skip: (req) => req.path.startsWith('/analytics') || req.path.startsWith('/admin'),
   message: {
     success: false,
     message: 'Too many requests. Please slow down.',
@@ -55,5 +55,28 @@ export const ratingRateLimiter = rateLimit({
   message: {
     success: false,
     message: 'Too many rating submissions from this network. Please try again later.',
+  },
+});
+
+export const adminLoginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts. Please try again later.',
+  },
+});
+
+export const adminApiRateLimiter = rateLimit({
+  windowMs: config.rateLimit.windowMs,
+  max: 160,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many admin requests. Please slow down.',
   },
 });

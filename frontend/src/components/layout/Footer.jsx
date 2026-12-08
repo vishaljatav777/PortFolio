@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { FaEnvelope, FaEye, FaMapMarkerAlt, FaStar, FaUsers } from 'react-icons/fa';
 import { NAV_LINKS } from '../../constants';
-import { contactInfo, socialLinks } from '../../data/socialLinks';
+import { usePortfolioContent } from '../../hooks/usePortfolioContent';
 import { Magnet } from '../animations';
 import {
   registerPortfolioVisit,
@@ -35,6 +35,12 @@ function FooterNavLink({ to, className, ariaLabel, children }) {
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { profile } = usePortfolioContent();
+  const displayName = profile.fullName || 'Vishal Jatav';
+  const displayTitle = profile.professionalTitle || 'Full-Stack Software Engineer';
+  const displayEmail = profile.email || 'vishal.jatav.it@gmail.com';
+  const displayLocation = profile.location || 'Bhopal, Madhya Pradesh, India';
+  const displaySocials = profile.socialLinks || [];
   const [stats, setStats] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -102,8 +108,8 @@ export function Footer() {
             <div className="footer-brand-mark">
               <span className="footer-monogram" aria-hidden="true">VJ</span>
               <div>
-                <span className="footer-brand-name">Vishal Jatav</span>
-                <span className="footer-brand-role">Full-Stack Software Engineer</span>
+                <span className="footer-brand-name">{displayName}</span>
+                <span className="footer-brand-role">{displayTitle}</span>
               </div>
             </div>
 
@@ -112,13 +118,13 @@ export function Footer() {
             </p>
 
             <div className="footer-contact-list">
-              <a href={`mailto:${contactInfo.email}`} className="footer-contact-item">
+              <a href={`mailto:${displayEmail}`} className="footer-contact-item">
                 <FaEnvelope aria-hidden="true" />
-                <span>{contactInfo.email}</span>
+                <span>{displayEmail}</span>
               </a>
               <span className="footer-contact-item footer-contact-location">
                 <FaMapMarkerAlt aria-hidden="true" />
-                <span>{contactInfo.location}</span>
+                <span>{displayLocation}</span>
               </span>
             </div>
           </div>
@@ -143,7 +149,7 @@ export function Footer() {
           <div className="footer-connect-col">
             <span className="footer-col-heading">Connect &amp; Feedback</span>
             <div className="footer-social">
-              {socialLinks.map((item) => {
+              {displaySocials.map((item) => {
                 const IconComponent = item.icon;
                 return (
                   <Magnet key={item.name} padding={32} magnetStrength={5}>

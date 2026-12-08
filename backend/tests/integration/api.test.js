@@ -118,4 +118,17 @@ describe('Portfolio REST API', () => {
       assert.equal(ratingsRes.body.success, false);
     }
   });
+
+  it('GET /api/portfolio exposes published CMS payload and fallback cleanly', async () => {
+    const res = await request(app).get('/api/portfolio');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.profile);
+    assert.ok(Array.isArray(res.body.data.projects));
+    assert.ok(Array.isArray(res.body.data.skills));
+    assert.ok(Array.isArray(res.body.data.education));
+    assert.ok(Array.isArray(res.body.data.experience));
+    assert.ok(Array.isArray(res.body.data.achievements));
+    assert.ok(res.body.data.resume);
+  });
 });

@@ -11,40 +11,26 @@ import {
   ScrollReveal,
   TiltedCard,
 } from '../components/animations';
-import { projectsData } from '../data/projectsData';
-import { skillCategories } from '../data/skillsData';
-import { achievementsData } from '../data/achievementsData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
+import { isSafeMediaUrl } from '../utils/mediaHelpers';
 import './About.css';
 
-const TOTAL_TECHNOLOGIES = skillCategories.reduce(
-  (count, category) => count + category.skills.length,
-  0
-);
-
-const TECHNICAL_INTERESTS = [
-  {
-    code: '01',
-    title: 'Full-Stack Architecture',
-    detail: 'Modular React SPAs backed by validation-first Express & Node.js services.',
-  },
-  {
-    code: '02',
-    title: 'Database Engineering',
-    detail: 'Indexing strategies, relational modeling in MySQL, and document aggregation in MongoDB.',
-  },
-  {
-    code: '03',
-    title: 'Interactive Web Craft',
-    detail: 'Real-time 3D browser rendering, fluid GPU motion systems, and accessibility compliance.',
-  },
-  {
-    code: '04',
-    title: 'Production Reliability',
-    detail: 'Graceful degradation, automated testing pipelines, and disciplined security posture.',
-  },
-];
-
 export function About({ headingTag = 'h2' }) {
+  const { profile, projects, skillCategories, achievements, experience } = usePortfolioContent();
+  const totalTechnologies = skillCategories.reduce(
+    (count, category) => count + category.skills.length,
+    0
+  );
+  const resolvedAboutImg = isSafeMediaUrl(profile.aboutImage) ? profile.aboutImage : aboutPic;
+  const technicalInterests = profile.interests || [];
+  const narrativeParagraphs =
+    typeof profile.aboutDescription === 'string' && profile.aboutDescription.trim()
+      ? profile.aboutDescription
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+      : null;
+
   return (
     <section id="about" className="about-section" aria-labelledby="about-heading">
       <div className="container">
@@ -63,8 +49,8 @@ export function About({ headingTag = 'h2' }) {
               <TiltedCard rotateAmplitude={6} scaleOnHover={1.02}>
                 <GlareHover className="image-placeholder-about">
                   <img
-                    src={aboutPic}
-                    alt="Vishal Jatav - About"
+                    src={resolvedAboutImg}
+                    alt={`${profile.fullName || 'Vishal Jatav'} - About`}
                     width={423}
                     height={590}
                     loading="lazy"
@@ -72,8 +58,8 @@ export function About({ headingTag = 'h2' }) {
                     className="about-img"
                   />
                   <div className="about-portrait-plate">
-                    <span>Vishal Jatav</span>
-                    <span>MANIT Bhopal &bull; MCA</span>
+                    <span>{profile.fullName || 'Vishal Jatav'}</span>
+                    <span>{profile.locationBadge || 'MANIT Bhopal \u2022 MCA'}</span>
                   </div>
                 </GlareHover>
               </TiltedCard>
@@ -82,19 +68,19 @@ export function About({ headingTag = 'h2' }) {
             <div className="about-metrics" aria-label="Portfolio highlights">
               <div className="about-metric-item">
                 <span className="about-metric-value">
-                  <CountUp to={projectsData.length} duration={1.1} />+
+                  <CountUp to={projects.length} duration={1.1} />+
                 </span>
                 <span className="about-metric-label">Projects Built</span>
               </div>
               <div className="about-metric-item">
                 <span className="about-metric-value">
-                  <CountUp to={TOTAL_TECHNOLOGIES} duration={1.2} />+
+                  <CountUp to={totalTechnologies} duration={1.2} />+
                 </span>
                 <span className="about-metric-label">Technologies</span>
               </div>
               <div className="about-metric-item">
                 <span className="about-metric-value">
-                  <CountUp to={achievementsData.length} duration={1.0} />
+                  <CountUp to={achievements.length} duration={1.0} />
                 </span>
                 <span className="about-metric-label">Milestones</span>
               </div>
@@ -103,34 +89,66 @@ export function About({ headingTag = 'h2' }) {
 
           <ScrollReveal className="about-story-column" yOffset={16}>
             <div className="about-narrative-block">
-              <BlurText as="h3" text="Who I Am" className="about-subtitle" delay={70} />
-              <p>
-                Hello! I am a passionate <strong>Full-Stack Web Developer</strong> with a strong
-                foundation in computer science and hands-on experience in building responsive,
-                accessible, and scalable web applications. Proficient in Java, JavaScript, React,
-                Node.js, MySQL, and MongoDB, I enjoy creating efficient solutions that enhance user
-                experiences.
-              </p>
-              <p>
-                Currently pursuing my <strong>MCA at MANIT Bhopal</strong>, I am eager to apply my
-                skills in real-world projects, collaborate with cross-functional teams, and
-                continuously master emerging technologies. My goal is to contribute to innovative
-                engineering solutions while growing as a professional software engineer.
-              </p>
+              <BlurText
+                as="h3"
+                text={profile.aboutHeadline || 'Who I Am'}
+                className="about-subtitle"
+                delay={70}
+              />
+              {narrativeParagraphs ? (
+                narrativeParagraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+              ) : (
+                <>
+                  <p>
+                    Hello! I am a passionate <strong>Full-Stack Web Developer</strong> with a strong
+                    foundation in computer science and hands-on experience in building responsive,
+                    accessible, and scalable web applications. Proficient in Java, JavaScript, React,
+                    Node.js, MySQL, and MongoDB, I enjoy creating efficient solutions that enhance user
+                    experiences.
+                  </p>
+                  <p>
+                    Currently pursuing my <strong>MCA at MANIT Bhopal</strong>, I am eager to apply my
+                    skills in real-world projects, collaborate with cross-functional teams, and
+                    continuously master emerging technologies. My goal is to contribute to innovative
+                    engineering solutions while growing as a professional software engineer.
+                  </p>
+                </>
+              )}
             </div>
 
             <blockquote className="about-philosophy-quote">
               <span className="about-quote-label">Engineering Philosophy</span>
               <p>
-                &ldquo;Great software mirrors flagship engineering: disciplined under the hood,
-                effortlessly responsive in motion, and built to endure real-world constraints.&rdquo;
+                &ldquo;
+                {profile.philosophyQuote ||
+                  'Great software mirrors flagship engineering: disciplined under the hood, effortlessly responsive in motion, and built to endure real-world constraints.'}
+                &rdquo;
               </p>
             </blockquote>
+
+            {Array.isArray(experience) && experience.length > 0 && (
+              <div className="about-interests-block">
+                <h3 className="about-interests-heading">Engineering Experience</h3>
+                <div className="about-experience-list">
+                  {experience.map((exp, idx) => (
+                    <div key={exp._id || `${exp.organization}-${idx}`} className="about-interest-item monolith-surface">
+                      <span className="about-interest-code">
+                        {exp.startDate} &ndash; {exp.isCurrent ? 'Present' : exp.endDate || 'Completed'}
+                      </span>
+                      <h4>
+                        {exp.role} &bull; {exp.organization}
+                      </h4>
+                      <p>{exp.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="about-interests-block">
               <h3 className="about-interests-heading">Technical Interests</h3>
               <div className="about-interests-grid">
-                {TECHNICAL_INTERESTS.map((interest) => (
+                {technicalInterests.map((interest) => (
                   <div key={interest.code} className="about-interest-item monolith-surface">
                     <span className="about-interest-code">{interest.code}</span>
                     <h4>{interest.title}</h4>

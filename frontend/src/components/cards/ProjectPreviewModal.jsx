@@ -1,16 +1,19 @@
-import React, { useEffect, useRef } from 'react';
-import { FaExternalLinkAlt, FaGithub, FaTimes } from 'react-icons/fa';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FaExternalLinkAlt, FaFilm, FaGithub, FaImage, FaTimes } from 'react-icons/fa';
 import { motion as Motion } from 'motion/react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { isSafeMediaUrl, resolveVideoSource } from '../../utils/mediaHelpers';
 import './ProjectPreviewModal.css';
 
 /**
  * Accessible enlarged preview & details modal for portfolio projects.
- * Complements card thumbnails without replacing card links or filtering.
+ * Supports primary thumbnail, multi-image gallery switching, overview, and video preview.
  */
 export function ProjectPreviewModal({ project, onClose }) {
   const closeButtonRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const [selectedImage, setSelectedImage] = useState('');
+  const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
 
   useEffect(() => {
     if (!project) return undefined;
@@ -32,7 +35,32 @@ export function ProjectPreviewModal({ project, onClose }) {
     };
   }, [project, onClose]);
 
+  const galleryImages = useMemo(() => {
+    if (!project) return [];
+    const list = [];
+    if (isSafeMediaUrl(project.image)) list.push(project.image.trim());
+    if (Array.isArray(project.images)) {
+      for (const extra of project.images) {
+        if (isSafeMediaUrl(extra) && !list.includes(extra.trim())) {
+          list.push(extra.trim());
+        }
+      }
+    }
+    return list;
+  }, [project]);
+
+  const videoInfo = useMemo(() => {
+    if (!project?.videoUrl) return null;
+    const resolved = resolveVideoSource(project.videoUrl);
+    return resolved.kind === 'invalid' ? null : resolved;
+  }, [project]);
+
   if (!project) return null;
+
+  const activeImage = galleryImages.includes(selectedImage)
+    ? selectedImage
+    : galleryImages[0] || '';
+  const showVideo = Boolean(videoInfo && mediaMode === 'video');
 
   const dialogContent = (
     <div
@@ -52,10 +80,59 @@ export function ProjectPreviewModal({ project, onClose }) {
         <FaTimes aria-hidden="true" />
       </button>
 
+      {videoInfo && (
+        <div className="project-preview-mode-bar" role="group" aria-label="Media preview mode">
+          <button
+            type="button"
+            className={`project-preview-mode-btn ${!showVideo ? 'is-active' : ''}`}
+            onClick={() => setMediaMode('image')}
+          >
+            <FaImage aria-hidden="true" />
+            <span>Gallery</span>
+          </button>
+          <button
+            type="button"
+            className={`project-preview-mode-btn ${showVideo ? 'is-active' : ''}`}
+            onClick={() => setMediaMode('video')}
+          >
+            <FaFilm aria-hidden="true" />
+            <span>Video Preview</span>
+          </button>
+        </div>
+      )}
+
       <div className="project-preview-media">
-        {project.image ? (
+        {showVideo ? (
+          videoInfo.kind === 'video' ? (
+            <video
+              src={videoInfo.src}
+              controls
+              playsInline
+              className="project-preview-video"
+            />
+          ) : videoInfo.kind === 'iframe' ? (
+            <iframe
+              src={videoInfo.src}
+              title={`${project.title} video preview`}
+              className="project-preview-video"
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          ) : (
+            <div className="project-preview-fallback">
+              <a
+                href={videoInfo.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-link-btn"
+              >
+                <FaExternalLinkAlt aria-hidden="true" /> Watch Video Preview
+              </a>
+            </div>
+          )
+        ) : activeImage ? (
           <img
-            src={project.image}
+            src={activeImage}
             alt={`${project.title} preview`}
             className="project-preview-img"
           />
@@ -66,6 +143,22 @@ export function ProjectPreviewModal({ project, onClose }) {
         )}
       </div>
 
+      {!showVideo && galleryImages.length > 1 && (
+        <div className="project-preview-thumbs" role="group" aria-label="Project gallery screenshots">
+          {galleryImages.map((imgUrl, idx) => (
+            <button
+              key={`${imgUrl}-${idx}`}
+              type="button"
+              className={`project-preview-thumb-btn ${activeImage === imgUrl ? 'is-active' : ''}`}
+              onClick={() => setSelectedImage(imgUrl)}
+              aria-label={`View screenshot ${idx + 1}`}
+            >
+              <img src={imgUrl} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="project-preview-body">
         <div className="project-preview-header">
           <h3 id="project-preview-title" className="project-preview-title">
@@ -75,6 +168,13 @@ export function ProjectPreviewModal({ project, onClose }) {
         </div>
 
         <p className="project-preview-description">{project.description}</p>
+
+        {project.overview && (
+          <div className="project-preview-overview">
+            <span className="project-overview-label">Project Overview</span>
+            <p>{project.overview}</p>
+          </div>
+        )}
 
         {Array.isArray(project.tags) && project.tags.length > 0 && (
           <div className="project-tags">
