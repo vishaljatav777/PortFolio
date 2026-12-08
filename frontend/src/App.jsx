@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
@@ -15,6 +15,8 @@ import { ResumePage } from './pages/ResumePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import './App.css';
 
+const AdminRouterRoot = lazy(() => import('./components/admin/AdminRouterRoot'));
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -29,6 +31,14 @@ export function AppRoutes() {
         <Route path="/resume" element={<ResumePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense fallback={null}>
+            <AdminRouterRoot />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }

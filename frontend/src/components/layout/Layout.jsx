@@ -6,6 +6,7 @@ import { Footer } from './Footer';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { ScrollToTopButton } from '../../sections/ScrollToTopButton';
+import { PortfolioContentProvider } from '../../context/PortfolioContentContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { PAGE_TRANSITION_VARIANTS, REDUCED_PAGE_VARIANTS } from '../../motion/presets';
@@ -42,31 +43,33 @@ export function Layout() {
   const skipEntry = reducedMotion || (!hasNavigated && pathname === initialPath);
 
   return (
-    <div className="portfolio-app">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-      <ScrollProgressBar />
-      <Suspense fallback={null}>
-        <CustomCursor />
-      </Suspense>
-      <Header />
-      <main id="main-content" ref={mainRef} tabIndex={-1} className="main-content">
-        <ErrorBoundary>
-          <Motion.div
-            key={pathname}
-            className="route-transition"
-            variants={routeVariants}
-            initial={skipEntry ? false : 'initial'}
-            animate="animate"
-          >
-            <Outlet />
-          </Motion.div>
-        </ErrorBoundary>
-      </main>
-      <Footer />
-      <ScrollToTopButton />
-    </div>
+    <PortfolioContentProvider>
+      <div className="portfolio-app">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <ScrollProgressBar />
+        <Suspense fallback={null}>
+          <CustomCursor />
+        </Suspense>
+        <Header />
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="main-content">
+          <ErrorBoundary>
+            <Motion.div
+              key={pathname}
+              className="route-transition"
+              variants={routeVariants}
+              initial={skipEntry ? false : 'initial'}
+              animate="animate"
+            >
+              <Outlet />
+            </Motion.div>
+          </ErrorBoundary>
+        </main>
+        <Footer />
+        <ScrollToTopButton />
+      </div>
+    </PortfolioContentProvider>
   );
 }
 

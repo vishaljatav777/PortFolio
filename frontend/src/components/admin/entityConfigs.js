@@ -1,0 +1,192 @@
+import { AVAILABLE_ICON_KEYS } from '../../utils/iconRegistry';
+
+const PUBLISH_OPTIONS = [
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+];
+
+export const ENTITY_PANEL_CONFIGS = {
+  skills: {
+    resource: 'skills',
+    singular: 'Skill',
+    plural: 'Skills',
+    subtitle: 'Manage technical capabilities, categories, serializable icon keys, and visibility.',
+    titleKey: 'name',
+    getSummary: (item) =>
+      `${item.category}${item.proficiency ? ` • ${item.proficiency}` : ''} • Order #${item.order ?? 0}`,
+    initialValues: {
+      name: '',
+      category: 'Frontend Engineering',
+      iconKey: 'code',
+      imageUrl: '',
+      proficiency: '',
+      order: 0,
+      status: 'published',
+      isVisible: true,
+    },
+    fields: [
+      { name: 'name', label: 'Skill Name', type: 'text', required: true, placeholder: 'e.g. React.js' },
+      { name: 'category', label: 'Category', type: 'text', required: true, placeholder: 'e.g. Frameworks & Libraries' },
+      {
+        name: 'iconKey',
+        label: 'Icon Key',
+        type: 'select',
+        options: [{ value: '', label: 'None' }, ...AVAILABLE_ICON_KEYS.map((k) => ({ value: k, label: k }))],
+      },
+      { name: 'imageUrl', label: 'Custom Icon Image URL (Optional)', type: 'url', mediaKind: 'image', placeholder: 'https://...' },
+      { name: 'proficiency', label: 'Proficiency Label (Optional)', type: 'text', placeholder: 'Leave blank unless needed' },
+      { name: 'order', label: 'Display Order', type: 'number' },
+      { name: 'status', label: 'Publication Status', type: 'select', options: PUBLISH_OPTIONS },
+      { name: 'isVisible', label: 'Visible on Public Portfolio', type: 'checkbox' },
+    ],
+  },
+
+  education: {
+    resource: 'education',
+    singular: 'Education',
+    plural: 'Education',
+    subtitle: 'Manage academic institutions, qualifications, coursework details, and chronological order.',
+    titleKey: 'qualification',
+    getSummary: (item) =>
+      `${item.institution}${item.dateLabel ? ` • ${item.dateLabel}` : ''} • Order #${item.order ?? 0}`,
+    initialValues: {
+      institution: '',
+      qualification: '',
+      fieldOfStudy: '',
+      startDate: '',
+      endDate: '',
+      dateLabel: '',
+      description: '',
+      detailsText: '',
+      order: 0,
+      status: 'published',
+      isVisible: true,
+    },
+    mapToForm: (item) => ({
+      ...item,
+      detailsText: Array.isArray(item.details) ? item.details.join('\n') : '',
+    }),
+    mapToPayload: (form) => ({
+      institution: form.institution,
+      qualification: form.qualification,
+      fieldOfStudy: form.fieldOfStudy,
+      startDate: form.startDate,
+      endDate: form.endDate,
+      dateLabel: form.dateLabel || [form.startDate, form.endDate].filter(Boolean).join(' - '),
+      description: form.description,
+      details: String(form.detailsText || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+      order: Number(form.order) || 0,
+      status: form.status || 'published',
+      isVisible: Boolean(form.isVisible),
+    }),
+    fields: [
+      { name: 'institution', label: 'Institution', type: 'text', required: true, fullWidth: true },
+      { name: 'qualification', label: 'Qualification / Degree', type: 'text', required: true },
+      { name: 'fieldOfStudy', label: 'Field of Study', type: 'text' },
+      { name: 'startDate', label: 'Start Date / Year', type: 'text', placeholder: 'e.g. 2023' },
+      { name: 'endDate', label: 'Completion Date / Year', type: 'text', placeholder: 'e.g. 2026' },
+      { name: 'dateLabel', label: 'Display Date Range', type: 'text', placeholder: 'e.g. 2023 - 2026' },
+      { name: 'order', label: 'Display Order', type: 'number' },
+      { name: 'description', label: 'Summary Description', type: 'textarea', fullWidth: true },
+      { name: 'detailsText', label: 'Coursework / Highlights (one per line)', type: 'textarea', fullWidth: true },
+      { name: 'status', label: 'Publication Status', type: 'select', options: PUBLISH_OPTIONS },
+      { name: 'isVisible', label: 'Visible on Public Portfolio', type: 'checkbox' },
+    ],
+  },
+
+  experience: {
+    resource: 'experience',
+    singular: 'Experience',
+    plural: 'Experience',
+    subtitle: 'Manage organizations, engineering roles, employment timelines, and tech stacks.',
+    titleKey: 'role',
+    getSummary: (item) =>
+      `${item.organization} • ${item.startDate} – ${item.isCurrent ? 'Present' : item.endDate || 'N/A'}`,
+    initialValues: {
+      organization: '',
+      role: '',
+      startDate: '',
+      endDate: '',
+      isCurrent: false,
+      description: '',
+      technologiesText: '',
+      order: 0,
+      status: 'published',
+      isVisible: true,
+    },
+    mapToForm: (item) => ({
+      ...item,
+      technologiesText: Array.isArray(item.technologies) ? item.technologies.join(', ') : '',
+    }),
+    mapToPayload: (form) => ({
+      organization: form.organization,
+      role: form.role,
+      startDate: form.startDate,
+      endDate: form.isCurrent ? '' : form.endDate,
+      isCurrent: Boolean(form.isCurrent),
+      description: form.description,
+      technologies: String(form.technologiesText || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean),
+      order: Number(form.order) || 0,
+      status: form.status || 'published',
+      isVisible: Boolean(form.isVisible),
+    }),
+    fields: [
+      { name: 'organization', label: 'Organization', type: 'text', required: true },
+      { name: 'role', label: 'Role / Title', type: 'text', required: true },
+      { name: 'startDate', label: 'Start Date', type: 'text', required: true, placeholder: 'e.g. Jan 2025' },
+      { name: 'endDate', label: 'End Date', type: 'text', placeholder: 'Leave blank if current' },
+      { name: 'technologiesText', label: 'Technologies (comma-separated)', type: 'text', fullWidth: true, placeholder: 'React, Node.js, MongoDB' },
+      { name: 'description', label: 'Role Description & Impact', type: 'textarea', required: true, fullWidth: true },
+      { name: 'order', label: 'Display Order', type: 'number' },
+      { name: 'status', label: 'Publication Status', type: 'select', options: PUBLISH_OPTIONS },
+      { name: 'isCurrent', label: 'Currently Working Here', type: 'checkbox' },
+      { name: 'isVisible', label: 'Visible on Public Portfolio', type: 'checkbox' },
+    ],
+  },
+
+  achievements: {
+    resource: 'achievements',
+    singular: 'Achievement',
+    plural: 'Achievements',
+    subtitle: 'Manage certifications, awards, issuers, credential links, and badge imagery.',
+    titleKey: 'title',
+    getSummary: (item) => `${item.issuer}${item.year ? ` (${item.year})` : ''} • Order #${item.order ?? 0}`,
+    initialValues: {
+      title: '',
+      issuer: '',
+      year: '',
+      issueDate: '',
+      credentialUrl: '',
+      certificateImage: '',
+      iconKey: 'certificate',
+      description: '',
+      order: 0,
+      status: 'published',
+      isVisible: true,
+    },
+    fields: [
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'issuer', label: 'Issuing Organization', type: 'text', required: true },
+      { name: 'year', label: 'Year', type: 'text', placeholder: 'e.g. 2025' },
+      { name: 'issueDate', label: 'Issue Date (Optional)', type: 'text' },
+      { name: 'credentialUrl', label: 'Credential URL', type: 'url', placeholder: 'https://...' },
+      { name: 'certificateImage', label: 'Certificate Image URL (Optional)', type: 'url', mediaKind: 'image', placeholder: 'https://... or /...' },
+      {
+        name: 'iconKey',
+        label: 'Icon Key',
+        type: 'select',
+        options: ['certificate', 'coins', 'award', 'code', 'globe'].map((k) => ({ value: k, label: k })),
+      },
+      { name: 'order', label: 'Display Order', type: 'number' },
+      { name: 'description', label: 'Description', type: 'textarea', required: true, fullWidth: true },
+      { name: 'status', label: 'Publication Status', type: 'select', options: PUBLISH_OPTIONS },
+      { name: 'isVisible', label: 'Visible on Public Portfolio', type: 'checkbox' },
+    ],
+  },
+};

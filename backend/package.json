@@ -12,6 +12,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node scripts/seedProjects.js",
+    "seed:cms": "node scripts/seedPortfolioContent.js",
+    "provision:admin": "node scripts/provisionAdmin.js",
     "lint": "eslint .",
     "test": "node --test tests/**/*.test.js"
   },

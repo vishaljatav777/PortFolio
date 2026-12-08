@@ -39,13 +39,14 @@ const corsOptions = {
     }
   },
   credentials: !config.corsOrigin.includes('*'),
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
 };
 
 app.use(cors(corsOptions));
 
-// Body Parsing
+// Larger JSON limit strictly scoped to admin CMS endpoints; tight 10kb limit on public routes
+app.use('/api/admin', express.json({ limit: '100kb' }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
@@ -72,4 +73,3 @@ app.all('*', (req, res, next) => {
 app.use(errorHandler);
 
 export default app;
-

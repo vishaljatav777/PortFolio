@@ -1,0 +1,108 @@
+.editorial-header {
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.editorial-header-top {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.1rem;
+}
+
+.editorial-kicker-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+
+.editorial-index {
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-accent);
+  background: linear-gradient(135deg, var(--accent-primary), var(--gold-champagne));
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--border-radius-sm);
+}
+
+.editorial-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--hairline-gold);
+  opacity: 0.72;
+}
+
+.editorial-header-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+}
+
+.editorial-title-block {
+  max-width: 720px;
+}
+
+.editorial-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-editorial);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.editorial-subtitle {
+  margin-top: 0.9rem;
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 600px;
+}
+
+.editorial-header-action {
+  flex-shrink: 0;
+}
+
+/* Centered Variant */
+.editorial-header-center {
+  text-align: center;
+}
+
+.editorial-header-center .editorial-header-top {
+  justify-content: center;
+}
+
+.editorial-header-center .editorial-rule {
+  display: none;
+}
+
+.editorial-header-center .editorial-header-main {
+  justify-content: center;
+}
+
+.editorial-header-center .editorial-subtitle {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.editorial-header-action.is-centered {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .editorial-header-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .editorial-header-center .editorial-header-main {
+    align-items: center;
+  }
+}

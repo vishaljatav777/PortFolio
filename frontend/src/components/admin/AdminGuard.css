@@ -1,0 +1,26 @@
+.admin-guard-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.admin-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-metallic);
+  border-top-color: var(--accent-primary);
+  animation: adminGuardSpin 0.85s linear infinite;
+}
+
+@keyframes adminGuardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
