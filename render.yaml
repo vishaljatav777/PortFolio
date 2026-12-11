@@ -18,10 +18,14 @@ services:
         value: "100"
       - key: ADMIN_SESSION_SECRET
         sync: false
+      - key: ANALYTICS_SALT
+        sync: false
       - key: ADMIN_SESSION_TTL_MS
         value: "43200000"
       - key: ADMIN_COOKIE_SAME_SITE
-        value: none
+        value: lax
+      - key: TRUST_PROXY_HOPS
+        value: "2"
       - key: MONGODB_URI
         sync: false
       - key: SMTP_HOST

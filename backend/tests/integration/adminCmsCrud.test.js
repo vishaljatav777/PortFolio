@@ -16,6 +16,7 @@ import {
   validateProjectPayload,
   validateSafeUrl,
 } from '../../src/validators/adminCmsValidator.js';
+import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
 describe('Phase 4 Admin CMS CRUD & Security Validation', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
@@ -78,6 +79,7 @@ describe('Phase 4 Admin CMS CRUD & Security Validation', () => {
     const origProfileUpsert = PortfolioProfile.findOneAndUpdate;
     const origContactUpdate = Contact.findByIdAndUpdate;
     const origRatingUpdate = WebsiteRating.findByIdAndUpdate;
+    const throttleStub = installLoginThrottleStub();
 
     const mockAdmin = {
       _id: adminId,
@@ -236,6 +238,7 @@ describe('Phase 4 Admin CMS CRUD & Security Validation', () => {
       PortfolioProfile.findOneAndUpdate = origProfileUpsert;
       Contact.findByIdAndUpdate = origContactUpdate;
       WebsiteRating.findByIdAndUpdate = origRatingUpdate;
+      throttleStub.restore();
     }
   });
 });

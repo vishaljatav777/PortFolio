@@ -7,11 +7,18 @@ import { errorHandler } from './middleware/errorMiddleware.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
 import { AppError } from './utils/AppError.js';
+import { extractRequestOrigin, isOriginAllowed as checkOriginAllowed } from './utils/corsOrigin.js';
+
+export { extractRequestOrigin };
+
+export function isOriginAllowed(origin, runtimeConfig = config) {
+  return checkOriginAllowed(origin, runtimeConfig);
+}
 
 const app = express();
 
-// Trust proxy for rate limiting behind reverse proxies (Render, Vercel, Railway, etc.)
-app.set('trust proxy', 1);
+// Trust proxy for rate limiting behind reverse proxies (e.g. Render, Vercel -> Render)
+app.set('trust proxy', config.trustProxyHops);
 
 // Security Headers
 app.use(helmet());
@@ -19,23 +26,13 @@ app.use(helmet());
 // HTTP Access Logging
 app.use(requestLogger);
 
-// CORS Configuration
+// Strict CORS Configuration (zero arbitrary origin reflection in production/hosted environments)
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (e.g. mobile apps, curl)
-    if (!origin) return callback(null, true);
-
-    const allowed = config.corsOrigin.some((allowedOrigin) => {
-      if (allowedOrigin === '*') {
-        return !config.isProduction;
-      }
-      return origin === allowedOrigin;
-    });
-
-    if (allowed || config.env === 'development') {
+    if (isOriginAllowed(origin, config)) {
       callback(null, true);
     } else {
-      callback(new AppError(`CORS policy does not allow access from origin: ${origin}`, 403));
+      callback(new AppError('CORS policy does not allow access from this origin.', 403));
     }
   },
   credentials: !config.corsOrigin.includes('*'),

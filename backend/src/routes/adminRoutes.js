@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import adminAuthRoutes from './adminAuthRoutes.js';
 import { adminApiRateLimiter } from '../middleware/rateLimiter.js';
-import { requireAdminAuth, requireAdminCsrf } from '../middleware/adminAuthMiddleware.js';
+import { requireAdminAuth, requireAdminCsrf, requireAdminOrigin } from '../middleware/adminAuthMiddleware.js';
 import { getOverview } from '../controllers/adminOverviewController.js';
 import {
   achievementsController,
@@ -38,8 +38,8 @@ function mountEntityCrud(targetRouter, basePath, ctrl) {
 router.use(adminApiRateLimiter);
 router.use('/auth', adminAuthRoutes);
 
-// All non-auth /api/admin/* endpoints fail closed unless authenticated + CSRF verified
-router.use(requireAdminAuth, requireAdminCsrf);
+// All non-auth /api/admin/* endpoints fail closed unless authenticated + origin + CSRF verified
+router.use(requireAdminAuth, requireAdminOrigin, requireAdminCsrf);
 
 router.get('/overview', getOverview);
 

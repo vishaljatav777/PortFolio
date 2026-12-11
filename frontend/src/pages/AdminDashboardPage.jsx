@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FaArrowRight, FaSyncAlt } from 'react-icons/fa';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { AdminProfilePanel } from '../components/admin/AdminProfilePanel';
@@ -6,7 +6,9 @@ import { AdminProjectsPanel } from '../components/admin/AdminProjectsPanel';
 import { AdminEntityManager } from '../components/admin/AdminEntityManager';
 import { AdminResumePanel } from '../components/admin/AdminResumePanel';
 import { AdminInboxPanel } from '../components/admin/AdminInboxPanel';
+import { AdminSecurityPanel } from '../components/admin/AdminSecurityPanel';
 import { ENTITY_PANEL_CONFIGS } from '../components/admin/entityConfigs';
+import { useAdminAuth } from '../hooks/useAdminAuth';
 import { fetchAdminOverviewRequest } from '../services/adminService';
 import './AdminDashboardPage.css';
 
@@ -20,27 +22,47 @@ function formatAuditTimestamp(value) {
 }
 
 export function AdminDashboardPage() {
+  const { isAuthenticated, markUnauthenticated } = useAdminAuth();
   const [activeSection, setActiveSection] = useState('overview');
   const [overview, setOverview] = useState(null);
   const [loadingOverview, setLoadingOverview] = useState(true);
   const [overviewError, setOverviewError] = useState('');
+  const inFlightOverviewRef = useRef(null);
 
   const loadOverview = useCallback(async () => {
+    if (!isAuthenticated) return;
+    if (inFlightOverviewRef.current) {
+      await inFlightOverviewRef.current;
+      return;
+    }
+
     setLoadingOverview(true);
     setOverviewError('');
-    try {
-      const data = await fetchAdminOverviewRequest();
-      setOverview(data);
-    } catch (err) {
-      setOverviewError(err.message || 'Unable to load dashboard telemetry.');
-    } finally {
-      setLoadingOverview(false);
-    }
-  }, []);
+
+    const task = fetchAdminOverviewRequest()
+      .then((data) => {
+        setOverview(data);
+      })
+      .catch((err) => {
+        if (Number(err?.status) === 401) {
+          markUnauthenticated?.();
+          return;
+        }
+        setOverviewError(err.message || 'Unable to load dashboard telemetry.');
+      })
+      .finally(() => {
+        inFlightOverviewRef.current = null;
+        setLoadingOverview(false);
+      });
+
+    inFlightOverviewRef.current = task;
+    await task;
+  }, [isAuthenticated, markUnauthenticated]);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     loadOverview();
-  }, [loadOverview]);
+  }, [isAuthenticated, loadOverview]);
 
   const inboxBadgeCount =
     (overview?.inbox?.unreadContacts || 0) + (overview?.inbox?.pendingRatings || 0);
@@ -109,6 +131,12 @@ export function AdminDashboardPage() {
       detail: 'Review contact inquiries and moderate visitor portfolio ratings.',
       meta: `${inboxBadgeCount} Attention`,
     },
+    {
+      id: 'security',
+      title: 'Account Security',
+      detail: 'Update administrator password and revoke active console sessions.',
+      meta: 'Auth & Sessions',
+    },
   ];
 
   const renderSectionContent = () => {
@@ -132,6 +160,9 @@ export function AdminDashboardPage() {
     }
     if (activeSection === 'inbox') {
       return <AdminInboxPanel onMutation={loadOverview} />;
+    }
+    if (activeSection === 'security') {
+      return <AdminSecurityPanel onMutation={loadOverview} />;
     }
 
     return (

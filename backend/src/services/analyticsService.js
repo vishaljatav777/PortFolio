@@ -10,6 +10,9 @@ import { isAutomatedBotRequest } from '../validators/analyticsValidator.js';
 const ACTIVE_WINDOW_MS = 180 * 1000;
 
 export function hashAnonymousToken(namespace, rawToken) {
+  if (!config.hasValidAnalyticsSalt || !config.analyticsSalt) {
+    throw new AppError('Analytics service is temporarily unavailable.', 503);
+  }
   return crypto
     .createHmac('sha256', config.analyticsSalt)
     .update(`${namespace}:${String(rawToken || '')}`)
@@ -18,6 +21,13 @@ export function hashAnonymousToken(namespace, rawToken) {
 
 function assertAnalyticsDb() {
   if (!isDbConnected()) {
+    throw new AppError('Analytics service is temporarily unavailable.', 503);
+  }
+}
+
+function assertAnalyticsWriteReady() {
+  assertAnalyticsDb();
+  if (!config.hasValidAnalyticsSalt || !config.analyticsSalt) {
     throw new AppError('Analytics service is temporarily unavailable.', 503);
   }
 }
@@ -40,7 +50,7 @@ export async function getVisitorStats() {
 }
 
 export async function recordVisit({ sessionId, visitorId, userAgent = '' }) {
-  assertAnalyticsDb();
+  assertAnalyticsWriteReady();
 
   if (isAutomatedBotRequest(userAgent)) {
     const current = await getVisitorStats();
@@ -102,7 +112,7 @@ export async function recordVisit({ sessionId, visitorId, userAgent = '' }) {
 }
 
 export async function refreshHeartbeat({ sessionId, visitorId, userAgent = '' }) {
-  assertAnalyticsDb();
+  assertAnalyticsWriteReady();
 
   if (!isAutomatedBotRequest(userAgent)) {
     const now = new Date();

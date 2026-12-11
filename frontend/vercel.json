@@ -4,7 +4,15 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!assets/|projects/|Resume\\.pdf|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/api",
+      "destination": "https://portfolio-ordk.onrender.com/api"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://portfolio-ordk.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets/|projects/|Resume\\.pdf|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],

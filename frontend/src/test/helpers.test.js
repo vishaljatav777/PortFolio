@@ -1,13 +1,23 @@
 import { describe, it, expect } from 'vitest';
 import { CONTACT_LIMITS, validateContactForm, validateEmail } from '../utils/helpers';
 import { normalizeApiBaseUrl } from '../constants';
+import { buildApiUrl } from '../services/api';
 
 describe('normalizeApiBaseUrl', () => {
-  it('appends /api when omitted and strips trailing slashes', () => {
+  it('appends /api when omitted, strips trailing slashes, and prevents /api/api duplicates', () => {
     expect(normalizeApiBaseUrl('https://api.example.com')).toBe('https://api.example.com/api');
     expect(normalizeApiBaseUrl('https://api.example.com/')).toBe('https://api.example.com/api');
     expect(normalizeApiBaseUrl('https://api.example.com/api/')).toBe('https://api.example.com/api');
+    expect(normalizeApiBaseUrl('https://api.example.com/api/api')).toBe('https://api.example.com/api');
+    expect(normalizeApiBaseUrl('/api')).toBe('/api');
+    expect(normalizeApiBaseUrl('/api/')).toBe('/api');
     expect(normalizeApiBaseUrl('')).toBe('');
+    expect(normalizeApiBaseUrl('', true)).toBe('/api');
+    expect(buildApiUrl('/api', '/admin/auth/me')).toBe('/api/admin/auth/me');
+    expect(buildApiUrl('/api', '/api/admin/auth/me')).toBe('/api/admin/auth/me');
+    expect(buildApiUrl('https://api.example.com/api', '/api/projects')).toBe(
+      'https://api.example.com/api/projects'
+    );
   });
 });
 

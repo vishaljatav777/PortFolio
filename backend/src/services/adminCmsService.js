@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
 import { isDbConnected } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
+import { isStrictObjectId } from '../utils/objectId.js';
 import { Project } from '../models/Project.js';
 import { PortfolioProfile } from '../models/PortfolioProfile.js';
 import { Skill } from '../models/Skill.js';
@@ -21,7 +21,7 @@ function assertDbReady() {
 }
 
 function assertValidObjectId(id, label = 'Record') {
-  if (!mongoose.Types.ObjectId.isValid(id)) {
+  if (!isStrictObjectId(id)) {
     throw new AppError(`Invalid ${label.toLowerCase()} identifier.`, 400);
   }
 }
@@ -108,7 +108,7 @@ export async function createProjectForAdmin(payload, adminId) {
 
 export async function updateProjectForAdmin(identifier, payload, adminId) {
   assertDbReady();
-  const query = mongoose.Types.ObjectId.isValid(identifier)
+  const query = isStrictObjectId(identifier)
     ? { $or: [{ _id: identifier }, { id: identifier }] }
     : { id: identifier };
 
@@ -143,7 +143,7 @@ export async function updateProjectForAdmin(identifier, payload, adminId) {
 
 export async function deleteProjectForAdmin(identifier, adminId) {
   assertDbReady();
-  const query = mongoose.Types.ObjectId.isValid(identifier)
+  const query = isStrictObjectId(identifier)
     ? { $or: [{ _id: identifier }, { id: identifier }] }
     : { id: identifier };
 
@@ -257,10 +257,19 @@ export const achievementAdminService = createEntityCrudService({
   labelKey: 'title',
 });
 
+function sanitizeContactRecord(doc) {
+  if (!doc || typeof doc !== 'object') return doc;
+  const clean = { ...doc };
+  delete clean.ipAddress;
+  delete clean.ipHash;
+  return clean;
+}
+
 /* --- Contact Inbox & Rating Moderation --- */
 export async function listContactsForAdmin() {
   assertDbReady();
-  return Contact.find().sort({ createdAt: -1 }).limit(200).lean();
+  const rows = await Contact.find().sort({ createdAt: -1 }).limit(200).select('-ipAddress -ipHash').lean();
+  return rows.map(sanitizeContactRecord);
 }
 
 export async function updateContactStatusForAdmin(id, status, adminId) {
@@ -282,7 +291,7 @@ export async function updateContactStatusForAdmin(id, status, adminId) {
     summary: `Marked inquiry from ${updated.name} as ${status}`,
   });
 
-  return updated;
+  return sanitizeContactRecord(updated);
 }
 
 export async function deleteContactForAdmin(id, adminId) {
@@ -299,7 +308,7 @@ export async function deleteContactForAdmin(id, adminId) {
     summary: `Deleted contact inquiry from ${deleted.name}`,
   });
 
-  return deleted;
+  return sanitizeContactRecord(deleted);
 }
 
 export async function listRatingsForAdmin() {
@@ -307,7 +316,7 @@ export async function listRatingsForAdmin() {
   return WebsiteRating.find()
     .sort({ createdAt: -1 })
     .limit(200)
-    .select('-raterHash')
+    .select('-raterHash -ipHash')
     .lean();
 }
 
@@ -319,7 +328,7 @@ export async function updateRatingModerationForAdmin(id, moderationStatus, admin
     { $set: { moderationStatus } },
     { new: true, runValidators: true }
   )
-    .select('-raterHash')
+    .select('-raterHash -ipHash')
     .lean();
 
   if (!updated) throw new AppError('Rating entry not found.', 404);
@@ -349,5 +358,8 @@ export async function deleteRatingForAdmin(id, adminId) {
     summary: `Deleted ${deleted.rating}★ portfolio rating`,
   });
 
-  return deleted;
+  const cleanDeleted = { ...deleted };
+  delete cleanDeleted.raterHash;
+  delete cleanDeleted.ipHash;
+  return cleanDeleted;
 }

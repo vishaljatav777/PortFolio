@@ -7,7 +7,7 @@ import { useTheme } from '../hooks/useTheme';
 import './AdminLoginPage.css';
 
 export function AdminLoginPage() {
-  const { isAuthenticated, status, login } = useAdminAuth();
+  const { isAuthenticated, status, authError, login, refreshSession } = useAdminAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -81,9 +81,18 @@ export function AdminLoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="admin-login-form" noValidate>
-            {errorMessage && (
+            {(errorMessage || authError) && (
               <div className="admin-login-alert" role="alert">
-                {errorMessage}
+                <span>{errorMessage || authError}</span>
+                {status === 'error' && !errorMessage && (
+                  <button
+                    type="button"
+                    className="admin-login-retry"
+                    onClick={() => refreshSession()}
+                  >
+                    Retry Session Check
+                  </button>
+                )}
               </div>
             )}
 

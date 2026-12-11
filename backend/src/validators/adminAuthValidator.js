@@ -44,3 +44,26 @@ export function validateStrongPassword(password) {
     );
   }
 }
+
+export function validateChangePasswordInput(data) {
+  const { currentPassword, newPassword } = data || {};
+
+  if (
+    typeof currentPassword !== 'string' ||
+    currentPassword.length < 8 ||
+    currentPassword.length > 128
+  ) {
+    throw new AppError('Current password must be between 8 and 128 characters.', 400);
+  }
+
+  validateStrongPassword(newPassword);
+
+  if (currentPassword === newPassword) {
+    throw new AppError('New password must differ from your current password.', 400);
+  }
+
+  return {
+    currentPassword,
+    newPassword,
+  };
+}

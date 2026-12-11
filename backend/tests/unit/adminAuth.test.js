@@ -9,11 +9,14 @@ import {
 import { parseCookieHeader } from '../../src/middleware/adminAuthMiddleware.js';
 import {
   authenticateAdmin,
+  buildClearSessionCookieHeader,
+  buildSessionCookieHeader,
   verifyAdminSessionToken,
 } from '../../src/services/adminAuthService.js';
 import { AdminUser } from '../../src/models/AdminUser.js';
 import { AdminSession } from '../../src/models/AdminSession.js';
 import { AdminAuditLog } from '../../src/models/AdminAuditLog.js';
+import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
 describe('Phase 2 Admin Security Unit Suite', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
@@ -69,7 +72,7 @@ describe('Phase 2 Admin Security Unit Suite', () => {
     await assert.rejects(() => verifyAdminSessionToken('any-token'), { statusCode: 503 });
   });
 
-  it('tracks failed login attempts and locks out brute-force attempts cleanly', async () => {
+  it('tracks failed login attempts per IP+email without locking out legitimate owner on another IP', async () => {
     Object.defineProperty(mongoose.connection, 'readyState', {
       configurable: true,
       get: () => 1,
@@ -82,44 +85,57 @@ describe('Phase 2 Admin Security Unit Suite', () => {
       passwordHash,
       role: 'admin',
       tokenVersion: 0,
-      failedLoginAttempts: 4,
-      lockUntil: null,
     };
 
     const origFindOne = AdminUser.findOne;
     const origUpdateOne = AdminUser.updateOne;
     const origAuditCreate = AdminAuditLog.create;
+    const origSessionCreate = AdminSession.create;
+    const throttleStub = installLoginThrottleStub();
 
-    let capturedUpdate = null;
     AdminUser.findOne = async () => mockAdmin;
-    AdminUser.updateOne = async (_filter, update) => {
-      capturedUpdate = update;
-      return { modifiedCount: 1 };
-    };
+    AdminUser.updateOne = async () => ({ modifiedCount: 1 });
     AdminAuditLog.create = async () => ({});
+    AdminSession.create = async (doc) => ({ _id: new mongoose.Types.ObjectId(), ...doc });
 
     try {
-      await assert.rejects(
-        () => authenticateAdmin({ email: 'admin@example.com', password: 'WrongPassword1!' }),
-        { statusCode: 401 }
-      );
-      assert.ok(capturedUpdate.$set.lockUntil instanceof Date);
-      assert.equal(capturedUpdate.$set.failedLoginAttempts, 0);
+      // Attacker makes 5 wrong guesses from 198.51.100.10
+      for (let i = 0; i < 5; i += 1) {
+        await assert.rejects(
+          () =>
+            authenticateAdmin({
+              email: 'admin@example.com',
+              password: 'WrongPassword1!',
+              ipAddress: '198.51.100.10',
+            }),
+          { statusCode: 401 }
+        );
+      }
 
-      // Next request while locked returns 429
-      mockAdmin.lockUntil = capturedUpdate.$set.lockUntil;
+      // Attacker IP is locked out with 429 even with correct guess
       await assert.rejects(
         () =>
           authenticateAdmin({
             email: 'admin@example.com',
             password: 'Sovereign#Empire2026!',
+            ipAddress: '198.51.100.10',
           }),
         { statusCode: 429 }
       );
+
+      // Legitimate owner authenticating from 203.0.113.5 succeeds immediately (no DoS!)
+      const ownerResult = await authenticateAdmin({
+        email: 'admin@example.com',
+        password: 'Sovereign#Empire2026!',
+        ipAddress: '203.0.113.5',
+      });
+      assert.equal(ownerResult.admin.email, 'admin@example.com');
     } finally {
       AdminUser.findOne = origFindOne;
       AdminUser.updateOne = origUpdateOne;
       AdminAuditLog.create = origAuditCreate;
+      AdminSession.create = origSessionCreate;
+      throttleStub.restore();
     }
   });
 
@@ -166,5 +182,30 @@ describe('Phase 2 Admin Security Unit Suite', () => {
     assert.equal(parsed.foo, 'bar');
     assert.equal(parsed.portfolio_admin_session, 'abc=123');
     assert.equal(parsed.theme, 'dark');
+  });
+
+  it('builds strict first-party HttpOnly, Secure, SameSite=Lax cookies without Domain in production', () => {
+    const prodRuntimeConfig = {
+      isStrictProd: true,
+      adminAuth: {
+        cookieName: 'portfolio_admin_session',
+        cookieSameSite: 'lax',
+        sessionTtlMs: 43200000,
+      },
+    };
+
+    const setCookie = buildSessionCookieHeader('token-value', 43200000, prodRuntimeConfig);
+    assert.match(setCookie, /^portfolio_admin_session=token-value;/);
+    assert.match(setCookie, /;\s*HttpOnly(?:;|$)/);
+    assert.match(setCookie, /;\s*Secure(?:;|$)/);
+    assert.match(setCookie, /;\s*SameSite=Lax(?:;|$)/);
+    assert.match(setCookie, /;\s*Path=\/api\/admin(?:;|$)/);
+    assert.doesNotMatch(setCookie, /;\s*Domain=/i);
+
+    const clearCookie = buildClearSessionCookieHeader(prodRuntimeConfig);
+    assert.match(clearCookie, /Max-Age=0/);
+    assert.match(clearCookie, /;\s*Secure(?:;|$)/);
+    assert.match(clearCookie, /;\s*SameSite=Lax(?:;|$)/);
+    assert.doesNotMatch(clearCookie, /;\s*Domain=/i);
   });
 });

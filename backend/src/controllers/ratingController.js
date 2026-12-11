@@ -1,4 +1,9 @@
-import { getRatingAggregate, submitWebsiteRating } from '../services/ratingService.js';
+import { parseCookieHeader } from '../middleware/adminAuthMiddleware.js';
+import {
+  getRatingAggregate,
+  RATING_COOKIE_NAME,
+  submitWebsiteRating,
+} from '../services/ratingService.js';
 import { validateRatingInput } from '../validators/ratingValidator.js';
 
 export async function fetchRatings(req, res, next) {
@@ -16,8 +21,16 @@ export async function fetchRatings(req, res, next) {
 export async function postRating(req, res, next) {
   try {
     const validated = validateRatingInput(req.body);
-    const fallbackSignature = `${req.ip || ''}:${req.get('user-agent') || ''}`;
-    const result = await submitWebsiteRating(validated, fallbackSignature);
+    const cookies = parseCookieHeader(req.headers.cookie);
+    const clientIp = req.ip || req.socket?.remoteAddress || '';
+    const result = await submitWebsiteRating(validated, {
+      clientIp,
+      raterCookieValue: cookies[RATING_COOKIE_NAME] || '',
+    });
+
+    if (result.setCookieHeader) {
+      res.setHeader('Set-Cookie', result.setCookieHeader);
+    }
 
     res.status(201).json({
       success: true,

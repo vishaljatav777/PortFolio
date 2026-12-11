@@ -6,6 +6,7 @@ import {
   FaFolderOpen,
   FaGraduationCap,
   FaInbox,
+  FaShieldAlt,
   FaTachometerAlt,
   FaUserTie,
 } from 'react-icons/fa';
@@ -20,4 +21,5 @@ export const ADMIN_SECTIONS = [
   { id: 'achievements', label: 'Achievements', icon: FaAward },
   { id: 'resume', label: 'Resume', icon: FaFileAlt },
   { id: 'inbox', label: 'Inbox & Ratings', icon: FaInbox },
+  { id: 'security', label: 'Security', icon: FaShieldAlt },
 ];
