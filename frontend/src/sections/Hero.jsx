@@ -82,7 +82,7 @@ export function Hero() {
         <div className="hero-image-wrapper">
           <AnimatedContent distance={24} delay={0.1}>
             <TiltedCard rotateAmplitude={6} scaleOnHover={1.03}>
-              <div className="image-placeholder">
+              <div className="hero-portrait-frame">
                 <img
                   src={resolvedProfileImg}
                   alt={`${profile.fullName || 'Vishal Jatav'} - Profile`}

@@ -16,7 +16,7 @@ import { Contact } from '../../src/models/Contact.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
 import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
-describe('Phase 2 Admin Auth REST Integration', () => {
+describe('Admin Authentication REST API', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
 
   afterEach(() => {

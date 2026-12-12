@@ -18,7 +18,7 @@ import {
 } from '../../src/services/portfolioContentService.js';
 import { INITIAL_EXPERIENCES, INITIAL_PROFILE } from '../../src/constants/portfolioDefaults.js';
 
-describe('Phase 1 CMS Architecture & Data Model Suite', () => {
+describe('CMS Architecture & Data Model Suite', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
 
   afterEach(() => {

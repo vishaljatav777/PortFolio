@@ -18,7 +18,7 @@ import {
 } from '../../src/validators/adminCmsValidator.js';
 import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
-describe('Phase 4 Admin CMS CRUD & Security Validation', () => {
+describe('Admin CMS CRUD & Validation API', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
 
   afterEach(() => {

@@ -1,6 +1,8 @@
 /**
- * Seed Database with Initial Projects
- * Usage: node scripts/seedProjects.js
+ * Legacy Project-Only Upsert Script
+ *
+ * Prefer `node scripts/seedPortfolioContent.js` (`npm --prefix backend run seed:cms`)
+ * as the canonical non-destructive seeder for all CMS collections.
  */
 
 import { config } from '../src/config/env.js';

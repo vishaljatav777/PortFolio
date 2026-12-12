@@ -84,7 +84,7 @@
   align-items: center;
 }
 
-.image-placeholder {
+.hero-portrait-frame {
   width: 320px;
   height: 320px;
   border-radius: var(--border-radius-full);
@@ -125,7 +125,7 @@
     justify-content: center;
   }
 
-  .image-placeholder {
+  .hero-portrait-frame {
     width: 250px;
     height: 250px;
   }

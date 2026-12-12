@@ -331,6 +331,29 @@ a.footer-contact-item:hover {
   margin: 0;
 }
 
+.footer-credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+}
+
+.footer-attribution {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.footer-attribution-link {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-fast);
+}
+
+.footer-attribution-link:hover {
+  color: var(--accent-hover);
+}
+
 .footer-edition-mark {
   font-size: 0.68rem;
   letter-spacing: 0.16em;

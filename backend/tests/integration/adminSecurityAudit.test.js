@@ -20,7 +20,7 @@ import { ResumeConfig } from '../../src/models/ResumeConfig.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
 import { invalidatePortfolioContentCache } from '../../src/services/portfolioContentService.js';
 
-describe('Phase 7 Adversarial Admin Security & Data Protection Suite', () => {
+describe('Admin API Security & Data Protection Suite', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
 
   afterEach(() => {

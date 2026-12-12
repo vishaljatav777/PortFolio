@@ -77,9 +77,9 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
         <EditorialHeader
           id="skills-heading"
           indexLabel="03"
-          eyebrow="Engineering Capability System"
+          eyebrow="Technical Stack"
           title="Technical Skills"
-          subtitle="Disciplined multi-layer capability architecture spanning UI interfaces, API engineering, persistence, and tooling."
+          subtitle="Programming languages, web frameworks, databases, and developer tools used across my projects."
           headingTag={headingTag}
           action={
             <div className="skills-telemetry-badge monolith-surface">

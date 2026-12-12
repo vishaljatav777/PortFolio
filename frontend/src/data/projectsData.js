@@ -1,3 +1,6 @@
+/**
+ * Offline Fallback Project Catalogue (mirrors backend/src/constants/projects.js)
+ */
 export const projectsData = [
   {
     id: 'calculator',
@@ -15,7 +18,7 @@ export const projectsData = [
     title: 'Portfolio Website',
     description: 'A personal portfolio website to showcase my skills and projects, built with React and Vite. Designed to be clean, modern, and fully responsive.',
     tags: ['React', 'CSS3', 'JavaScript', 'Vite', 'Express'],
-    liveLink: 'https://port-folio-pi-six.vercel.app/',
+    liveLink: 'https://port-folio-psi-coral.vercel.app/',
     codeLink: 'https://github.com/vishaljatav777/PortFolio.git',
     featured: true,
   },

@@ -18,7 +18,7 @@ import { AdminSession } from '../../src/models/AdminSession.js';
 import { AdminAuditLog } from '../../src/models/AdminAuditLog.js';
 import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
-describe('Phase 2 Admin Security Unit Suite', () => {
+describe('Admin Authentication Security Unit Suite', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
 
   afterEach(() => {
@@ -97,8 +97,7 @@ describe('Phase 2 Admin Security Unit Suite', () => {
     AdminAuditLog.create = async () => ({});
     AdminSession.create = async (doc) => {
       const candidate = new AdminSession(doc);
-      const validationErr = candidate.validateSync();
-      if (validationErr) throw validationErr;
+      await candidate.validate();
       return candidate;
     };
 

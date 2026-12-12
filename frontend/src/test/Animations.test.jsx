@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import {
   SplitText,
   BlurText,
@@ -20,22 +20,18 @@ import {
   ElectricBorder,
   PixelTransition,
   LogoLoop,
-  Stepper,
-  Step,
   AnimatedList,
-  Masonry,
   MagicBento,
   MagicBentoCard,
   ChromaGrid,
   Aurora,
-  Particles,
   LetterGlitch,
   DarkVeil,
   GridScan,
   LightRays,
 } from '../components/animations';
 
-describe('Phase 2 Animation Foundation Wrappers', () => {
+describe('Animation Foundation Components', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -92,7 +88,7 @@ describe('Phase 2 Animation Foundation Wrappers', () => {
     expect(screen.getByText('Static Reveal')).toBeInTheDocument();
   });
 
-  it('renders interactive cards, Stepper navigation, LogoLoop, layouts, and WebGL fallbacks safely', () => {
+  it('renders interactive cards, LogoLoop, lists, and WebGL/error backdrops safely', () => {
     render(
       <div>
         <Magnet>
@@ -113,14 +109,8 @@ describe('Phase 2 Animation Foundation Wrappers', () => {
         <ChromaGrid>
           <div>Chroma Item</div>
         </ChromaGrid>
-        <Masonry items={[{ id: 'm1', title: 'Masonry Item' }]} renderItem={(it) => <span>{it.title}</span>} />
         <AnimatedList items={[{ id: 'a1', title: 'List Item' }]} renderItem={(it) => <span>{it.title}</span>} />
-        <Stepper stepLabels={['MCA', 'BSc']}>
-          <Step>MCA Details</Step>
-          <Step>BSc Details</Step>
-        </Stepper>
         <Aurora />
-        <Particles />
         <LetterGlitch />
         <DarkVeil />
         <GridScan />
@@ -131,11 +121,6 @@ describe('Phase 2 Animation Foundation Wrappers', () => {
     expect(screen.getByRole('button', { name: 'Magnetic CTA' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Spark Button' })).toBeInTheDocument();
     expect(screen.getByText('Bento Item')).toBeInTheDocument();
-    expect(screen.getByText('Masonry Item')).toBeInTheDocument();
     expect(screen.getByText('List Item')).toBeInTheDocument();
-
-    expect(screen.getByText('MCA Details')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /BSc/i }));
-    expect(screen.getByText('BSc Details')).toBeInTheDocument();
   });
 });

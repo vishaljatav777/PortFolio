@@ -39,7 +39,7 @@ export function About({ headingTag = 'h2' }) {
           indexLabel="01"
           eyebrow="Personal Profile"
           title="About Me"
-          subtitle="Software developer crafting durable full-stack architecture with editorial restraint."
+          subtitle="MCA candidate at MANIT Bhopal building full-stack web applications with React, Node.js, and SQL/NoSQL databases."
           headingTag={headingTag}
         />
 
@@ -47,7 +47,7 @@ export function About({ headingTag = 'h2' }) {
           <aside className="about-visual-column">
             <AnimatedContent distance={22}>
               <TiltedCard rotateAmplitude={6} scaleOnHover={1.02}>
-                <GlareHover className="image-placeholder-about">
+                <GlareHover className="about-portrait-frame">
                   <img
                     src={resolvedAboutImg}
                     alt={`${profile.fullName || 'Vishal Jatav'} - About`}
@@ -121,7 +121,7 @@ export function About({ headingTag = 'h2' }) {
               <p>
                 &ldquo;
                 {profile.philosophyQuote ||
-                  'Great software mirrors flagship engineering: disciplined under the hood, effortlessly responsive in motion, and built to endure real-world constraints.'}
+                  'Focused on clean architecture, maintainable code, and responsive, accessible web interfaces.'}
                 &rdquo;
               </p>
             </blockquote>
