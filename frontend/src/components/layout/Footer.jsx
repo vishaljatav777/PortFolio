@@ -114,7 +114,7 @@ export function Footer() {
             </div>
 
             <p className="footer-brand-statement">
-              Engineered with architectural restraint, dependable backend systems, and tactile web craftsmanship.
+              Full-stack software developer building accessible React applications and Node.js backend services.
             </p>
 
             <div className="footer-contact-list">
@@ -225,7 +225,30 @@ export function Footer() {
           <div className="footer-copyright">
             <p>&copy; {currentYear} Vishal Jatav. All rights reserved.</p>
           </div>
-          <span className="footer-edition-mark">Silver Empire &times; Black Sovereign</span>
+          <div className="footer-credits">
+            <span className="footer-attribution">
+              3D Showcase:{' '}
+              <a
+                href="https://skfb.ly/oyM8P"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-attribution-link"
+              >
+                BMW M4 Model by SRT Performance
+              </a>{' '}
+              (
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-attribution-link"
+              >
+                CC BY 4.0
+              </a>
+              )
+            </span>
+            <span className="footer-edition-mark">Silver Empire &times; Black Sovereign</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -83,8 +83,8 @@ export function HomePage() {
                 headingTag="h2"
               />
               <p className="home-manifesto-statement">
-                Precision software built at the intersection of{' '}
-                <span>clean architecture</span> and atmospheric user craft.
+                Full-stack software focused on{' '}
+                <span>clean architecture</span> and responsive web interfaces.
               </p>
               <p className="home-intro-text">
                 MCA candidate at <strong>MANIT Bhopal</strong> building maintainable, accessible,
@@ -139,7 +139,7 @@ export function HomePage() {
             indexLabel="02"
             eyebrow="Stack Overview"
             title="Core Capabilities"
-            subtitle="Full-stack production engineering spanning UI composition, RESTful services, relational & document stores, and containerized workflows."
+            subtitle="Core technologies used across React interfaces, Express REST APIs, relational/document databases, and Docker workflows."
             action={
               <Magnet padding={44} magnetStrength={4}>
                 <Button variant="outline" to="/skills" withArrow>
@@ -183,7 +183,7 @@ export function HomePage() {
           <EditorialHeader
             id="home-milestones-heading"
             indexLabel="03"
-            eyebrow="Recognitions & Credentials"
+            eyebrow="Recognitions & Certifications"
             title="Selected Milestones"
             action={
               <Magnet padding={44} magnetStrength={4}>
@@ -223,10 +223,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Executive Invitation & Feedback */}
+      {/* Contact Invitation & Website Rating */}
       <section className="home-cta-section" aria-labelledby="home-cta-heading">
         <ScrollReveal className="container home-cta-card" yOffset={18} enableBlur blurStrength={4}>
-          <span className="editorial-kicker">04 // Private Collaboration</span>
+          <span className="editorial-kicker">04 // Collaboration</span>
           <h2 id="home-cta-heading" className="home-cta-title">
             Let&apos;s Build Something Reliable
           </h2>

@@ -11,12 +11,32 @@ build/
 
 # Environment files & Secrets
 .env
+.env.*
 .env.local
 .env.*.local
 *.local
 frontend/.env
 backend/.env
 !.env.example
+
+# Private keys, certificates & local databases
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.db
+*.dump
+*.bak
+*.tmp
+
+# Test coverage & private uploads
+coverage/
+uploads/private/
+storage/private/
+
+# AI assistant scratchpads
+.ai/
 
 # Logs
 logs/

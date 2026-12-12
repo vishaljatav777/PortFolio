@@ -7,7 +7,7 @@ import { AdminProjectsPanel } from '../components/admin/AdminProjectsPanel';
 import { AdminAuthProvider } from '../context/AuthContext';
 import * as adminService from '../services/adminService';
 
-describe('Phase 7 Frontend Security & Duplicate-Submission Prevention', () => {
+describe('Frontend Admin Login Validation & Duplicate-Submission Guard', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });

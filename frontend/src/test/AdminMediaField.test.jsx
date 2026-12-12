@@ -8,7 +8,7 @@ import {
 } from '../utils/mediaHelpers';
 import { AdminMediaField } from '../components/admin/AdminMediaField';
 
-describe('Phase 5 Media Validation & AdminMediaField', () => {
+describe('Media Validation & AdminMediaField', () => {
   it('validates safe media URLs and blocks javascript/data/protocol-relative schemes', () => {
     expect(isSafeMediaUrl('/projects/portfolio.webp')).toBe(true);
     expect(isSafeMediaUrl('https://cdn.example.com/shot.webp')).toBe(true);

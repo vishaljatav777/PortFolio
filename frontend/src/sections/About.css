@@ -18,7 +18,7 @@
   gap: 1.5rem;
 }
 
-.image-placeholder-about {
+.about-portrait-frame {
   position: relative;
   width: 100%;
   max-width: 360px;
@@ -30,7 +30,7 @@
   transition: border-color var(--motion-normal) var(--motion-ease);
 }
 
-.image-placeholder-about:hover {
+.about-portrait-frame:hover {
   border-color: var(--accent-primary);
 }
 

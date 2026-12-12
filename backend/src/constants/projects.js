@@ -1,5 +1,8 @@
 /**
  * Default Project Data for Backend Services & Fallback
+ *
+ * Keep aligned with `frontend/src/data/projectsData.js` and `public/projects/*.webp`
+ * when updating default portfolio builds.
  */
 
 export const INITIAL_PROJECTS = [
@@ -20,7 +23,7 @@ export const INITIAL_PROJECTS = [
     description: 'A personal full-stack portfolio website built with React, Vite, Node.js, and Express. Designed to be clean, modern, and fully responsive.',
     tags: ['React', 'CSS3', 'JavaScript', 'Vite', 'Express'],
     image: '/projects/portfolio.webp',
-    liveLink: 'https://port-folio-pi-six.vercel.app/',
+    liveLink: 'https://port-folio-psi-coral.vercel.app/',
     codeLink: 'https://github.com/vishaljatav777/PortFolio.git',
     featured: true,
     order: 2,

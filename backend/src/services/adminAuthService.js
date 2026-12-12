@@ -118,6 +118,7 @@ function deriveSessionIpDigest(ipAddress = '') {
 }
 
 async function issueAdminSession({ admin, userAgent = '', ipAddress = '', now = new Date() }) {
+  const plainAdmin = typeof admin?.toObject === 'function' ? admin.toObject() : admin;
   const rawSessionToken = crypto.randomBytes(32).toString('hex');
   const sessionHash = hashSessionToken(rawSessionToken);
   const csrfToken = deriveSessionCsrfToken(sessionHash);
@@ -126,9 +127,9 @@ async function issueAdminSession({ admin, userAgent = '', ipAddress = '', now = 
 
   const session = await AdminSession.create({
     sessionHash,
-    adminId: admin._id,
+    adminId: plainAdmin._id,
     csrfTokenHash,
-    tokenVersion: admin.tokenVersion ?? 0,
+    tokenVersion: plainAdmin.tokenVersion ?? 0,
     expiresAt,
     userAgent: String(userAgent || '').slice(0, 160),
     ipAddress: deriveSessionIpDigest(ipAddress),
@@ -140,10 +141,10 @@ async function issueAdminSession({ admin, userAgent = '', ipAddress = '', now = 
     csrfToken,
     expiresAt,
     admin: {
-      id: String(admin._id),
-      email: admin.email,
-      role: admin.role,
-      lastLoginAt: admin.lastLoginAt || now,
+      id: String(plainAdmin._id),
+      email: plainAdmin.email,
+      role: plainAdmin.role,
+      lastLoginAt: plainAdmin.lastLoginAt || now,
     },
   };
 }
@@ -189,8 +190,9 @@ export async function authenticateAdmin({ email, password, userAgent = '', ipAdd
     ),
   ]);
 
+  const plainAdmin = typeof admin?.toObject === 'function' ? admin.toObject() : admin;
   const issued = await issueAdminSession({
-    admin: { ...admin, lastLoginAt: now },
+    admin: { ...plainAdmin, lastLoginAt: now },
     userAgent,
     ipAddress,
     now,

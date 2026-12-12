@@ -6,7 +6,7 @@ import { AppRoutes } from '../App';
 import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
 import * as portfolioService from '../services/portfolioService';
 
-describe('Phase 6 Public Portfolio CMS Integration & Media Modal', () => {
+describe('Public Portfolio CMS Integration & Media Modal', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });

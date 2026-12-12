@@ -15,7 +15,7 @@ export const INITIAL_PROFILE = {
   aboutDescription:
     'Hello! I am a passionate Full-Stack Web Developer with a strong foundation in computer science and hands-on experience in building responsive, accessible, and scalable web applications. Proficient in Java, JavaScript, React, Node.js, MySQL, and MongoDB, I enjoy creating efficient solutions that enhance user experiences.\n\nCurrently pursuing my MCA at MANIT Bhopal, I am eager to apply my skills in real-world projects, collaborate with cross-functional teams, and continuously master emerging technologies. My goal is to contribute to innovative engineering solutions while growing as a professional software engineer.',
   philosophyQuote:
-    'Engineering philosophy centered on durable architecture, tactile interfaces, and dependable full-stack execution.',
+    'Focused on clean architecture, maintainable code, and responsive, accessible web interfaces.',
   locationBadge: 'MANIT Bhopal • MCA',
   profileImage: '',
   aboutImage: '',

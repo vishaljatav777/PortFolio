@@ -17,7 +17,7 @@ export const DEFAULT_PORTFOLIO_CONTENT = {
     aboutHeadline: 'Who I Am',
     aboutDescription: '',
     philosophyQuote:
-      'Great software mirrors flagship engineering: disciplined under the hood, effortlessly responsive in motion, and built to endure real-world constraints.',
+      'Focused on clean architecture, maintainable code, and responsive, accessible web interfaces.',
     locationBadge: 'MANIT Bhopal • MCA',
     profileImage: '',
     aboutImage: '',

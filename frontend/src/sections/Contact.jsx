@@ -77,11 +77,11 @@ export function Contact({ headingTag = 'h2' }) {
       <div className="container">
         <EditorialHeader
           id="contact-heading"
-          eyebrow="Private Concierge"
+          eyebrow="Direct Contact"
           indexLabel="06"
           title="Get In Touch"
           headingTag={headingTag}
-          subtitle="Direct line for full-stack engineering roles, architecture consulting, and high-impact product collaborations."
+          subtitle="Open to software engineering roles, internships, and collaborative full-stack development projects."
         />
 
         <div className="contact-container">
