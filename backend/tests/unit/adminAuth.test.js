@@ -79,13 +79,12 @@ describe('Phase 2 Admin Security Unit Suite', () => {
     });
 
     const passwordHash = await hashPassword('Sovereign#Empire2026!');
-    const mockAdmin = {
-      _id: new mongoose.Types.ObjectId(),
+    const mockAdmin = new AdminUser({
       email: 'admin@example.com',
       passwordHash,
       role: 'admin',
       tokenVersion: 0,
-    };
+    });
 
     const origFindOne = AdminUser.findOne;
     const origUpdateOne = AdminUser.updateOne;
@@ -96,7 +95,12 @@ describe('Phase 2 Admin Security Unit Suite', () => {
     AdminUser.findOne = async () => mockAdmin;
     AdminUser.updateOne = async () => ({ modifiedCount: 1 });
     AdminAuditLog.create = async () => ({});
-    AdminSession.create = async (doc) => ({ _id: new mongoose.Types.ObjectId(), ...doc });
+    AdminSession.create = async (doc) => {
+      const candidate = new AdminSession(doc);
+      const validationErr = candidate.validateSync();
+      if (validationErr) throw validationErr;
+      return candidate;
+    };
 
     try {
       // Attacker makes 5 wrong guesses from 198.51.100.10
