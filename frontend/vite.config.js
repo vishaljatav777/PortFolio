@@ -32,13 +32,21 @@ function readRootViteEnv() {
 }
 
 // https://vite.dev/config/
-export default defineConfig(() => {
-  const rootEnv = readRootViteEnv()
+export default defineConfig(({ mode }) => {
+  const rootEnv = mode === 'production' ? {} : readRootViteEnv()
   const apiUrl = process.env.VITE_API_URL ?? rootEnv.VITE_API_URL ?? ''
   const resumeUrl = process.env.VITE_RESUME_URL ?? rootEnv.VITE_RESUME_URL ?? ''
 
   return {
     plugins: [react()],
+    server: {
+      proxy: {
+        '/api': {
+          target: 'http://localhost:5000',
+          changeOrigin: true,
+        },
+      },
+    },
     define: {
       'import.meta.env.VITE_API_URL': JSON.stringify(apiUrl),
       'import.meta.env.VITE_RESUME_URL': JSON.stringify(resumeUrl),

@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+// Retain admin security & CMS audit entries for 90 days automatically via MongoDB TTL
+export const AUDIT_LOG_RETENTION_SECONDS = 90 * 24 * 60 * 60;
+
 const adminAuditLogSchema = new mongoose.Schema(
   {
     adminId: {
@@ -43,7 +46,7 @@ const adminAuditLogSchema = new mongoose.Schema(
   }
 );
 
-adminAuditLogSchema.index({ createdAt: -1 });
+adminAuditLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: AUDIT_LOG_RETENTION_SECONDS });
 adminAuditLogSchema.index({ entityType: 1, createdAt: -1 });
 
 export const AdminAuditLog =

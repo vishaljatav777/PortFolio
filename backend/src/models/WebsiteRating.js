@@ -9,7 +9,8 @@ const websiteRatingSchema = new mongoose.Schema(
       enum: ['pending', 'approved', 'rejected'],
       default: 'pending',
     },
-    raterHash: { type: String, required: true, unique: true, maxlength: 64 },
+    raterHash: { type: String, required: true, unique: true, maxlength: 64, select: false },
+    ipHash: { type: String, default: '', maxlength: 64, select: false },
   },
   {
     timestamps: true,
@@ -18,6 +19,7 @@ const websiteRatingSchema = new mongoose.Schema(
 );
 
 websiteRatingSchema.index({ moderationStatus: 1, createdAt: -1 });
+websiteRatingSchema.index({ ipHash: 1, createdAt: -1 });
 
 export const WebsiteRating =
   mongoose.models.WebsiteRating || mongoose.model('WebsiteRating', websiteRatingSchema);

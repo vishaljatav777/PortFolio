@@ -5,6 +5,7 @@ import {
   isAutomatedBotRequest,
   validateVisitPayload,
 } from '../../src/validators/analyticsValidator.js';
+import { isAnalyticsSaltValid } from '../../src/config/env.js';
 import { RATING_LIMITS, validateRatingInput } from '../../src/validators/ratingValidator.js';
 import {
   getVisitorStats,
@@ -12,11 +13,18 @@ import {
   recordVisit,
   refreshHeartbeat,
 } from '../../src/services/analyticsService.js';
-import { getRatingAggregate, submitWebsiteRating } from '../../src/services/ratingService.js';
+import {
+  getRatingAggregate,
+  MAX_RATINGS_PER_IP_24H,
+  RATING_COOKIE_NAME,
+  submitWebsiteRating,
+} from '../../src/services/ratingService.js';
 import { VisitorSession } from '../../src/models/VisitorSession.js';
 import { VisitorIdentity } from '../../src/models/VisitorIdentity.js';
 import { VisitorStat } from '../../src/models/VisitorStat.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
+import { AdminAuditLog, AUDIT_LOG_RETENTION_SECONDS } from '../../src/models/AdminAuditLog.js';
+import { Contact } from '../../src/models/Contact.js';
 
 describe('Visitor Analytics & Website Rating Unit Suite', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
@@ -173,7 +181,7 @@ describe('Visitor Analytics & Website Rating Unit Suite', () => {
     assert.equal(hb.activeVisitors, 2);
   });
 
-  it('aggregates public rating stats without exposing raw feedback and rejects duplicates with 409', async (t) => {
+  it('excludes rejected ratings from aggregate, ignores spoofed visitorIds via signed cookie, and enforces 24h IP cap', async (t) => {
     Object.defineProperty(mongoose.connection, 'readyState', { configurable: true, value: 1 });
 
     const rows = [
@@ -181,16 +189,25 @@ describe('Visitor Analytics & Website Rating Unit Suite', () => {
       { _id: 4, count: 1 },
     ];
     const submittedHashes = new Set();
+    const createdDocs = [];
 
-    t.mock.method(WebsiteRating, 'aggregate', async () => rows);
+    t.mock.method(WebsiteRating, 'aggregate', async (pipeline) => {
+      assert.deepEqual(pipeline[0], { $match: { moderationStatus: { $ne: 'rejected' } } });
+      return rows;
+    });
+    t.mock.method(WebsiteRating, 'countDocuments', async ({ ipHash }) =>
+      createdDocs.filter((doc) => doc.ipHash === ipHash).length
+    );
     t.mock.method(WebsiteRating, 'create', async (doc) => {
       assert.equal(doc.moderationStatus, 'pending');
+      assert.equal(String(doc.ipHash || '').includes('198.51.100'), false);
       if (submittedHashes.has(doc.raterHash)) {
         const dupErr = new Error('E11000 duplicate key');
         dupErr.code = 11000;
         throw dupErr;
       }
       submittedHashes.add(doc.raterHash);
+      createdDocs.push(doc);
       return doc;
     });
 
@@ -200,24 +217,84 @@ describe('Visitor Analytics & Website Rating Unit Suite', () => {
     assert.deepEqual(stats.distribution, { 1: 0, 2: 0, 3: 0, 4: 1, 5: 4 });
     assert.equal(stats.feedback, undefined);
 
-    const created = await submitWebsiteRating({
-      isSpam: false,
-      rating: 5,
-      feedback: 'Clean luxury UI.',
-      visitorId: 'vis_rater_001',
-    });
+    // 1. First rating issues signed HttpOnly portfolio_rater_id cookie
+    const created = await submitWebsiteRating(
+      {
+        isSpam: false,
+        rating: 5,
+        feedback: 'Clean luxury UI.',
+        visitorId: 'vis_rater_001',
+      },
+      { clientIp: '198.51.100.42' }
+    );
     assert.equal(created.success, true);
+    assert.match(created.setCookieHeader, new RegExp(`^${RATING_COOKIE_NAME}=`));
+    assert.match(created.setCookieHeader, /HttpOnly/i);
+    assert.match(created.setCookieHeader, /Path=\/api\/ratings/);
+
+    // Extract signed cookie value cleanly; spoofing a different visitorId still fails with 409
+    const signedCookiePair = created.setCookieHeader.split(';')[0];
+    const signedCookieVal = decodeURIComponent(signedCookiePair.slice(RATING_COOKIE_NAME.length + 1));
 
     await assert.rejects(
       () =>
-        submitWebsiteRating({
-          isSpam: false,
-          rating: 4,
-          feedback: 'Trying duplicate',
-          visitorId: 'vis_rater_001',
-        }),
+        submitWebsiteRating(
+          {
+            isSpam: false,
+            rating: 1,
+            feedback: 'Trying duplicate with spoofed visitorId',
+            visitorId: 'vis_spoofed_999',
+          },
+          { clientIp: '198.51.100.42', raterCookieValue: signedCookieVal }
+        ),
       { statusCode: 409 }
     );
+
+    // 2. Cookieless spammer rotating visitorId from same IP hits 24h cap (MAX_RATINGS_PER_IP_24H = 3) -> 429
+    for (let i = 1; i < MAX_RATINGS_PER_IP_24H; i += 1) {
+      const okRes = await submitWebsiteRating(
+        {
+          isSpam: false,
+          rating: 4,
+          feedback: '',
+          visitorId: `vis_rotated_${i}`,
+        },
+        { clientIp: '198.51.100.42' }
+      );
+      assert.equal(okRes.success, true);
+    }
+
+    await assert.rejects(
+      () =>
+        submitWebsiteRating(
+          {
+            isSpam: false,
+            rating: 1,
+            feedback: 'Flood attempt',
+            visitorId: 'vis_rotated_flood',
+          },
+          { clientIp: '198.51.100.42' }
+        ),
+      { statusCode: 429 }
+    );
+  });
+
+  it('enforces strong production ANALYTICS_SALT, 90-day audit retention TTL, and hides raw IP/PII hashes', () => {
+    assert.equal(isAnalyticsSaltValid('portfolio-privacy-salt-v1', true), false);
+    assert.equal(isAnalyticsSaltValid('short-salt', true), false);
+    assert.equal(isAnalyticsSaltValid('unique-prod-analytics-salt-2026-abcdef', true), true);
+
+    const auditTtlIndex = AdminAuditLog.schema
+      .indexes()
+      .find(([, opts]) => opts && typeof opts.expireAfterSeconds === 'number');
+    assert.ok(auditTtlIndex);
+    assert.equal(auditTtlIndex[1].expireAfterSeconds, AUDIT_LOG_RETENTION_SECONDS);
+    assert.equal(AUDIT_LOG_RETENTION_SECONDS, 90 * 24 * 60 * 60);
+
+    assert.equal(Contact.schema.path('ipAddress').options.select, false);
+    assert.equal(Contact.schema.path('ipHash').options.select, false);
+    assert.equal(WebsiteRating.schema.path('raterHash').options.select, false);
+    assert.equal(WebsiteRating.schema.path('ipHash').options.select, false);
   });
 
   it('throws 503 cleanly when MongoDB is disconnected', async () => {

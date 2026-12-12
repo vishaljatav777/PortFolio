@@ -1,7 +1,7 @@
-import mongoose from 'mongoose';
 import { Project } from '../models/Project.js';
 import { isDbConnected } from '../config/db.js';
 import { INITIAL_PROJECTS } from '../constants/projects.js';
+import { isStrictObjectId } from '../utils/objectId.js';
 import { logger } from '../utils/logger.js';
 
 export const PUBLIC_PROJECT_FILTER = {
@@ -29,7 +29,7 @@ export async function getAllProjects() {
 export async function getProjectById(id) {
   if (isDbConnected()) {
     try {
-      const idFilter = mongoose.Types.ObjectId.isValid(id)
+      const idFilter = isStrictObjectId(id)
         ? { $or: [{ _id: id }, { id }] }
         : { id };
       const project = await Project.findOne({

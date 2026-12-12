@@ -1,6 +1,20 @@
 import { API_BASE_URL } from '../constants';
 import { ApiError, getHttpErrorInfo, getSafeHttpErrorMessage } from '../utils/httpErrors';
 
+export function buildApiUrl(baseUrl, endpoint) {
+  const cleanEndpoint = String(endpoint || '').startsWith('/')
+    ? String(endpoint || '')
+    : `/${String(endpoint || '')}`;
+  if (
+    baseUrl.endsWith('/api') &&
+    (cleanEndpoint === '/api' || cleanEndpoint.startsWith('/api/'))
+  ) {
+    const stripped = cleanEndpoint.slice(4);
+    return `${baseUrl}${stripped}`;
+  }
+  return `${baseUrl}${cleanEndpoint}`;
+}
+
 /**
  * Generic API request wrapper with timeout and safe HTTP status mapping.
  * Never fabricates HTTP status codes when no HTTP response is received.
@@ -10,7 +24,7 @@ export async function apiClient(endpoint, options = {}) {
     throw new ApiError('Service is currently unavailable.');
   }
 
-  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const url = buildApiUrl(API_BASE_URL, endpoint);
 
   const defaultHeaders = {
     'Content-Type': 'application/json',

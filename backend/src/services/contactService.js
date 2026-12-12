@@ -1,5 +1,7 @@
+import { config } from '../config/env.js';
 import { Contact } from '../models/Contact.js';
 import { isDbConnected } from '../config/db.js';
+import { hashAnonymousToken } from './analyticsService.js';
 import { sendContactNotification } from './emailService.js';
 import { AppError } from '../utils/AppError.js';
 import { logger } from '../utils/logger.js';
@@ -15,6 +17,11 @@ export async function processContactMessage(validatedData, ipAddress = '') {
   }
 
   const { name, email, message } = validatedData;
+  const cleanIp = String(ipAddress || '').trim();
+  const ipHash =
+    cleanIp && config.hasValidAnalyticsSalt && config.analyticsSalt
+      ? hashAnonymousToken('contact-ip', cleanIp)
+      : '';
   let savedContact = null;
 
   if (isDbConnected()) {
@@ -23,7 +30,7 @@ export async function processContactMessage(validatedData, ipAddress = '') {
         name,
         email,
         message,
-        ipAddress,
+        ipHash,
       });
       logger.info(`Contact message saved to database with ID: ${savedContact._id}`);
     } catch (err) {

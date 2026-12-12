@@ -1,3 +1,4 @@
+import { extractRequestOrigin, isOriginAllowed } from '../utils/corsOrigin.js';
 import { config } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import {
@@ -41,6 +42,26 @@ export async function requireAdminAuth(req, res, next) {
 }
 
 const SAFE_HTTP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+export function requireAdminOrigin(req, _res, next) {
+  if (SAFE_HTTP_METHODS.has(req.method)) {
+    next();
+    return;
+  }
+
+  const origin = extractRequestOrigin(req);
+  if (!origin) {
+    next();
+    return;
+  }
+
+  if (!isOriginAllowed(origin, config)) {
+    next(new AppError('Origin validation failed. Untrusted request origin.', 403));
+    return;
+  }
+
+  next();
+}
 
 export function requireAdminCsrf(req, res, next) {
   if (SAFE_HTTP_METHODS.has(req.method)) {

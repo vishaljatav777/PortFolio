@@ -66,6 +66,28 @@ export async function logoutAdminRequest() {
   }
 }
 
+export async function changeAdminPasswordRequest({ currentPassword, newPassword }) {
+  const response = await adminApiClient('/admin/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+
+  if (response?.data?.csrfToken) {
+    setAdminCsrfToken(response.data.csrfToken);
+  }
+  return response?.data || null;
+}
+
+export async function revokeAllAdminSessionsRequest() {
+  try {
+    await adminApiClient('/admin/auth/revoke-all', {
+      method: 'POST',
+    });
+  } finally {
+    setAdminCsrfToken('');
+  }
+}
+
 export async function fetchAdminOverviewRequest() {
   const response = await adminApiClient('/admin/overview', {
     method: 'GET',

@@ -14,6 +14,7 @@ import { Experience } from '../../src/models/Experience.js';
 import { Achievement } from '../../src/models/Achievement.js';
 import { Contact } from '../../src/models/Contact.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
+import { installLoginThrottleStub } from '../helpers/throttleStub.js';
 
 describe('Phase 2 Admin Auth REST Integration', () => {
   const originalReadyStateDesc = Object.getOwnPropertyDescriptor(mongoose.connection, 'readyState');
@@ -54,6 +55,7 @@ describe('Phase 2 Admin Auth REST Integration', () => {
     const origSessionFindOne = AdminSession.findOne;
     const origSessionUpdateOne = AdminSession.updateOne;
     const origAuditCreate = AdminAuditLog.create;
+    const throttleStub = installLoginThrottleStub();
 
     const mockAdmin = {
       _id: adminId,
@@ -146,6 +148,7 @@ describe('Phase 2 Admin Auth REST Integration', () => {
       AdminSession.findOne = origSessionFindOne;
       AdminSession.updateOne = origSessionUpdateOne;
       AdminAuditLog.create = origAuditCreate;
+      throttleStub.restore();
     }
   });
 
@@ -176,6 +179,7 @@ describe('Phase 2 Admin Auth REST Integration', () => {
     const origAchievementCount = Achievement.countDocuments;
     const origContactCount = Contact.countDocuments;
     const origRatingCount = WebsiteRating.countDocuments;
+    const throttleStub = installLoginThrottleStub();
 
     const mockAdmin = {
       _id: adminId,
@@ -261,6 +265,165 @@ describe('Phase 2 Admin Auth REST Integration', () => {
       Achievement.countDocuments = origAchievementCount;
       Contact.countDocuments = origContactCount;
       WebsiteRating.countDocuments = origRatingCount;
+      throttleStub.restore();
+    }
+  });
+
+  it('enforces Origin validation, rotates password across sessions, and revokes all sessions on demand', async () => {
+    Object.defineProperty(mongoose.connection, 'readyState', {
+      configurable: true,
+      get: () => 1,
+    });
+
+    const passwordHash = await hashPassword('Sovereign#Empire2026!');
+    const adminId = new mongoose.Types.ObjectId();
+    const sessionsByHash = new Map();
+
+    const origUserFindOne = AdminUser.findOne;
+    const origUserUpdateOne = AdminUser.updateOne;
+    const origUserFindById = AdminUser.findById;
+    const origSessionCreate = AdminSession.create;
+    const origSessionFindOne = AdminSession.findOne;
+    const origSessionUpdateMany = AdminSession.updateMany;
+    const origAuditCreate = AdminAuditLog.create;
+    const throttleStub = installLoginThrottleStub();
+
+    const mockAdmin = {
+      _id: adminId,
+      email: 'admin@example.com',
+      passwordHash,
+      role: 'admin',
+      tokenVersion: 0,
+      lastLoginAt: null,
+    };
+
+    AdminUser.findOne = async () => mockAdmin;
+    AdminUser.updateOne = async (_filter, update) => {
+      if (update?.$set) {
+        Object.assign(mockAdmin, update.$set);
+      }
+      if (update?.$inc?.tokenVersion) {
+        mockAdmin.tokenVersion += update.$inc.tokenVersion;
+      }
+      return { modifiedCount: 1 };
+    };
+    AdminUser.findById = () => ({ lean: async () => mockAdmin });
+    AdminSession.create = async (doc) => {
+      const saved = { _id: new mongoose.Types.ObjectId(), ...doc, revokedAt: null };
+      sessionsByHash.set(doc.sessionHash, saved);
+      return saved;
+    };
+    AdminSession.findOne = (query) => ({
+      lean: async () => {
+        const found = sessionsByHash.get(query.sessionHash);
+        if (!found || found.revokedAt !== null || found.expiresAt <= new Date()) {
+          return null;
+        }
+        return found;
+      },
+    });
+    AdminSession.updateMany = async (filter, update) => {
+      for (const s of sessionsByHash.values()) {
+        if (String(s.adminId) === String(filter.adminId) && s.revokedAt === null) {
+          s.revokedAt = update.$set.revokedAt;
+        }
+      }
+      return { modifiedCount: 1 };
+    };
+    AdminAuditLog.create = async () => ({});
+
+    try {
+      // Untrusted Origin blocked cleanly on login (even with valid CORS not triggered)
+      const evilOriginRes = await request(app)
+        .post('/api/admin/auth/login')
+        .set('Origin', 'https://evil-attacker.example')
+        .send({ email: 'admin@example.com', password: 'Sovereign#Empire2026!' });
+      assert.ok([403].includes(evilOriginRes.status));
+
+      // Trusted local dev Origin succeeds and sets HttpOnly + SameSite=Lax + Path=/api/admin cookie
+      const login1 = await request(app)
+        .post('/api/admin/auth/login')
+        .set('Origin', 'http://localhost:5173')
+        .send({ email: 'admin@example.com', password: 'Sovereign#Empire2026!' });
+      assert.equal(login1.status, 200);
+      const setCookie1 = login1.headers['set-cookie'][0];
+      assert.match(setCookie1, /HttpOnly/i);
+      assert.match(setCookie1, /Path=\/api\/admin/);
+      assert.match(setCookie1, /SameSite=Lax/i);
+
+      const cookie1 = setCookie1.split(';')[0];
+      const csrf1 = login1.body.data.csrfToken;
+
+      // Untrusted Origin blocked on authenticated state-changing call even with valid CSRF
+      const evilMutateRes = await request(app)
+        .post('/api/admin/auth/change-password')
+        .set('Origin', 'https://evil-attacker.example')
+        .set('Cookie', cookie1)
+        .set('X-CSRF-Token', csrf1)
+        .send({
+          currentPassword: 'Sovereign#Empire2026!',
+          newPassword: 'Black#Sovereign2027!',
+        });
+      assert.equal(evilMutateRes.status, 403);
+
+      // Wrong current password returns 400 safely
+      const wrongCurrentRes = await request(app)
+        .post('/api/admin/auth/change-password')
+        .set('Origin', 'http://localhost:5173')
+        .set('Cookie', cookie1)
+        .set('X-CSRF-Token', csrf1)
+        .send({
+          currentPassword: 'Wrong#Password2026!',
+          newPassword: 'Black#Sovereign2027!',
+        });
+      assert.equal(wrongCurrentRes.status, 400);
+
+      // Valid password change updates hash, bumps tokenVersion, revokes prior cookie, issues new cookie
+      const changeRes = await request(app)
+        .post('/api/admin/auth/change-password')
+        .set('Origin', 'http://localhost:5173')
+        .set('Cookie', cookie1)
+        .set('X-CSRF-Token', csrf1)
+        .send({
+          currentPassword: 'Sovereign#Empire2026!',
+          newPassword: 'Black#Sovereign2027!',
+        });
+      assert.equal(changeRes.status, 200);
+      assert.equal(mockAdmin.tokenVersion, 1);
+
+      const cookie2 = changeRes.headers['set-cookie'][0].split(';')[0];
+      const csrf2 = changeRes.body.data.csrfToken;
+      assert.notEqual(cookie2, cookie1);
+      assert.notEqual(csrf2, csrf1);
+
+      // Previous session cookie is now invalid (401)
+      const oldSessionMe = await request(app).get('/api/admin/auth/me').set('Cookie', cookie1);
+      assert.equal(oldSessionMe.status, 401);
+
+      // New rotated session cookie stays authenticated (200)
+      const newSessionMe = await request(app).get('/api/admin/auth/me').set('Cookie', cookie2);
+      assert.equal(newSessionMe.status, 200);
+
+      // Revoke all sessions increments tokenVersion, clears cookie, and invalidates current cookie
+      const revokeAllRes = await request(app)
+        .post('/api/admin/auth/revoke-all')
+        .set('Origin', 'http://localhost:5173')
+        .set('Cookie', cookie2)
+        .set('X-CSRF-Token', csrf2);
+      assert.equal(revokeAllRes.status, 200);
+      assert.equal(mockAdmin.tokenVersion, 2);
+
+      const postRevokeMe = await request(app).get('/api/admin/auth/me').set('Cookie', cookie2);
+      assert.equal(postRevokeMe.status, 401);
+    } finally {
+      AdminUser.findOne = origUserFindOne;
+      AdminUser.updateOne = origUserUpdateOne;
+      AdminUser.findById = origUserFindById;
+      AdminSession.create = origSessionCreate;
+      AdminSession.findOne = origSessionFindOne;
+      AdminSession.updateMany = origSessionUpdateMany;
+      AdminAuditLog.create = origAuditCreate;
+      throttleStub.restore();
     }
   });
 });

@@ -192,6 +192,10 @@ export function validateProjectPayload(body, { isPartial = false } = {}) {
     payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
   }
 
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid project field must be provided to update.', 400);
+  }
+
   return payload;
 }
 
@@ -225,6 +229,10 @@ export function validateSkillPayload(body, { isPartial = false } = {}) {
   }
   if (!isPartial || data.isVisible !== undefined) {
     payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
+  }
+
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid skill field must be provided to update.', 400);
   }
 
   return payload;
@@ -268,6 +276,10 @@ export function validateEducationPayload(body, { isPartial = false } = {}) {
     payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
   }
 
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid education field must be provided to update.', 400);
+  }
+
   return payload;
 }
 
@@ -304,6 +316,10 @@ export function validateExperiencePayload(body, { isPartial = false } = {}) {
   }
   if (!isPartial || data.isVisible !== undefined) {
     payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
+  }
+
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid experience field must be provided to update.', 400);
   }
 
   return payload;
@@ -345,6 +361,10 @@ export function validateAchievementPayload(body, { isPartial = false } = {}) {
   }
   if (!isPartial || data.isVisible !== undefined) {
     payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
+  }
+
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid achievement field must be provided to update.', 400);
   }
 
   return payload;
