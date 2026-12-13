@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Color, Mesh, Program, Renderer, Triangle } from 'ogl';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useIsTouchDevice, useReducedMotion } from '../../hooks/useReducedMotion';
 import './Aurora.css';
 
 const VERTEX_SHADER = `#version 300 es
@@ -41,6 +41,7 @@ export function Aurora({
 }) {
   const containerRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -55,11 +56,22 @@ export function Aurora({
 
     let renderer;
     let gl;
-    let rafId;
+    let rafId = null;
     let observer;
+    let ioObserver;
+    let isDisposed = false;
+    let isVisible = typeof document === 'undefined' ? true : !document.hidden;
+    let isInViewport = true;
+    let lastDrawTime = 0;
 
     try {
-      renderer = new Renderer({ alpha: true, premultipliedAlpha: true, antialias: true });
+      const targetDpr = isTouch ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer = new Renderer({
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: !isTouch,
+        dpr: targetDpr,
+      });
       gl = renderer.gl;
       if (!gl) return undefined;
 
@@ -82,7 +94,12 @@ export function Aurora({
           uTime: { value: 0 },
           uAmplitude: { value: amplitude },
           uColorStops: { value: stops },
-          uResolution: { value: [container.offsetWidth || 1, container.offsetHeight || 1] },
+          uResolution: {
+            value: [
+              Math.max(container.offsetWidth || 1, 1) * targetDpr,
+              Math.max(container.offsetHeight || 1, 1) * targetDpr,
+            ],
+          },
         },
       });
 
@@ -93,7 +110,7 @@ export function Aurora({
         const width = Math.max(container.offsetWidth, 1);
         const height = Math.max(container.offsetHeight, 1);
         renderer.setSize(width, height);
-        program.uniforms.uResolution.value = [width, height];
+        program.uniforms.uResolution.value = [width * targetDpr, height * targetDpr];
       };
 
       resize();
@@ -102,25 +119,74 @@ export function Aurora({
         observer.observe(container);
       }
 
+      const minFrameMs = isTouch ? 1000 / 30 : 0;
+
       const renderLoop = (time) => {
+        rafId = null;
+        if (isDisposed || !isVisible || !isInViewport) return;
+
+        if (minFrameMs > 0 && lastDrawTime > 0 && time - lastDrawTime < minFrameMs - 2) {
+          rafId = window.requestAnimationFrame(renderLoop);
+          return;
+        }
+        lastDrawTime = time;
+
         program.uniforms.uTime.value = time * 0.001 * speed;
         renderer.render({ scene: mesh });
         rafId = window.requestAnimationFrame(renderLoop);
       };
-      rafId = window.requestAnimationFrame(renderLoop);
+
+      const scheduleLoop = () => {
+        if (!isDisposed && isVisible && isInViewport && !rafId) {
+          lastDrawTime = 0;
+          rafId = window.requestAnimationFrame(renderLoop);
+        }
+      };
+
+      const handleVisibility = () => {
+        isVisible = !document.hidden;
+        if (isVisible) {
+          scheduleLoop();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        ioObserver = new IntersectionObserver(
+          ([entry]) => {
+            isInViewport = Boolean(entry?.isIntersecting);
+            if (isInViewport) {
+              scheduleLoop();
+            } else if (rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          },
+          { threshold: 0.01 }
+        );
+        ioObserver.observe(container);
+      }
+
+      document.addEventListener('visibilitychange', handleVisibility);
+      scheduleLoop();
+
+      return () => {
+        isDisposed = true;
+        document.removeEventListener('visibilitychange', handleVisibility);
+        if (rafId) window.cancelAnimationFrame(rafId);
+        if (observer) observer.disconnect();
+        if (ioObserver) ioObserver.disconnect();
+        if (gl?.canvas && gl.canvas.parentNode === container) {
+          container.removeChild(gl.canvas);
+        }
+        gl?.getExtension?.('WEBGL_lose_context')?.loseContext();
+      };
     } catch {
       return undefined;
     }
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (observer) observer.disconnect();
-      if (gl?.canvas && gl.canvas.parentNode === container) {
-        container.removeChild(gl.canvas);
-      }
-      gl?.getExtension?.('WEBGL_lose_context')?.loseContext();
-    };
-  }, [colorStops, amplitude, speed, reducedMotion]);
+  }, [colorStops, amplitude, speed, reducedMotion, isTouch]);
 
   return (
     <div

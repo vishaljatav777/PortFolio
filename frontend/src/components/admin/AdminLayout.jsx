@@ -21,11 +21,24 @@ export function AdminLayout({ activeSection, onSelectSection, inboxBadgeCount = 
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKey = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
+    const handleResize = () => {
+      if (window.innerWidth > 960) setMobileMenuOpen(false);
+    };
+
     document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('resize', handleResize);
+    };
   }, [mobileMenuOpen]);
 
   const handleNavClick = (sectionId) => {

@@ -408,6 +408,17 @@ body.light-theme .preloader-overlay {
   }
 }
 
+@media (max-width: 374px) {
+  .preloader-overlay {
+    --fragment-spread: 0.5;
+    padding: 1rem;
+  }
+
+  .preloader-monogram {
+    font-size: 1.75rem;
+  }
+}
+
 /* Reduced Motion: Immediate Static Identity Fallback */
 @media (prefers-reduced-motion: reduce) {
   .preloader-overlay {

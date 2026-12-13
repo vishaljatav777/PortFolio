@@ -55,8 +55,16 @@ export function Header() {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const handleViewportChange = () => {
+      if (window.innerWidth > 860) {
+        setOpenMobilePath(null);
+      }
+    };
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.removeEventListener('resize', handleViewportChange);
     };
   }, [isMenuOpen]);
 
@@ -129,6 +137,13 @@ export function Header() {
 
   return (
     <header ref={headerRef} className={`header ${scrolled ? 'header-scrolled' : ''}`}>
+      {isMenuOpen && (
+        <div
+          className="nav-mobile-backdrop"
+          onClick={closeAllMenus}
+          aria-hidden="true"
+        />
+      )}
       <div className="header-container">
         <Link
           to="/"

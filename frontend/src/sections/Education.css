@@ -5,8 +5,8 @@
 
 .education-layout {
   display: grid;
-  grid-template-columns: 0.85fr 1.35fr;
-  gap: clamp(2.25rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
   align-items: start;
 }
 
@@ -53,6 +53,7 @@
 .education-timeline {
   position: relative;
   padding: 0.5rem 0;
+  min-width: 0;
 }
 
 .education-timeline::before {
@@ -185,9 +186,9 @@
   margin-bottom: 0.35rem;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .education-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .education-editorial-aside {
@@ -197,11 +198,12 @@
 
 @media (max-width: 560px) {
   .education-timeline::before {
-    left: 15px;
+    left: 13px;
   }
 
   .education-item {
-    padding-left: 44px;
+    padding-left: 38px;
+    margin-bottom: 1.85rem;
   }
 
   .education-dot-container {
@@ -209,8 +211,20 @@
   }
 
   .education-dot {
-    width: 32px;
-    height: 32px;
-    font-size: 0.9rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.82rem;
+    box-shadow: 0 0 0 4px var(--bg-primary);
+  }
+
+  .education-content-card {
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .education-summary-card,
+  .education-content-card {
+    padding: 1.05rem;
   }
 }

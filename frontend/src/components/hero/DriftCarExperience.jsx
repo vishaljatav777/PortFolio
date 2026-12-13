@@ -361,15 +361,15 @@ export function DriftCarExperience() {
       // Showcase figure-8 cruise across open Hero runway when cursor or tap isn't steering
       if ((isTouch && !touchTapActive) || (!isTouch && !target.active)) {
         const anchorX = isTouch ? width * 0.5 : width * 0.72;
-        const anchorY = isTouch ? Math.min(height - 76, height * 0.84) : height * 0.64;
+        const anchorY = isTouch ? Math.min(height - 64, height * 0.84) : height * 0.64;
         const sweepX = isTouch ? width * 0.28 : width * 0.14;
-        const sweepY = isTouch ? 28 : 52;
+        const sweepY = height <= 480 ? 18 : isTouch ? 26 : 52;
         target.x = anchorX + Math.sin(idleClock * 0.55) * sweepX;
         target.y = anchorY + Math.sin(idleClock * 1.1) * sweepY;
       }
 
-      const padX = width <= 640 ? 44 : 68;
-      const padY = height <= 640 ? 46 : 64;
+      const padX = width <= 420 ? 32 : width <= 640 ? 44 : 68;
+      const padY = height <= 480 ? 34 : height <= 640 ? 46 : 64;
       stepDriftPhysics(carState, target, dt, {
         width,
         height,

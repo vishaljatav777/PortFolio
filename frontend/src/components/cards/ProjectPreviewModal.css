@@ -6,7 +6,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
+  padding:
+    max(0.85rem, var(--safe-top, 0px))
+    max(0.85rem, var(--safe-right, 0px))
+    max(0.85rem, var(--safe-bottom, 0px))
+    max(0.85rem, var(--safe-left, 0px));
 }
 
 .project-preview-motion-wrap {
@@ -19,7 +23,9 @@
   width: 100%;
   max-width: 720px;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background-color: var(--bg-card);
   border: 1px solid var(--border-hover);
   border-radius: var(--border-radius-lg);
@@ -115,8 +121,9 @@
 
 .project-preview-mode-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0.65rem 1.25rem;
+  padding: 0.72rem 3.5rem 0.72rem 1.25rem;
   border-bottom: 1px solid var(--border-color);
   background-color: var(--bg-secondary);
 }
@@ -203,7 +210,16 @@
 }
 
 @media (max-width: 520px) {
+  .project-preview-mode-bar {
+    padding: 0.65rem 3.35rem 0.65rem 1rem;
+  }
+
   .project-preview-body {
-    padding: 1.25rem;
+    padding: 1.15rem;
+  }
+
+  .project-preview-body .project-links .project-link-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }

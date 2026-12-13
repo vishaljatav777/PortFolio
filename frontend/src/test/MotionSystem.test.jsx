@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { Magnet } from '../components/animations/Magnet';
+import { SpotlightCard } from '../components/animations/SpotlightCard';
 import { CustomCursor } from '../components/layout/CustomCursor';
 import { ScrollProgressBar } from '../components/layout/ScrollProgressBar';
 import {
@@ -104,5 +105,19 @@ describe('Cinematic Luxury Motion System', () => {
       </Magnet>
     );
     expect(mobileMagnet.container.querySelector('[data-magnetic="true"]')).not.toBeInTheDocument();
+  });
+
+  it('skips SpotlightCard pointer coordinate DOM updates on touch devices', () => {
+    mockMediaQueries(['(pointer: coarse)']);
+    const { container } = render(
+      <SpotlightCard>
+        <span>Touch Card</span>
+      </SpotlightCard>
+    );
+
+    const card = container.querySelector('.rb-spotlight-card');
+    expect(card).toBeInTheDocument();
+    fireEvent.mouseMove(card, { clientX: 50, clientY: 60 });
+    expect(card.style.getPropertyValue('--mouse-x')).toBe('');
   });
 });

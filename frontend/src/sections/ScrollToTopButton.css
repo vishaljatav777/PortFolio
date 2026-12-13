@@ -1,7 +1,7 @@
 .scroll-to-top {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
+  bottom: calc(1.75rem + var(--safe-bottom, 0px));
+  right: calc(1.75rem + var(--safe-right, 0px));
   z-index: 999;
 }
 
@@ -43,13 +43,13 @@
 
 @media (max-width: 768px) {
   .scroll-to-top {
-    bottom: 1.5rem;
-    right: 1.5rem;
+    bottom: calc(1.15rem + var(--safe-bottom, 0px));
+    right: calc(1.15rem + var(--safe-right, 0px));
   }
 
   .scroll-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     font-size: 0.95rem;
   }
 }
