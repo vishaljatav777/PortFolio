@@ -47,6 +47,32 @@ export const DEFAULT_PORTFOLIO_CONTENT = {
         description: 'Schema design, indexing, and query optimization in MongoDB and MySQL.',
       },
     ],
+    whatIBuild: [
+      {
+        code: '01',
+        title: 'Full-Stack Web Applications',
+        description: 'End-to-end React and Node.js applications with structured Express APIs and MongoDB/MySQL persistence.',
+      },
+      {
+        code: '02',
+        title: 'Interactive Frontend Experiences',
+        description: 'Accessible, responsive interfaces pairing clean component architecture with GPU-composited motion.',
+      },
+      {
+        code: '03',
+        title: 'Secure API & CMS Backends',
+        description: 'Validation-first REST endpoints with session security, rate limiting, and structured error handling.',
+      },
+    ],
+    journeyText: '',
+    drivesMeText: '',
+    developmentApproachText: '',
+    beyondCodingText: '',
+    futureDirectionText: '',
+    collaborationIntro:
+      'Open to software engineering roles, internships, and full-stack web application collaborations.',
+    availabilityNote: 'Open to Software Engineering Roles & Internships',
+    responseTime: 'Typically responds within 24–48 hours',
     interests: [
       {
         code: '01',
@@ -74,12 +100,43 @@ export const DEFAULT_PORTFOLIO_CONTENT = {
   skillCategories,
   education: educationData,
   experience: [],
-  achievements: achievementsData,
+  achievements: achievementsData.map((a, idx) => ({
+    ...a,
+    category: idx === 2 ? 'program' : 'competition',
+  })),
+  faqs: [
+    {
+      question: 'What roles and opportunities are you currently open to?',
+      answer:
+        'I am currently pursuing my MCA at MANIT Bhopal (2023–2026) and am open to software engineering roles, full-stack internships, and collaborative engineering projects.',
+      category: 'Availability',
+    },
+    {
+      question: 'What is your primary software engineering stack?',
+      answer:
+        'My core stack includes React, JavaScript/TypeScript, HTML5/CSS3, Node.js, Express.js, MongoDB, and MySQL, supported by Java, C, Git, and Docker workflows.',
+      category: 'Stack',
+    },
+    {
+      question: 'How is the best way to reach out about a project or role?',
+      answer:
+        'You can submit an inquiry directly through the contact form on this page or email vishal.jatav.it@gmail.com. LinkedIn and GitHub channels are also active.',
+      category: 'Contact',
+    },
+  ],
   resume: {
     sourceUrl: RESUME_URL,
     downloadUrl: '',
     externalUrl: '',
     filename: 'Vishal_Resume.pdf',
+    lastUpdatedLabel: '',
+    documentFormat: 'PDF (Google Drive)',
+    summaryNote: 'Hosted on Google Drive with embedded inline preview and direct fallback download.',
+    highlights: [
+      'MCA Candidate at MANIT Bhopal (2023–2026)',
+      'Full-Stack MERN & MySQL Application Engineering',
+      'REST API Architecture, Security & Responsive UI',
+    ],
     isVisible: true,
   },
 };
@@ -120,6 +177,10 @@ export function normalizePortfolioContent(rawData) {
       Array.isArray(rawProfile.highlights) && rawProfile.highlights.length > 0
         ? rawProfile.highlights
         : DEFAULT_PORTFOLIO_CONTENT.profile.highlights,
+    whatIBuild:
+      Array.isArray(rawProfile.whatIBuild) && rawProfile.whatIBuild.length > 0
+        ? rawProfile.whatIBuild
+        : DEFAULT_PORTFOLIO_CONTENT.profile.whatIBuild,
     interests:
       Array.isArray(rawProfile.interests) && rawProfile.interests.length > 0
         ? rawProfile.interests
@@ -172,6 +233,7 @@ export function normalizePortfolioContent(rawData) {
     education: normalizedEducation,
     experience: Array.isArray(rawData.experience) ? rawData.experience : [],
     achievements: normalizedAchievements,
+    faqs: Array.isArray(rawData.faqs) ? rawData.faqs : DEFAULT_PORTFOLIO_CONTENT.faqs,
     resume: normalizedResume,
   };
 }

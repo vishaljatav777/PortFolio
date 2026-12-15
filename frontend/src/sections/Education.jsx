@@ -41,7 +41,12 @@ export function Education({ headingTag = 'h2' }) {
 
               <div className="education-aside-action">
                 <Magnet padding={40} magnetStrength={4}>
-                  <Button variant="outline" to="/achievements" withArrow>
+                  <Button
+                    variant="outline"
+                    animation="editorial-underline"
+                    to="/achievements"
+                    withArrow
+                  >
                     View Verified Milestones
                   </Button>
                 </Magnet>
@@ -90,6 +95,38 @@ export function Education({ headingTag = 'h2' }) {
               );
             })}
           </div>
+        </div>
+
+        <div className="education-supplementary-grid" aria-label="Practical and independent learning">
+          <article className="education-extra-card monolith-surface">
+            <span className="editorial-kicker">Academic Focus</span>
+            <h3>Computer Science Fundamentals</h3>
+            <p>
+              Core study in Data Structures &amp; Algorithms, Object-Oriented Programming, Database
+              Management Systems, Operating Systems, and modern full-stack web architecture.
+            </p>
+          </article>
+          <article className="education-extra-card monolith-surface">
+            <span className="editorial-kicker">Practical Learning</span>
+            <h3>Applied Coursework &amp; Builds</h3>
+            <p>
+              Translating academic concepts into working systems including React frontends,
+              Express REST backends, MongoDB document stores, and relational MySQL platforms.
+            </p>
+          </article>
+          <article className="education-extra-card monolith-surface">
+            <span className="editorial-kicker">Beyond Classroom</span>
+            <h3>Competitions &amp; Cloud Labs</h3>
+            <p>
+              Active hands-on exploration through Google Cloud Arcade skill labs, Flipkart GRiD 6.0,
+              and independent full-stack engineering practice.
+            </p>
+            <div className="education-extra-action">
+              <Button variant="secondary" animation="editorial-underline" to="/projects" withArrow>
+                Explore Applied Projects
+              </Button>
+            </div>
+          </article>
         </div>
       </div>
     </section>

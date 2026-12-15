@@ -4,6 +4,8 @@ import { stripControlChars } from '../utils/sanitize.js';
 const STRICT_EMAIL_REGEX = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 const SLUG_ID_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VALID_PUBLISH_STATUSES = new Set(['draft', 'published']);
+const VALID_PROJECT_GROUPS = new Set(['signature', 'experiment']);
+const VALID_ACHIEVEMENT_CATEGORIES = new Set(['competition', 'program', 'certification', 'milestone']);
 const VALID_CONTACT_STATUSES = new Set(['new', 'read', 'archived']);
 const VALID_MODERATION_STATUSES = new Set(['pending', 'approved', 'rejected']);
 
@@ -73,6 +75,28 @@ export function sanitizeUrlList(input, { maxItems = 12, maxItemLen = 500, fieldN
   return urls;
 }
 
+function sanitizeProjectGallery(input) {
+  if (!Array.isArray(input)) return [];
+  const items = [];
+  for (let i = 0; i < input.length; i += 1) {
+    const raw = input[i];
+    if (typeof raw === 'string') {
+      const cleanedUrl = validateSafeUrl(raw, { maxLen: 500, fieldName: 'Gallery image URL' });
+      if (cleanedUrl) items.push({ url: cleanedUrl, caption: '', order: i });
+    } else if (raw && typeof raw === 'object') {
+      const cleanedUrl = validateSafeUrl(raw.url || '', { maxLen: 500, fieldName: 'Gallery image URL' });
+      if (!cleanedUrl) continue;
+      items.push({
+        url: cleanedUrl,
+        caption: sanitizeText(raw.caption || '', { maxLen: 240, fieldName: 'Image caption' }),
+        order: normalizeOrder(raw.order ?? i),
+      });
+    }
+    if (items.length >= 16) break;
+  }
+  return items;
+}
+
 function normalizePublishStatus(status) {
   if (status === undefined || status === null || status === '') return 'published';
   if (typeof status !== 'string' || !VALID_PUBLISH_STATUSES.has(status.trim())) {
@@ -112,6 +136,13 @@ export function validateProfilePayload(body) {
     description: sanitizeText(item?.description, { maxLen: 500, fieldName: 'Highlight description' }),
   }));
 
+  const rawWhatIBuild = Array.isArray(data.whatIBuild) ? data.whatIBuild : [];
+  const whatIBuild = rawWhatIBuild.slice(0, 6).map((item, idx) => ({
+    code: sanitizeText(item?.code || String(idx + 1).padStart(2, '0'), { maxLen: 16 }),
+    title: sanitizeText(item?.title, { maxLen: 100, required: true, fieldName: 'Build item title' }),
+    description: sanitizeText(item?.description, { maxLen: 500, fieldName: 'Build item description' }),
+  }));
+
   const rawInterests = Array.isArray(data.interests) ? data.interests : [];
   const interests = rawInterests.slice(0, 8).map((item, idx) => ({
     code: sanitizeText(item?.code || String(idx + 1).padStart(2, '0'), { maxLen: 16 }),
@@ -135,7 +166,16 @@ export function validateProfilePayload(body) {
     location: sanitizeText(data.location || '', { maxLen: 160, fieldName: 'Location' }),
     socialLinks,
     highlights,
+    whatIBuild,
     interests,
+    journeyText: sanitizeText(data.journeyText || '', { maxLen: 4000, preserveNewlines: true, fieldName: 'My journey' }),
+    drivesMeText: sanitizeText(data.drivesMeText || '', { maxLen: 3000, preserveNewlines: true, fieldName: 'What drives me' }),
+    developmentApproachText: sanitizeText(data.developmentApproachText || '', { maxLen: 3000, preserveNewlines: true, fieldName: 'Development approach' }),
+    beyondCodingText: sanitizeText(data.beyondCodingText || '', { maxLen: 3000, preserveNewlines: true, fieldName: 'Beyond coding' }),
+    futureDirectionText: sanitizeText(data.futureDirectionText || '', { maxLen: 3000, preserveNewlines: true, fieldName: 'Future direction' }),
+    collaborationIntro: sanitizeText(data.collaborationIntro || '', { maxLen: 1500, preserveNewlines: true, fieldName: 'Collaboration intro' }),
+    availabilityNote: sanitizeText(data.availabilityNote || '', { maxLen: 200, fieldName: 'Availability note' }),
+    responseTime: sanitizeText(data.responseTime || '', { maxLen: 120, fieldName: 'Response time' }),
     status: normalizePublishStatus(data.status),
   };
 }
@@ -161,6 +201,25 @@ export function validateProjectPayload(body, { isPartial = false } = {}) {
   if (!isPartial || data.overview !== undefined) {
     payload.overview = sanitizeText(data.overview || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Project overview' });
   }
+  if (data.architecture !== undefined) {
+    payload.architecture = sanitizeText(data.architecture || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Architecture details' });
+  }
+  if (data.engineeringDecisions !== undefined) {
+    payload.engineeringDecisions = sanitizeText(data.engineeringDecisions || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Engineering decisions' });
+  }
+  if (data.challenges !== undefined) {
+    payload.challenges = sanitizeText(data.challenges || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Challenges' });
+  }
+  if (data.solutions !== undefined) {
+    payload.solutions = sanitizeText(data.solutions || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Solutions' });
+  }
+  if (data.sectionGroup !== undefined) {
+    const cleanGroup = typeof data.sectionGroup === 'string' ? data.sectionGroup.trim() : 'signature';
+    if (!VALID_PROJECT_GROUPS.has(cleanGroup)) {
+      throw new AppError('Project section group must be "signature" or "experiment".', 400);
+    }
+    payload.sectionGroup = cleanGroup;
+  }
   if (!isPartial || data.tags !== undefined) {
     payload.tags = sanitizeStringList(data.tags, { maxItems: 20, maxItemLen: 50, fieldName: 'Technologies' });
   }
@@ -173,8 +232,11 @@ export function validateProjectPayload(body, { isPartial = false } = {}) {
   if (!isPartial || data.image !== undefined) {
     payload.image = validateSafeUrl(data.image || '', { maxLen: 500, fieldName: 'Thumbnail image URL' });
   }
+  if (data.gallery !== undefined) {
+    payload.gallery = sanitizeProjectGallery(data.gallery);
+  }
   if (!isPartial || data.images !== undefined) {
-    payload.images = sanitizeUrlList(data.images, { maxItems: 12, fieldName: 'Additional image URLs' });
+    payload.images = sanitizeUrlList(data.images, { maxItems: 16, fieldName: 'Additional image URLs' });
   }
   if (!isPartial || data.videoUrl !== undefined) {
     payload.videoUrl = validateSafeUrl(data.videoUrl || '', { maxLen: 500, fieldName: 'Video URL' });
@@ -347,6 +409,13 @@ export function validateAchievementPayload(body, { isPartial = false } = {}) {
   if (!isPartial || data.certificateImage !== undefined) {
     payload.certificateImage = validateSafeUrl(data.certificateImage || '', { maxLen: 500, fieldName: 'Certificate image URL' });
   }
+  if (data.category !== undefined) {
+    const cleanCat = typeof data.category === 'string' ? data.category.trim().toLowerCase() : 'certification';
+    if (!VALID_ACHIEVEMENT_CATEGORIES.has(cleanCat)) {
+      throw new AppError('Achievement category must be competition, program, certification, or milestone.', 400);
+    }
+    payload.category = cleanCat;
+  }
   if (!isPartial || data.iconKey !== undefined) {
     payload.iconKey = sanitizeText(data.iconKey || 'certificate', { maxLen: 50, fieldName: 'Icon key' }) || 'certificate';
   }
@@ -377,8 +446,42 @@ export function validateResumeConfigPayload(body) {
     downloadUrl: validateSafeUrl(data.downloadUrl || '', { maxLen: 600, fieldName: 'Download URL' }),
     externalUrl: validateSafeUrl(data.externalUrl || '', { maxLen: 600, allowRelative: false, fieldName: 'External URL' }),
     filename: sanitizeText(data.filename || 'Vishal_Resume.pdf', { maxLen: 120, fieldName: 'Filename' }) || 'Vishal_Resume.pdf',
+    lastUpdatedLabel: sanitizeText(data.lastUpdatedLabel || '', { maxLen: 80, fieldName: 'Last updated label' }),
+    documentFormat: sanitizeText(data.documentFormat || 'PDF (Google Drive)', { maxLen: 80, fieldName: 'Document format' }) || 'PDF (Google Drive)',
+    summaryNote: sanitizeText(data.summaryNote || '', { maxLen: 600, preserveNewlines: true, fieldName: 'Summary note' }),
+    highlights: sanitizeStringList(data.highlights, { maxItems: 8, maxItemLen: 240, fieldName: 'Resume highlights' }),
     isVisible: data.isVisible === undefined ? true : Boolean(data.isVisible),
   };
+}
+
+export function validateFaqPayload(body, { isPartial = false } = {}) {
+  const data = body || {};
+  const payload = {};
+
+  if (!isPartial || data.question !== undefined) {
+    payload.question = sanitizeText(data.question, { maxLen: 300, minLen: 5, required: true, fieldName: 'FAQ question' });
+  }
+  if (!isPartial || data.answer !== undefined) {
+    payload.answer = sanitizeText(data.answer, { maxLen: 2500, minLen: 5, required: true, preserveNewlines: true, fieldName: 'FAQ answer' });
+  }
+  if (!isPartial || data.category !== undefined) {
+    payload.category = sanitizeText(data.category || 'General', { maxLen: 80, fieldName: 'FAQ category' }) || 'General';
+  }
+  if (!isPartial || data.order !== undefined) {
+    payload.order = normalizeOrder(data.order);
+  }
+  if (!isPartial || data.status !== undefined) {
+    payload.status = normalizePublishStatus(data.status);
+  }
+  if (!isPartial || data.isVisible !== undefined) {
+    payload.isVisible = data.isVisible === undefined ? true : Boolean(data.isVisible);
+  }
+
+  if (isPartial && Object.keys(payload).length === 0) {
+    throw new AppError('At least one valid FAQ field must be provided to update.', 400);
+  }
+
+  return payload;
 }
 
 export function validateContactStatusPayload(body) {

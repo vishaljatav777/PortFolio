@@ -11,6 +11,7 @@ import {
   deleteAdminRating,
   educationController,
   experienceController,
+  faqsController,
   getAdminContacts,
   getAdminProfile,
   getAdminProjects,
@@ -62,6 +63,7 @@ mountEntityCrud(router, '/skills', skillsController);
 mountEntityCrud(router, '/education', educationController);
 mountEntityCrud(router, '/experience', experienceController);
 mountEntityCrud(router, '/achievements', achievementsController);
+mountEntityCrud(router, '/faqs', faqsController);
 
 // Inbox & Ratings moderation
 router.get('/contacts', getAdminContacts);

@@ -12,7 +12,7 @@ import {
   TiltedCard,
 } from '../components/animations';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
-import { isSafeMediaUrl } from '../utils/mediaHelpers';
+import { isSafeMediaUrl, resolveMediaImageUrl } from '../utils/mediaHelpers';
 import './About.css';
 
 export function About({ headingTag = 'h2' }) {
@@ -21,7 +21,9 @@ export function About({ headingTag = 'h2' }) {
     (count, category) => count + category.skills.length,
     0
   );
-  const resolvedAboutImg = isSafeMediaUrl(profile.aboutImage) ? profile.aboutImage : aboutPic;
+  const resolvedAboutImg = isSafeMediaUrl(profile.aboutImage)
+    ? resolveMediaImageUrl(profile.aboutImage)
+    : aboutPic;
   const technicalInterests = profile.interests || [];
   const narrativeParagraphs =
     typeof profile.aboutDescription === 'string' && profile.aboutDescription.trim()
@@ -126,6 +128,45 @@ export function About({ headingTag = 'h2' }) {
               </p>
             </blockquote>
 
+            <div className="about-narrative-block">
+              <h3 className="about-interests-heading">My Journey &amp; Direction</h3>
+              <div className="about-chapter-grid">
+                <article className="about-interest-item monolith-surface">
+                  <span className="about-interest-code">JOURNEY</span>
+                  <h4>Academic Foundation to Full-Stack</h4>
+                  <p>
+                    {profile.journeyText ||
+                      'Completed B.Sc. in Computer Science at NSCB Govt. P.G. College, Biaora (2019–2022) and currently advancing software engineering depth in the MCA program at MANIT Bhopal (2023–2026).'}
+                  </p>
+                </article>
+                <article className="about-interest-item monolith-surface">
+                  <span className="about-interest-code">DRIVE</span>
+                  <h4>What Drives Me</h4>
+                  <p>
+                    {profile.drivesMeText ||
+                      'Turning complex requirements into clear, maintainable software—from accessible frontend interactions to well-validated backend APIs.'}
+                  </p>
+                </article>
+                <article className="about-interest-item monolith-surface">
+                  <span className="about-interest-code">APPROACH</span>
+                  <h4>Development Approach</h4>
+                  <p>
+                    {profile.developmentApproachText ||
+                      'Design semantic data models first, enforce clean validation and error boundaries, and keep UI components modular and responsive.'}
+                  </p>
+                </article>
+                <article className="about-interest-item monolith-surface">
+                  <span className="about-interest-code">HORIZON</span>
+                  <h4>Beyond Coding &amp; Next Steps</h4>
+                  <p>
+                    {profile.beyondCodingText ||
+                      profile.futureDirectionText ||
+                      'Continuously sharpening problem-solving through cloud labs, technical competitions, and building reliable full-stack engineering teams can depend on.'}
+                  </p>
+                </article>
+              </div>
+            </div>
+
             {Array.isArray(experience) && experience.length > 0 && (
               <div className="about-interests-block">
                 <h3 className="about-interests-heading">Engineering Experience</h3>
@@ -160,12 +201,12 @@ export function About({ headingTag = 'h2' }) {
 
             <div className="about-actions-row">
               <Magnet padding={44} magnetStrength={4}>
-                <Button variant="primary" to="/projects" withArrow>
+                <Button variant="primary" animation="silver-sweep" to="/projects" withArrow>
                   View Selected Work
                 </Button>
               </Magnet>
               <Magnet padding={44} magnetStrength={4}>
-                <Button variant="outline" to="/resume">
+                <Button variant="outline" animation="silver-sweep" to="/resume">
                   Open Resume
                 </Button>
               </Magnet>

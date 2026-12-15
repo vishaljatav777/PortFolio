@@ -1,0 +1,116 @@
+.project-detail-section {
+  background-color: var(--bg-primary);
+}
+
+.project-detail-container {
+  max-width: 1020px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.project-detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.project-detail-hero {
+  padding: clamp(1.5rem, 3.2vw, 2.5rem);
+  border-top: 2px solid var(--accent-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.project-detail-title {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-editorial);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.08;
+  margin: 0;
+}
+
+.project-detail-lead {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  line-height: 1.75;
+  max-width: 720px;
+  margin: 0;
+}
+
+.project-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.project-detail-stage {
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+}
+
+.project-detail-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #141414;
+  overflow: hidden;
+}
+
+.project-detail-caption {
+  padding: 0.75rem 1.25rem;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-metallic);
+}
+
+.project-detail-thumbs {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border-metallic);
+  overflow-x: auto;
+}
+
+.project-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.project-detail-full {
+  grid-column: 1 / -1;
+}
+
+.project-detail-card {
+  padding: clamp(1.35rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.project-detail-card h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.project-detail-card p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin: 0;
+  white-space: pre-line;
+}
+
+@media (max-width: 768px) {
+  .project-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

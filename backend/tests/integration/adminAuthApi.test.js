@@ -12,6 +12,7 @@ import { Skill } from '../../src/models/Skill.js';
 import { Education } from '../../src/models/Education.js';
 import { Experience } from '../../src/models/Experience.js';
 import { Achievement } from '../../src/models/Achievement.js';
+import { Faq } from '../../src/models/Faq.js';
 import { Contact } from '../../src/models/Contact.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
 import { installLoginThrottleStub } from '../helpers/throttleStub.js';
@@ -177,6 +178,7 @@ describe('Admin Authentication REST API', () => {
     const origEducationCount = Education.countDocuments;
     const origExperienceCount = Experience.countDocuments;
     const origAchievementCount = Achievement.countDocuments;
+    const origFaqCount = Faq.countDocuments;
     const origContactCount = Contact.countDocuments;
     const origRatingCount = WebsiteRating.countDocuments;
     const throttleStub = installLoginThrottleStub();
@@ -230,6 +232,7 @@ describe('Admin Authentication REST API', () => {
     Education.countDocuments = async () => 2;
     Experience.countDocuments = async () => 0;
     Achievement.countDocuments = async () => 3;
+    Faq.countDocuments = async () => 3;
     Contact.countDocuments = async (filter) => (filter?.status === 'new' ? 2 : 4);
     WebsiteRating.countDocuments = async (filter) =>
       filter?.moderationStatus === 'pending' ? 1 : 5;
@@ -263,6 +266,7 @@ describe('Admin Authentication REST API', () => {
       Education.countDocuments = origEducationCount;
       Experience.countDocuments = origExperienceCount;
       Achievement.countDocuments = origAchievementCount;
+      Faq.countDocuments = origFaqCount;
       Contact.countDocuments = origContactCount;
       WebsiteRating.countDocuments = origRatingCount;
       throttleStub.restore();

@@ -46,9 +46,9 @@
 
 .achievement-featured-plaque {
   display: grid;
-  grid-template-columns: 0.95fr 1.15fr;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
   gap: clamp(1.5rem, 4vw, 3rem);
-  padding: clamp(1.75rem, 3.2vw, 2.5rem);
+  padding: clamp(1.4rem, 3.2vw, 2.5rem);
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-metallic);
   border-left: 3px solid var(--accent-primary);
@@ -67,6 +67,7 @@
 }
 
 .achievement-featured-left {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -122,6 +123,7 @@
 }
 
 .achievement-featured-right {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -240,9 +242,68 @@
   color: var(--accent-hover);
 }
 
-@media (max-width: 860px) {
+.achievements-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.75rem;
+}
+
+.achievement-cert-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-metallic);
+  background-color: var(--bg-primary);
+  margin-top: 0.5rem;
+}
+
+.achievement-cert-thumb.is-compact {
+  margin-bottom: 0.85rem;
+}
+
+.achievement-cert-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.achievements-closing-band {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+
+.achievements-closing-band h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  color: var(--text-primary);
+  margin: 0.35rem 0 0.45rem;
+}
+
+.achievements-closing-band p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.achievements-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+@media (max-width: 960px) {
   .achievement-featured-plaque {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .achievement-featured-right {
@@ -253,7 +314,14 @@
   }
 
   .achievements-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .achievement-featured-plaque,
+  .achievements-grid .achievement-content-card {
+    padding: 1.2rem;
   }
 }
 

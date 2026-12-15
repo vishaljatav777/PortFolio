@@ -5,8 +5,8 @@
 
 .about-monograph-grid {
   display: grid;
-  grid-template-columns: 0.85fr 1.35fr;
-  gap: clamp(2.25rem, 5vw, 4.75rem);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: clamp(2rem, 4.5vw, 4.75rem);
   align-items: start;
 }
 
@@ -37,14 +37,18 @@
 .about-img {
   width: 100%;
   height: auto;
+  aspect-ratio: 423 / 590;
   object-fit: cover;
+  object-position: center top;
   display: block;
 }
 
 .about-portrait-plate {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.35rem 0.75rem;
   padding: 0.8rem 1.1rem;
   background-color: var(--bg-secondary);
   border-top: 1px solid var(--border-metallic);
@@ -101,6 +105,7 @@
 
 /* Editorial Narrative Column */
 .about-story-column {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2.25rem;
@@ -164,7 +169,8 @@
   margin-bottom: 1.15rem;
 }
 
-.about-interests-grid {
+.about-interests-grid,
+.about-chapter-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -215,22 +221,43 @@
   gap: 1rem;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .about-monograph-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .about-visual-column {
     position: static;
   }
-}
-
-@media (max-width: 600px) {
-  .about-interests-grid {
-    grid-template-columns: 1fr;
-  }
 
   .about-metrics {
-    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-interests-grid,
+  .about-chapter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-philosophy-quote {
+    padding: 1.15rem 1.25rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .about-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 320px;
+  }
+
+  .about-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .about-actions-row .btn {
+    width: 100%;
   }
 }

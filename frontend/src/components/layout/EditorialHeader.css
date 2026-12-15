@@ -44,6 +44,7 @@
 
 .editorial-title-block {
   max-width: 720px;
+  min-width: 0;
 }
 
 .editorial-title {
@@ -104,5 +105,15 @@
 
   .editorial-header-center .editorial-header-main {
     align-items: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .editorial-header-top {
+    gap: 0.85rem;
+  }
+
+  .editorial-header-action {
+    max-width: 100%;
   }
 }

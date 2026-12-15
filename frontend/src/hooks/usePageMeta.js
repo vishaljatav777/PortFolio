@@ -33,7 +33,17 @@ function upsertLinkTag(rel, href) {
 export function usePageMeta(pathname) {
   useEffect(() => {
     const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-    const meta = ROUTE_META[normalizedPath] || NOT_FOUND_META;
+    const meta =
+      ROUTE_META[normalizedPath] ||
+      (normalizedPath.startsWith('/projects/')
+        ? {
+            title: 'Project Case Study | Vishal Jatav',
+            description:
+              'Technical architecture, implementation highlights, and media showcase for a portfolio engineering project.',
+            canonicalPath: normalizedPath,
+            robots: 'index, follow',
+          }
+        : NOT_FOUND_META);
     const canonicalUrl = meta.canonicalPath ? `${SITE_URL}${meta.canonicalPath}` : '';
 
     document.title = meta.title;

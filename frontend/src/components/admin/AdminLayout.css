@@ -1,5 +1,6 @@
 .admin-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   background-color: var(--bg-primary);
@@ -10,6 +11,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -18,9 +20,14 @@
   border-bottom: 0;
   border-left: 0;
   border-right: 1px solid var(--border-metallic);
-  padding: 1.5rem 1.15rem;
+  padding:
+    max(1.5rem, var(--safe-top, 0px))
+    1.15rem
+    max(1.5rem, var(--safe-bottom, 0px))
+    max(1.15rem, var(--safe-left, 0px));
   z-index: 40;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .admin-sidebar-header {
@@ -74,8 +81,8 @@
 
 .admin-mobile-close {
   display: none;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--border-radius-full);
   color: var(--text-secondary);
   align-items: center;
@@ -227,7 +234,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem clamp(1.25rem, 3vw, 2.25rem);
+  padding:
+    max(0.9rem, var(--safe-top, 0px))
+    max(1.25rem, var(--safe-right, 0px))
+    0.9rem
+    max(1.25rem, var(--safe-left, 0px));
   background-color: var(--bg-header);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-metallic);
@@ -237,12 +248,14 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  min-width: 0;
 }
 
 .admin-mobile-toggle {
   display: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
   border-radius: var(--border-radius-md);
   border: 1px solid var(--border-metallic);
   color: var(--text-primary);
@@ -278,12 +291,17 @@
 }
 
 .admin-main {
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+  padding:
+    clamp(1.15rem, 3vw, 2.5rem)
+    max(clamp(1rem, 3vw, 2.5rem), var(--safe-right, 0px))
+    calc(clamp(1.5rem, 3vw, 2.5rem) + var(--safe-bottom, 0px))
+    max(clamp(1rem, 3vw, 2.5rem), var(--safe-left, 0px));
   flex: 1;
 }
 
 .admin-guard-loading {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -350,5 +368,9 @@
 @media (max-width: 520px) {
   .admin-theme-btn span {
     display: none;
+  }
+
+  .admin-topbar {
+    gap: 0.65rem;
   }
 }

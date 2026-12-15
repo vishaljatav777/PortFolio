@@ -1,11 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { FaArrowRight } from 'react-icons/fa';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { FaArrowRight, FaCheck, FaExclamationCircle } from 'react-icons/fa';
 import './Button.css';
 
+/**
+ * Reusable portfolio button supporting semantic variants (`primary`, `secondary`, `outline`,
+ * `project`, `download`, `submit`, `icon`, `nav`) independently from page-specific CSS motion
+ * (`magnetic-gold`, `silver-sweep`, `editorial-underline`, `technical-scan`, `directional-reveal`,
+ * `metallic-shine`, `magnetic-submit`, `document-progress`).
+ */
 export function Button({
   children,
   variant = 'primary',
+  animation = '',
+  status = 'idle', // 'idle' | 'loading' | 'success' | 'error'
   to,
   href,
   download,
@@ -19,9 +27,13 @@ export function Button({
   shimmer = true,
   ...props
 }) {
+  const inRouter = useInRouterContext();
+  const resolvedVariant = variant || 'primary';
   const combinedClassName = [
     'btn',
-    `btn-${variant}`,
+    `btn-${resolvedVariant}`,
+    animation ? `btn-anim-${animation}` : '',
+    status && status !== 'idle' ? `is-${status}` : '',
     shimmer ? 'btn-shimmer' : '',
     withArrow ? 'btn-with-arrow' : '',
     className,
@@ -31,16 +43,26 @@ export function Button({
 
   const content = (
     <>
+      {status === 'loading' && <span className="btn-status-spinner" aria-hidden="true" />}
+      {status === 'success' && <FaCheck className="btn-status-icon" aria-hidden="true" />}
+      {status === 'error' && <FaExclamationCircle className="btn-status-icon" aria-hidden="true" />}
       <span className="btn-label">{children}</span>
       {withArrow && <FaArrowRight className="btn-arrow-icon" aria-hidden="true" />}
     </>
   );
 
   if (to) {
+    if (inRouter) {
+      return (
+        <Link to={to} className={combinedClassName} onClick={onClick} {...props}>
+          {content}
+        </Link>
+      );
+    }
     return (
-      <Link to={to} className={combinedClassName} onClick={onClick} {...props}>
+      <a href={to} className={combinedClassName} onClick={onClick} {...props}>
         {content}
-      </Link>
+      </a>
     );
   }
 
@@ -65,7 +87,8 @@ export function Button({
       type={type}
       className={combinedClassName}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || status === 'loading'}
+      aria-busy={status === 'loading' ? 'true' : undefined}
       {...props}
     >
       {content}

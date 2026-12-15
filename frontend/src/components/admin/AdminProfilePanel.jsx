@@ -19,8 +19,17 @@ const EMPTY_PROFILE = {
   email: '',
   phone: '',
   location: '',
+  journeyText: '',
+  drivesMeText: '',
+  developmentApproachText: '',
+  beyondCodingText: '',
+  futureDirectionText: '',
+  collaborationIntro: '',
+  availabilityNote: '',
+  responseTime: '',
   socialLinks: [],
   highlights: [],
+  whatIBuild: [],
   interests: [],
   status: 'published',
 };
@@ -42,6 +51,7 @@ export function AdminProfilePanel({ onMutation }) {
           ...data,
           socialLinks: Array.isArray(data.socialLinks) ? data.socialLinks : [],
           highlights: Array.isArray(data.highlights) ? data.highlights : [],
+          whatIBuild: Array.isArray(data.whatIBuild) ? data.whatIBuild : [],
           interests: Array.isArray(data.interests) ? data.interests : [],
         });
       })
@@ -76,6 +86,28 @@ export function AdminProfilePanel({ onMutation }) {
     setForm((prev) => ({
       ...prev,
       socialLinks: prev.socialLinks.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleRepeaterChange = (fieldKey, idx, key, value) => {
+    setForm((prev) => {
+      const next = [...prev[fieldKey]];
+      next[idx] = { ...next[idx], [key]: value };
+      return { ...prev, [fieldKey]: next };
+    });
+  };
+
+  const handleAddRepeaterItem = (fieldKey, emptyItem) => {
+    setForm((prev) => ({
+      ...prev,
+      [fieldKey]: [...prev[fieldKey], emptyItem(prev[fieldKey].length)],
+    }));
+  };
+
+  const handleRemoveRepeaterItem = (fieldKey, idx) => {
+    setForm((prev) => ({
+      ...prev,
+      [fieldKey]: prev[fieldKey].filter((_, i) => i !== idx),
     }));
   };
 
@@ -272,7 +304,7 @@ export function AdminProfilePanel({ onMutation }) {
             emptyHint="Currently using the bundled About portrait WebP."
           />
 
-          <div className="admin-field admin-form-col-full">
+              <div className="admin-field admin-form-col-full">
             <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
               <span className="admin-field-label">Social Links</span>
               <button type="button" className="admin-btn-secondary" onClick={handleAddSocial}>
@@ -329,6 +361,283 @@ export function AdminProfilePanel({ onMutation }) {
                 ))
               )}
             </div>
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
+              <span className="admin-field-label">Home Engineering Pillars (Highlights)</span>
+              <button
+                type="button"
+                className="admin-btn-secondary"
+                onClick={() =>
+                  handleAddRepeaterItem('highlights', (len) => ({
+                    code: String(len + 1).padStart(2, '0'),
+                    title: '',
+                    description: '',
+                  }))
+                }
+              >
+                <FaPlus aria-hidden="true" />
+                <span>Add Highlight</span>
+              </button>
+            </div>
+            <div className="admin-repeater-box">
+              {form.highlights.length === 0 ? (
+                <p className="admin-empty-copy">No Home highlights configured.</p>
+              ) : (
+                form.highlights.map((item, idx) => (
+                  <div key={`hl-${idx}`} className="admin-repeater-row">
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="01"
+                      aria-label={`Highlight ${idx + 1} code`}
+                      value={item.code || ''}
+                      onChange={(e) => handleRepeaterChange('highlights', idx, 'code', e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Pillar title"
+                      aria-label={`Highlight ${idx + 1} title`}
+                      value={item.title || ''}
+                      onChange={(e) => handleRepeaterChange('highlights', idx, 'title', e.target.value)}
+                      required
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Short description"
+                      aria-label={`Highlight ${idx + 1} description`}
+                      value={item.description || ''}
+                      onChange={(e) =>
+                        handleRepeaterChange('highlights', idx, 'description', e.target.value)
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn-danger"
+                      aria-label={`Remove highlight ${idx + 1}`}
+                      onClick={() => handleRemoveRepeaterItem('highlights', idx)}
+                    >
+                      <FaTrash aria-hidden="true" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
+              <span className="admin-field-label">What I Build (Home Section)</span>
+              <button
+                type="button"
+                className="admin-btn-secondary"
+                onClick={() =>
+                  handleAddRepeaterItem('whatIBuild', (len) => ({
+                    code: String(len + 1).padStart(2, '0'),
+                    title: '',
+                    description: '',
+                  }))
+                }
+              >
+                <FaPlus aria-hidden="true" />
+                <span>Add Build Focus</span>
+              </button>
+            </div>
+            <div className="admin-repeater-box">
+              {form.whatIBuild.length === 0 ? (
+                <p className="admin-empty-copy">Uses default build focus items until added.</p>
+              ) : (
+                form.whatIBuild.map((item, idx) => (
+                  <div key={`wb-${idx}`} className="admin-repeater-row">
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="01"
+                      aria-label={`Build item ${idx + 1} code`}
+                      value={item.code || ''}
+                      onChange={(e) => handleRepeaterChange('whatIBuild', idx, 'code', e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Deliverable title"
+                      aria-label={`Build item ${idx + 1} title`}
+                      value={item.title || ''}
+                      onChange={(e) => handleRepeaterChange('whatIBuild', idx, 'title', e.target.value)}
+                      required
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Summary"
+                      aria-label={`Build item ${idx + 1} description`}
+                      value={item.description || ''}
+                      onChange={(e) =>
+                        handleRepeaterChange('whatIBuild', idx, 'description', e.target.value)
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn-danger"
+                      aria-label={`Remove build item ${idx + 1}`}
+                      onClick={() => handleRemoveRepeaterItem('whatIBuild', idx)}
+                    >
+                      <FaTrash aria-hidden="true" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
+              <span className="admin-field-label">Technical Interests (Home &amp; About)</span>
+              <button
+                type="button"
+                className="admin-btn-secondary"
+                onClick={() =>
+                  handleAddRepeaterItem('interests', (len) => ({
+                    code: String(len + 1).padStart(2, '0'),
+                    title: '',
+                    detail: '',
+                  }))
+                }
+              >
+                <FaPlus aria-hidden="true" />
+                <span>Add Interest</span>
+              </button>
+            </div>
+            <div className="admin-repeater-box">
+              {form.interests.length === 0 ? (
+                <p className="admin-empty-copy">No technical interests configured.</p>
+              ) : (
+                form.interests.map((item, idx) => (
+                  <div key={`int-${idx}`} className="admin-repeater-row">
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="01"
+                      aria-label={`Interest ${idx + 1} code`}
+                      value={item.code || ''}
+                      onChange={(e) => handleRepeaterChange('interests', idx, 'code', e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Interest title"
+                      aria-label={`Interest ${idx + 1} title`}
+                      value={item.title || ''}
+                      onChange={(e) => handleRepeaterChange('interests', idx, 'title', e.target.value)}
+                      required
+                    />
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Detail"
+                      aria-label={`Interest ${idx + 1} detail`}
+                      value={item.detail || ''}
+                      onChange={(e) => handleRepeaterChange('interests', idx, 'detail', e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn-danger"
+                      aria-label={`Remove interest ${idx + 1}`}
+                      onClick={() => handleRemoveRepeaterItem('interests', idx)}
+                    >
+                      <FaTrash aria-hidden="true" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <label htmlFor="prof-journey" className="admin-field-label">About — My Journey (Optional Override)</label>
+            <textarea
+              id="prof-journey"
+              className="admin-textarea"
+              value={form.journeyText || ''}
+              onChange={(e) => setForm((p) => ({ ...p, journeyText: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-drives" className="admin-field-label">About — What Drives Me</label>
+            <textarea
+              id="prof-drives"
+              className="admin-textarea"
+              value={form.drivesMeText || ''}
+              onChange={(e) => setForm((p) => ({ ...p, drivesMeText: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-approach" className="admin-field-label">About — Development Approach</label>
+            <textarea
+              id="prof-approach"
+              className="admin-textarea"
+              value={form.developmentApproachText || ''}
+              onChange={(e) => setForm((p) => ({ ...p, developmentApproachText: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-beyond" className="admin-field-label">About — Beyond Coding</label>
+            <textarea
+              id="prof-beyond"
+              className="admin-textarea"
+              value={form.beyondCodingText || ''}
+              onChange={(e) => setForm((p) => ({ ...p, beyondCodingText: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-future" className="admin-field-label">About — Future Direction</label>
+            <textarea
+              id="prof-future"
+              className="admin-textarea"
+              value={form.futureDirectionText || ''}
+              onChange={(e) => setForm((p) => ({ ...p, futureDirectionText: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-avail" className="admin-field-label">Contact Availability Badge</label>
+            <input
+              id="prof-avail"
+              type="text"
+              className="admin-input"
+              value={form.availabilityNote || ''}
+              onChange={(e) => setForm((p) => ({ ...p, availabilityNote: e.target.value }))}
+              placeholder="Open to Software Engineering Roles & Internships"
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="prof-response" className="admin-field-label">Contact Response Time</label>
+            <input
+              id="prof-response"
+              type="text"
+              className="admin-input"
+              value={form.responseTime || ''}
+              onChange={(e) => setForm((p) => ({ ...p, responseTime: e.target.value }))}
+              placeholder="Typically responds within 24-48 hours"
+            />
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <label htmlFor="prof-collab" className="admin-field-label">Contact Collaboration Intro</label>
+            <textarea
+              id="prof-collab"
+              className="admin-textarea"
+              value={form.collaborationIntro || ''}
+              onChange={(e) => setForm((p) => ({ ...p, collaborationIntro: e.target.value }))}
+            />
           </div>
         </div>
 

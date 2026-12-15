@@ -18,6 +18,8 @@ import './HomePage.css';
 export function HomePage() {
   const { profile, skillCategories, achievements } = usePortfolioContent();
   const highlights = profile.highlights || [];
+  const whatIBuild = profile.whatIBuild || [];
+  const interests = profile.interests || [];
 
   const techLogos = useMemo(
     () =>
@@ -70,7 +72,7 @@ export function HomePage() {
     <>
       <Hero />
 
-      {/* Editorial Manifesto & Core Engineering Disciplines */}
+      {/* Band 2 & 3: About Preview & What I Build */}
       <section className="home-intro-section" aria-labelledby="home-intro-heading">
         <div className="container">
           <div className="home-manifesto-grid">
@@ -78,7 +80,7 @@ export function HomePage() {
               <EditorialHeader
                 id="home-intro-heading"
                 indexLabel="01"
-                eyebrow="Engineering Identity"
+                eyebrow="About Preview"
                 title="Engineering Focus"
                 headingTag="h2"
               />
@@ -93,20 +95,21 @@ export function HomePage() {
 
               <div className="home-intro-actions">
                 <Magnet padding={48} magnetStrength={4}>
-                  <Button variant="primary" to="/about" withArrow>
+                  <Button variant="primary" animation="magnetic-gold" to="/about" withArrow>
                     More About Me
                   </Button>
                 </Magnet>
                 <Magnet padding={48} magnetStrength={4}>
-                  <Button variant="secondary" to="/skills">
-                    Explore Skills
+                  <Button variant="secondary" animation="magnetic-gold" to="/skills">
+                    Explore Stack
                   </Button>
                 </Magnet>
               </div>
             </ScrollReveal>
 
-            <div className="home-pillars-ledger">
-              {highlights.map((item, idx) => (
+            <div className="home-pillars-ledger" aria-label="What I Build">
+              <span className="editorial-kicker">What I Build</span>
+              {whatIBuild.map((item, idx) => (
                 <AnimatedContent key={item.title} distance={18} delay={idx * 0.08}>
                   <SpotlightCard className="home-pillar-row">
                     <span className="home-pillar-code">{item.code}</span>
@@ -122,27 +125,18 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Flagship Featured Projects Preview */}
-      <Projects
-        featuredOnly
-        limit={3}
-        title="Featured Projects"
-        showViewAll
-        animateOnScroll
-      />
-
-      {/* Technical Capability Preview Strip */}
+      {/* Band 4: Technical Expertise Overview */}
       <section className="home-capabilities-section" aria-labelledby="home-capabilities-heading">
         <div className="container">
           <EditorialHeader
             id="home-capabilities-heading"
             indexLabel="02"
-            eyebrow="Stack Overview"
+            eyebrow="Expertise Overview"
             title="Core Capabilities"
             subtitle="Core technologies used across React interfaces, Express REST APIs, relational/document databases, and Docker workflows."
             action={
               <Magnet padding={44} magnetStrength={4}>
-                <Button variant="outline" to="/skills" withArrow>
+                <Button variant="outline" animation="magnetic-gold" to="/skills" withArrow>
                   View Full Capabilities
                 </Button>
               </Magnet>
@@ -177,17 +171,51 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Selected Achievements & Credentials Preview */}
+      {/* Band 5: Flagship Featured Projects Preview */}
+      <Projects
+        featuredOnly
+        limit={3}
+        title="Featured Projects"
+        showViewAll
+        animateOnScroll
+      />
+
+      {/* Band 6: Engineering Approach */}
+      <section className="home-capabilities-section" aria-labelledby="home-approach-heading">
+        <div className="container">
+          <EditorialHeader
+            id="home-approach-heading"
+            indexLabel="03"
+            eyebrow="Architectural Discipline"
+            title="Engineering Approach"
+            subtitle="Principles applied across frontend rendering, REST API validation, database modeling, and deployment reliability."
+          />
+
+          <div className="home-capability-panels">
+            {highlights.map((item, idx) => (
+              <AnimatedContent key={item.title} distance={18} delay={idx * 0.08}>
+                <SpotlightCard className="home-capability-panel monolith-surface">
+                  <span className="home-capability-code">METHOD // {item.code || String(idx + 1).padStart(2, '0')}</span>
+                  <h3 className="home-capability-title">{item.title}</h3>
+                  <p className="home-approach-copy">{item.description}</p>
+                </SpotlightCard>
+              </AnimatedContent>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 7: Selected Achievements & Current Interests */}
       <section className="home-milestones-section" aria-labelledby="home-milestones-heading">
         <div className="container">
           <EditorialHeader
             id="home-milestones-heading"
-            indexLabel="03"
+            indexLabel="04"
             eyebrow="Recognitions & Certifications"
             title="Selected Milestones"
             action={
               <Magnet padding={44} magnetStrength={4}>
-                <Button variant="outline" to="/achievements" withArrow>
+                <Button variant="outline" animation="magnetic-gold" to="/achievements" withArrow>
                   All Milestones
                 </Button>
               </Magnet>
@@ -220,13 +248,35 @@ export function HomePage() {
               );
             })}
           </div>
+
+          {interests.length > 0 && (
+            <div className="home-interests-band" aria-labelledby="home-interests-heading">
+              <div className="home-interests-head">
+                <span className="editorial-kicker">05 // Active Exploration</span>
+                <h3 id="home-interests-heading" className="home-interests-title">
+                  Current Technical Interests
+                </h3>
+              </div>
+              <div className="home-interests-strip">
+                {interests.map((interest) => (
+                  <div key={interest.title} className="home-interest-chip monolith-surface">
+                    <span className="home-pillar-code">{interest.code}</span>
+                    <div>
+                      <h4>{interest.title}</h4>
+                      <p>{interest.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Contact Invitation & Website Rating */}
+      {/* Band 8: Contact Invitation */}
       <section className="home-cta-section" aria-labelledby="home-cta-heading">
         <ScrollReveal className="container home-cta-card" yOffset={18} enableBlur blurStrength={4}>
-          <span className="editorial-kicker">04 // Collaboration</span>
+          <span className="editorial-kicker">06 // Collaboration</span>
           <h2 id="home-cta-heading" className="home-cta-title">
             Let&apos;s Build Something Reliable
           </h2>
@@ -235,13 +285,13 @@ export function HomePage() {
           </p>
           <div className="home-cta-actions">
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="primary" to="/contact" withArrow>
+              <Button variant="primary" animation="magnetic-gold" to="/contact" withArrow>
                 Get In Touch
               </Button>
             </Magnet>
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="outline" to="/education">
-                View Education &amp; Credentials
+              <Button variant="outline" animation="magnetic-gold" to="/education">
+                View Academic Background
               </Button>
             </Magnet>
           </div>

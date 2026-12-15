@@ -9,6 +9,7 @@ import { Skill } from '../../src/models/Skill.js';
 import { Education } from '../../src/models/Education.js';
 import { Experience } from '../../src/models/Experience.js';
 import { Achievement } from '../../src/models/Achievement.js';
+import { Faq } from '../../src/models/Faq.js';
 import { ResumeConfig } from '../../src/models/ResumeConfig.js';
 import { AdminAuditLog } from '../../src/models/AdminAuditLog.js';
 import { PUBLIC_PROJECT_FILTER, getAllProjects, getProjectById } from '../../src/services/projectService.js';
@@ -52,6 +53,7 @@ describe('CMS Architecture & Data Model Suite', () => {
     assert.equal(Education.collection.name, 'educations');
     assert.equal(Experience.collection.name, 'experiences');
     assert.equal(Achievement.collection.name, 'achievements');
+    assert.equal(Faq.collection.name, 'faqs');
     assert.equal(ResumeConfig.collection.name, 'resume_configs');
     assert.equal(AdminAuditLog.collection.name, 'admin_audit_logs');
 
@@ -128,6 +130,7 @@ describe('CMS Architecture & Data Model Suite', () => {
     const origEducationExists = Education.exists;
     const origExperienceExists = Experience.exists;
     const origAchievementExists = Achievement.exists;
+    const origFaqExists = Faq.exists;
 
     PortfolioProfile.findOne = () => ({
       lean: async () => {
@@ -141,6 +144,7 @@ describe('CMS Architecture & Data Model Suite', () => {
     Education.exists = async () => null;
     Experience.exists = async () => null;
     Achievement.exists = async () => null;
+    Faq.exists = async () => null;
 
     try {
       await getPublicPortfolioContent();
@@ -158,6 +162,7 @@ describe('CMS Architecture & Data Model Suite', () => {
       Education.exists = origEducationExists;
       Experience.exists = origExperienceExists;
       Achievement.exists = origAchievementExists;
+      Faq.exists = origFaqExists;
     }
   });
 });

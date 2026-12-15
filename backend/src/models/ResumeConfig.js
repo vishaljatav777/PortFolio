@@ -7,6 +7,10 @@ const resumeConfigSchema = new mongoose.Schema(
     downloadUrl: { type: String, default: '', trim: true, maxlength: 600 },
     externalUrl: { type: String, default: '', trim: true, maxlength: 600 },
     filename: { type: String, default: 'Vishal_Resume.pdf', trim: true, maxlength: 120 },
+    lastUpdatedLabel: { type: String, default: '', trim: true, maxlength: 80 },
+    documentFormat: { type: String, default: 'PDF (Google Drive)', trim: true, maxlength: 80 },
+    summaryNote: { type: String, default: '', trim: true, maxlength: 600 },
+    highlights: [{ type: String, trim: true, maxlength: 240 }],
     isVisible: { type: Boolean, default: true },
   },
   {

@@ -9,7 +9,10 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-height);
+  scroll-padding-top: calc(var(--header-height) + var(--safe-top, 0px) + 0.5rem);
+  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -20,7 +23,16 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -78,13 +90,18 @@ button {
 
 /* --- Container & Section Styles --- */
 .container {
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--container-gutter);
+  padding-left: max(var(--container-gutter), var(--safe-left, 0px));
+  padding-right: max(var(--container-gutter), var(--safe-right, 0px));
 }
 
 section {
-  padding: var(--section-space-y) var(--container-gutter);
+  padding-top: var(--section-space-y);
+  padding-bottom: var(--section-space-y);
+  padding-left: max(var(--container-gutter), var(--safe-left, 0px));
+  padding-right: max(var(--container-gutter), var(--safe-right, 0px));
   position: relative;
 }
 

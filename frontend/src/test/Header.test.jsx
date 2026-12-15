@@ -77,6 +77,24 @@ describe('Header', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('closes mobile drawer and unlocks body scroll when viewport widens past mobile breakpoint', () => {
+    window.innerWidth = 375;
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Header />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    window.innerWidth = 1024;
+    fireEvent(window, new Event('resize'));
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('toggles between dark and light themes via accessible button and persists data-theme', () => {
     render(
       <MemoryRouter initialEntries={['/']}>

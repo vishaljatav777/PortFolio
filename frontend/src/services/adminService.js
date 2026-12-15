@@ -1,6 +1,16 @@
 import { apiClient } from './api';
 
 let inMemoryCsrfToken = '';
+let unauthorizedHandler = null;
+
+export function registerAdminUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
+  return () => {
+    if (unauthorizedHandler === handler) {
+      unauthorizedHandler = null;
+    }
+  };
+}
 
 export function setAdminCsrfToken(token) {
   inMemoryCsrfToken = typeof token === 'string' ? token : '';
@@ -23,13 +33,24 @@ export async function adminApiClient(endpoint, options = {}) {
     headers['X-CSRF-Token'] = inMemoryCsrfToken;
   }
 
-  return apiClient(endpoint, {
-    ...options,
-    method,
-    credentials: 'include',
-    headers,
-    timeout: options.timeout || 10000,
-  });
+  try {
+    return await apiClient(endpoint, {
+      ...options,
+      method,
+      credentials: 'include',
+      headers,
+      timeout: options.timeout || 10000,
+    });
+  } catch (err) {
+    if (
+      Number(err?.status) === 401 &&
+      !String(endpoint || '').startsWith('/admin/auth/') &&
+      unauthorizedHandler
+    ) {
+      unauthorizedHandler();
+    }
+    throw err;
+  }
 }
 
 /* --- Auth & Overview --- */

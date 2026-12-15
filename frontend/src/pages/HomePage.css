@@ -20,7 +20,7 @@
 
 .home-manifesto-grid {
   display: grid;
-  grid-template-columns: 1.12fr 0.98fr;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
 }
@@ -253,6 +253,7 @@
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
 }
 
 .home-milestone-issuer {
@@ -312,11 +313,103 @@
   flex-wrap: wrap;
 }
 
-@media (max-width: 960px) {
-  .home-manifesto-grid,
+.home-approach-copy {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.home-interests-band {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--border-metallic);
+}
+
+.home-interests-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+
+.home-interests-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.home-interests-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.home-interest-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.home-interest-chip h4 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.home-interest-chip p {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+@media (max-width: 1079px) {
   .home-capability-panels,
   .home-milestones-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .home-manifesto-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .home-capability-panels,
+  .home-milestones-grid,
+  .home-interests-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .home-pillar-row {
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.05rem;
+  }
+
+  .home-capability-panel,
+  .home-milestone-card {
+    padding: 1.25rem;
+  }
+
+  .home-intro-actions,
+  .home-cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-intro-actions .btn,
+  .home-cta-actions .btn {
+    width: 100%;
   }
 }
 

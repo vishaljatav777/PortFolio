@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useIsTouchDevice, useReducedMotion } from '../../hooks/useReducedMotion';
 import './SpotlightCard.css';
 
 /**
@@ -10,8 +11,11 @@ export function SpotlightCard({
   spotlightColor = 'rgba(168, 137, 82, 0.14)',
 }) {
   const cardRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+  const isTouch = useIsTouchDevice();
 
   const handleMouseMove = (event) => {
+    if (reducedMotion || isTouch) return;
     const node = cardRef.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();

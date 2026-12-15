@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaEnvelope, FaExternalLinkAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaChevronDown, FaEnvelope, FaExternalLinkAlt, FaMapMarkerAlt } from 'react-icons/fa';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { Button } from '../components/common/Button';
 import { EditorialHeader } from '../components/layout/EditorialHeader';
@@ -19,14 +19,17 @@ import './Contact.css';
 const INITIAL_FORM_DATA = { name: '', email: '', message: '', website: '' };
 
 export function Contact({ headingTag = 'h2' }) {
-  const { profile } = usePortfolioContent();
+  const { profile, faqs } = usePortfolioContent();
   const displayEmail = profile.email || 'vishal.jatav.it@gmail.com';
   const displayLocation = profile.location || 'Bhopal, Madhya Pradesh, India';
   const displaySocials = profile.socialLinks || [];
+  const buildFocusList = profile.whatIBuild || [];
+  const faqList = Array.isArray(faqs) ? faqs : [];
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [fieldErrors, setFieldErrors] = useState({});
   const [status, setStatus] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
   const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -91,10 +94,17 @@ export function Contact({ headingTag = 'h2' }) {
                 <GradientText>Let&apos;s Connect</GradientText>
               </h3>
               <p className="contact-subtext">
-                I am currently looking for new opportunities, and my inbox is always open.
-                Whether you have a question, want to collaborate on a project, or just want to say hi,
-                I&apos;ll do my best to get back to you!
+                {profile.collaborationIntro ||
+                  "I am currently looking for new opportunities, and my inbox is always open. Whether you have a question, want to collaborate on a project, or just want to say hi, I'll do my best to get back to you!"}
               </p>
+              <div className="contact-status-badges">
+                <span className="contact-availability-pill">
+                  {profile.availabilityNote || 'Open to Software Engineering Roles & Internships'}
+                </span>
+                {profile.responseTime && (
+                  <span className="contact-response-pill">{profile.responseTime}</span>
+                )}
+              </div>
             </div>
 
             <div className="contact-channels">
@@ -258,18 +268,94 @@ export function Contact({ headingTag = 'h2' }) {
                   <Magnet padding={32} magnetStrength={6} wrapperClassName="contact-submit-magnet">
                     <Button
                       type="submit"
-                      variant="primary"
+                      variant="submit"
+                      animation="magnetic-submit"
+                      status={status === 'sending' ? 'loading' : status === 'success' ? 'success' : status === 'error' ? 'error' : 'idle'}
                       disabled={status === 'sending'}
                       className="submit-btn"
                       withArrow={status !== 'sending'}
                     >
-                      {status === 'sending' ? 'Sending Message...' : 'Send Message'}
+                      {status === 'sending'
+                        ? 'Sending Message...'
+                        : status === 'success'
+                          ? 'Message Dispatched'
+                          : 'Send Message'}
                     </Button>
                   </Magnet>
                 </ClickSpark>
               </form>
             </div>
           </AnimatedContent>
+        </div>
+
+        {/* What We Can Build & Collaboration Approach */}
+        {buildFocusList.length > 0 && (
+          <div className="contact-collab-section" aria-label="Collaboration scope and approach">
+            <div className="contact-collab-head">
+              <span className="editorial-kicker">Collaboration Scope</span>
+              <h3>What We Can Build Together</h3>
+            </div>
+            <div className="contact-collab-grid">
+              {buildFocusList.map((item, idx) => (
+                <article key={item.title || idx} className="contact-collab-card monolith-surface">
+                  <span className="home-pillar-code">{item.code || String(idx + 1).padStart(2, '0')}</span>
+                  <h4>{item.title}</h4>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Frequently Asked Questions */}
+        {faqList.length > 0 && (
+          <div className="contact-faq-section" aria-labelledby="contact-faq-heading">
+            <div className="contact-collab-head">
+              <span className="editorial-kicker">Quick Clarity</span>
+              <h3 id="contact-faq-heading">Frequently Asked Questions</h3>
+            </div>
+            <div className="contact-faq-list">
+              {faqList.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div key={faq._id || faq.question} className="contact-faq-item monolith-surface">
+                    <button
+                      type="button"
+                      className="contact-faq-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    >
+                      <span>{faq.question}</span>
+                      <FaChevronDown
+                        className={`contact-faq-chevron ${isOpen ? 'is-open' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && <p className="contact-faq-answer">{faq.answer}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Final Invitation */}
+        <div className="contact-final-cta monolith-surface">
+          <div>
+            <span className="editorial-kicker">Next Step</span>
+            <h3>Review Built Systems &amp; Credentials</h3>
+            <p>
+              Explore shipped React and Node.js builds or view the verified resume PDF before starting a conversation.
+            </p>
+          </div>
+          <div className="contact-final-actions">
+            <Button variant="primary" animation="magnetic-submit" to="/projects" withArrow>
+              Explore Projects
+            </Button>
+            <Button variant="outline" animation="magnetic-submit" to="/resume">
+              View Resume
+            </Button>
+          </div>
         </div>
       </div>
 

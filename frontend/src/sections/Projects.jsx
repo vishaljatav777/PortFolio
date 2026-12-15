@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useInRouterContext } from 'react-router-dom';
 import { FaExpand, FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
 import { projectsData } from '../data/projectsData';
 import { fetchProjects } from '../services/projectService';
@@ -13,7 +14,46 @@ import {
   TiltedCard,
 } from '../components/animations';
 import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
+import {
+  getGoogleDriveImageFallbackUrl,
+  resolveMediaImageUrl,
+} from '../utils/mediaHelpers';
 import './Projects.css';
+
+function ProjectCardImage({ project, editionLabel }) {
+  const [imageStage, setImageStage] = useState('primary'); // 'primary' | 'fallback' | 'broken'
+  const primarySrc = resolveMediaImageUrl(project.image);
+  const fallbackSrc = getGoogleDriveImageFallbackUrl(project.image);
+  const resolvedSrc = imageStage === 'fallback' && fallbackSrc ? fallbackSrc : primarySrc;
+
+  if (!resolvedSrc || imageStage === 'broken') {
+    return (
+      <div className="project-image-fallback">
+        <span className="project-fallback-kicker">{editionLabel}</span>
+        <span>{project.title}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={project.title}
+      width={960}
+      height={600}
+      loading="lazy"
+      decoding="async"
+      className="project-img"
+      onError={() => {
+        if (imageStage === 'primary' && fallbackSrc) {
+          setImageStage('fallback');
+        } else {
+          setImageStage('broken');
+        }
+      }}
+    />
+  );
+}
 
 function getCardLayoutVariant(index, totalCount) {
   if (totalCount === 1 || index === 0) {
@@ -35,6 +75,7 @@ export function Projects({
   headingTag = 'h2',
 }) {
   const { ref: sectionRef, isInView } = useInView({ threshold: 0.1 });
+  const inRouter = useInRouterContext();
   const [projects, setProjects] = useState(projectsData);
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'featured'
   const [searchQuery, setSearchQuery] = useState('');
@@ -125,7 +166,30 @@ export function Projects({
         />
 
         {showFilters && (
-          <div className="projects-controls monolith-surface">
+          <>
+            <div className="projects-manifesto monolith-surface">
+              <div className="projects-manifesto-copy">
+                <span className="editorial-kicker">Project Manifesto</span>
+                <p>
+                  Every application is engineered from schema to interface—prioritizing predictable
+                  REST contracts, responsive layouts across viewports, and clean component ownership.
+                </p>
+              </div>
+              <div className="projects-manifesto-stats">
+                <div className="projects-stat-item">
+                  <span className="projects-stat-val">{projects.length}</span>
+                  <span className="projects-stat-label">Total Builds</span>
+                </div>
+                <div className="projects-stat-item">
+                  <span className="projects-stat-val">
+                    {projects.filter((p) => p.featured).length}
+                  </span>
+                  <span className="projects-stat-label">Signature</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="projects-controls monolith-surface">
             <div className="projects-toolbar" role="group" aria-label="Filter projects">
               <button
                 type="button"
@@ -156,6 +220,7 @@ export function Projects({
               />
             </div>
           </div>
+          </>
         )}
 
         {isLoading && (
@@ -212,22 +277,7 @@ export function Projects({
                         spotlightColor="rgba(225, 221, 213, 0.14)"
                       >
                         <div className="project-image-container">
-                          {project.image ? (
-                            <img
-                              src={project.image}
-                              alt={project.title}
-                              width={960}
-                              height={600}
-                              loading="lazy"
-                              decoding="async"
-                              className="project-img"
-                            />
-                          ) : (
-                            <div className="project-image-fallback">
-                              <span className="project-fallback-kicker">{editionLabel}</span>
-                              <span>{project.title}</span>
-                            </div>
-                          )}
+                          <ProjectCardImage project={project} editionLabel={editionLabel} />
                           <button
                             type="button"
                             className="project-preview-trigger"
@@ -243,7 +293,9 @@ export function Projects({
                           <div className="project-meta-strip">
                             <span className="project-edition-code">{editionLabel}</span>
                             {project.featured && (
-                              <span className="project-featured-tag">Flagship</span>
+                              <span className="project-featured-tag">
+                                {project.sectionGroup === 'experiment' ? 'Experiment' : 'Flagship'}
+                              </span>
                             )}
                           </div>
 
@@ -260,29 +312,43 @@ export function Projects({
                           </div>
 
                           <div className="project-links">
+                            {inRouter && project.id && (
+                              <Button
+                                variant="project"
+                                animation="directional-reveal"
+                                to={`/projects/${project.id}`}
+                                withArrow
+                              >
+                                Case Study
+                              </Button>
+                            )}
                             {project.liveLink && project.liveLink !== '#' && (
-                              <a
+                              <Button
+                                variant="project"
+                                animation="directional-reveal"
                                 href={project.liveLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="project-link-btn"
                                 aria-label={`Live demo for ${project.title}`}
                               >
                                 <FaExternalLinkAlt aria-hidden="true" /> Live Demo
-                              </a>
+                              </Button>
                             )}
                             {project.codeLink && project.codeLink !== '#' && (
-                              <a
+                              <Button
+                                variant="project"
+                                animation="directional-reveal"
                                 href={project.codeLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="project-link-btn project-link-code"
+                                className="project-link-code"
                                 aria-label={`Source code for ${project.title}`}
                               >
                                 <FaGithub aria-hidden="true" /> Source Code
-                              </a>
+                              </Button>
                             )}
-                            {(!project.liveLink || project.liveLink === '#') &&
+                            {!inRouter &&
+                              (!project.liveLink || project.liveLink === '#') &&
                               (!project.codeLink || project.codeLink === '#') && (
                                 <span className="project-status-note">Private / Local Showcase</span>
                               )}
@@ -300,10 +366,31 @@ export function Projects({
         {showViewAll && (
           <div className="projects-view-all">
             <Magnet padding={48} magnetStrength={4}>
-              <Button variant="secondary" to="/projects" withArrow>
+              <Button variant="secondary" animation="directional-reveal" to="/projects" withArrow>
                 Explore All Projects
               </Button>
             </Magnet>
+          </div>
+        )}
+
+        {showFilters && (
+          <div className="projects-editorial-notes" aria-label="Under the hood and making of">
+            <div className="projects-note-card monolith-surface">
+              <span className="editorial-kicker">Under the Hood</span>
+              <h3>Architecture &amp; Stack Discipline</h3>
+              <p>
+                Projects combine modular React component hierarchies with Express REST controllers,
+                strict payload validation, indexed MongoDB/MySQL schemas, and real-time WebSockets.
+              </p>
+            </div>
+            <div className="projects-note-card monolith-surface">
+              <span className="editorial-kicker">The Making Of</span>
+              <h3>Iterative Engineering Process</h3>
+              <p>
+                Built from vanilla JavaScript fundamentals up to full-stack CMS platforms—adding
+                automated Vitest/Node regression coverage and responsive mobile support across builds.
+              </p>
+            </div>
           </div>
         )}
       </div>

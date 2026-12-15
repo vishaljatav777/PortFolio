@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Button } from '../components/common/Button';
 import { EditorialHeader } from '../components/layout/EditorialHeader';
 import {
   AnimatedContent,
@@ -186,6 +187,38 @@ export function Skills({ headingTag = 'h2', animateOnScroll = false }) {
             pauseOnHover
             ariaLabel="All technical skills"
           />
+        </div>
+
+        <div className="skills-workflow-grid" aria-label="Development and deployment workflows">
+          <div className="skills-workflow-card monolith-surface">
+            <span className="editorial-kicker">Workflow // 01</span>
+            <h3>Development Workflow</h3>
+            <p>
+              Modular Git branching, ESLint verification, Vitest &amp; Node test suites, REST API
+              input validation, and containerized local tooling with Docker.
+            </p>
+          </div>
+          <div className="skills-workflow-card monolith-surface">
+            <span className="editorial-kicker">Workflow // 02</span>
+            <h3>Deployment &amp; Operations</h3>
+            <p>
+              Production React/Vite hosting on Vercel paired with Node.js/Express APIs on Render,
+              MongoDB Atlas persistence, security headers, and first-party API rewrites.
+            </p>
+          </div>
+          <div className="skills-workflow-card monolith-surface">
+            <span className="editorial-kicker">Skills in Action</span>
+            <h3>See This Stack Deployed</h3>
+            <p>
+              Every confirmed language, framework, and database above is applied directly across
+              interactive projects in the showcase.
+            </p>
+            <div className="skills-workflow-action">
+              <Button variant="primary" animation="technical-scan" to="/projects" withArrow>
+                View Projects Built With This Stack
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

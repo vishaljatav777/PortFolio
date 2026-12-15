@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FaArrowRight, FaSyncAlt } from 'react-icons/fa';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import { AdminProfilePanel } from '../components/admin/AdminProfilePanel';
@@ -23,7 +24,20 @@ function formatAuditTimestamp(value) {
 
 export function AdminDashboardPage() {
   const { isAuthenticated, markUnauthenticated } = useAdminAuth();
-  const [activeSection, setActiveSection] = useState('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const validTabIds = ['overview', 'profile', 'projects', 'skills', 'education', 'experience', 'achievements', 'faqs', 'resume', 'inbox', 'security'];
+  const requestedTab = searchParams.get('tab');
+  const activeSection = validTabIds.includes(requestedTab) ? requestedTab : 'overview';
+  const setActiveSection = useCallback(
+    (nextTab) => {
+      if (nextTab === 'overview') {
+        setSearchParams({}, { replace: true });
+      } else {
+        setSearchParams({ tab: nextTab }, { replace: true });
+      }
+    },
+    [setSearchParams]
+  );
   const [overview, setOverview] = useState(null);
   const [loadingOverview, setLoadingOverview] = useState(true);
   const [overviewError, setOverviewError] = useState('');
@@ -74,6 +88,7 @@ export function AdminDashboardPage() {
     education: 0,
     experience: 0,
     achievements: 0,
+    faqs: 0,
   };
   const inboxStats = overview?.inbox || {
     unreadContacts: 0,
@@ -118,6 +133,12 @@ export function AdminDashboardPage() {
       title: 'Achievements',
       detail: 'Certifications, awards, issuers & verification credentials.',
       meta: `${sectionStats.achievements} Milestones`,
+    },
+    {
+      id: 'faqs',
+      title: 'Contact FAQs',
+      detail: 'Questions, answers & ordering for the Contact FAQ accordion.',
+      meta: `${sectionStats.faqs || 0} FAQs`,
     },
     {
       id: 'resume',

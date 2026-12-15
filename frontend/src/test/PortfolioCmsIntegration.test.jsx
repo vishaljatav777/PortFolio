@@ -4,6 +4,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../App';
 import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
+import {
+  normalizeProjectGallery,
+  resolveMediaImageUrl,
+} from '../utils/mediaHelpers';
 import * as portfolioService from '../services/portfolioService';
 
 describe('Public Portfolio CMS Integration & Media Modal', () => {
@@ -82,5 +86,35 @@ describe('Public Portfolio CMS Integration & Media Modal', () => {
       'src',
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'
     );
+  });
+
+  it('normalizes Google Drive image links, gallery ordering/captions, and renders /projects/:id case study route', () => {
+    const driveShareUrl = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing';
+    expect(resolveMediaImageUrl(driveShareUrl)).toBe(
+      'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz&sz=w1600'
+    );
+
+    const gallery = normalizeProjectGallery({
+      image: '/projects/portfolio.webp',
+      gallery: [
+        { url: driveShareUrl, caption: 'Drive shot', order: 2 },
+        { url: '/projects/calculator.webp', caption: 'Calc UI', order: 1 },
+      ],
+    });
+
+    expect(gallery.map((g) => g.resolvedUrl)).toEqual([
+      '/projects/portfolio.webp',
+      '/projects/calculator.webp',
+      'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz&sz=w1600',
+    ]);
+    expect(gallery[1].caption).toBe('Calc UI');
+
+    render(
+      <MemoryRouter initialEntries={['/projects/portfolio-website']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('heading', { name: 'Portfolio Website', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Technical Architecture/i })).toBeInTheDocument();
   });
 });

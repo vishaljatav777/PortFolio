@@ -238,7 +238,9 @@ export function WebsiteRating() {
 
             <Button
               type="submit"
-              variant="primary"
+              variant="submit"
+              animation="magnetic-submit"
+              status={submitState === 'submitting' ? 'loading' : submitState === 'success' ? 'success' : submitState === 'error' ? 'error' : 'idle'}
               className="rating-submit-btn"
               disabled={submitState === 'submitting' || alreadySubmitted}
             >

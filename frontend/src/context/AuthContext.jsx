@@ -5,6 +5,7 @@ import {
   fetchCurrentAdminRequest,
   loginAdminRequest,
   logoutAdminRequest,
+  registerAdminUnauthorizedHandler,
   revokeAllAdminSessionsRequest,
   setAdminCsrfToken,
 } from '../services/adminService';
@@ -179,6 +180,14 @@ export function AdminAuthProvider({ children }) {
 
   const markUnauthenticated = useCallback(() => {
     clearAuthState('unauthenticated', '');
+  }, [clearAuthState]);
+
+  useEffect(() => {
+    return registerAdminUnauthorizedHandler(() => {
+      if (mountedRef.current) {
+        clearAuthState('unauthenticated', 'Your session has expired. Please sign in again.');
+      }
+    });
   }, [clearAuthState]);
 
   const value = {

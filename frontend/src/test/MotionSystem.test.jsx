@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { Magnet } from '../components/animations/Magnet';
+import { SpotlightCard } from '../components/animations/SpotlightCard';
 import { CustomCursor } from '../components/layout/CustomCursor';
 import { ScrollProgressBar } from '../components/layout/ScrollProgressBar';
 import {
@@ -104,5 +105,40 @@ describe('Cinematic Luxury Motion System', () => {
       </Magnet>
     );
     expect(mobileMagnet.container.querySelector('[data-magnetic="true"]')).not.toBeInTheDocument();
+  });
+
+  it('skips SpotlightCard pointer coordinate DOM updates on touch devices', () => {
+    mockMediaQueries(['(pointer: coarse)']);
+    const { container } = render(
+      <SpotlightCard>
+        <span>Touch Card</span>
+      </SpotlightCard>
+    );
+
+    const card = container.querySelector('.rb-spotlight-card');
+    expect(card).toBeInTheDocument();
+    fireEvent.mouseMove(card, { clientX: 50, clientY: 60 });
+    expect(card.style.getPropertyValue('--mouse-x')).toBe('');
+  });
+
+  it('supports semantic Button variants, page-specific animations, and loading status states', () => {
+    render(
+      <MemoryRouter>
+        <Button variant="download" animation="document-progress" status="loading">
+          Preparing PDF...
+        </Button>
+        <Button variant="project" animation="directional-reveal" to="/projects/calculator">
+          Case Study
+        </Button>
+      </MemoryRouter>
+    );
+
+    const loadingBtn = screen.getByRole('button', { name: 'Preparing PDF...' });
+    expect(loadingBtn).toBeDisabled();
+    expect(loadingBtn).toHaveAttribute('aria-busy', 'true');
+    expect(loadingBtn).toHaveClass('btn-download', 'btn-anim-document-progress', 'is-loading');
+
+    const projectLink = screen.getByRole('link', { name: 'Case Study' });
+    expect(projectLink).toHaveClass('btn-project', 'btn-anim-directional-reveal');
   });
 });

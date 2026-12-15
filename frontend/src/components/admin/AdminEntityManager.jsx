@@ -22,6 +22,7 @@ export function AdminEntityManager({ config, onMutation }) {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -96,8 +97,9 @@ export function AdminEntityManager({ config, onMutation }) {
   };
 
   const handleQuickToggleStatus = async (item) => {
-    if (saving) return;
+    if (saving || togglingId) return;
     const nextStatus = item.status === 'draft' ? 'published' : 'draft';
+    setTogglingId(item._id);
     setErrorMsg('');
     try {
       await updateAdminCollectionItem(config.resource, item._id, { status: nextStatus }, { partial: true });
@@ -106,6 +108,8 @@ export function AdminEntityManager({ config, onMutation }) {
       setSuccessMsg(`${config.singular} marked as ${nextStatus}.`);
     } catch (err) {
       setErrorMsg(err.message || 'Unable to update publication status.');
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -287,6 +291,7 @@ export function AdminEntityManager({ config, onMutation }) {
                   type="button"
                   className="admin-btn-secondary"
                   onClick={() => handleQuickToggleStatus(item)}
+                  disabled={togglingId === item._id}
                   title={item.status === 'draft' ? 'Publish item' : 'Move to draft'}
                 >
                   {item.status === 'draft' ? <FaEye aria-hidden="true" /> : <FaEyeSlash aria-hidden="true" />}
