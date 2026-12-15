@@ -7,6 +7,7 @@ import { Skill } from '../models/Skill.js';
 import { Education } from '../models/Education.js';
 import { Experience } from '../models/Experience.js';
 import { Achievement } from '../models/Achievement.js';
+import { Faq } from '../models/Faq.js';
 import { ResumeConfig } from '../models/ResumeConfig.js';
 import { Contact } from '../models/Contact.js';
 import { WebsiteRating } from '../models/WebsiteRating.js';
@@ -16,6 +17,7 @@ import {
   INITIAL_ACHIEVEMENTS,
   INITIAL_EDUCATION,
   INITIAL_EXPERIENCES,
+  INITIAL_FAQS,
   INITIAL_PROFILE,
   INITIAL_RESUME_CONFIG,
   INITIAL_SKILLS,
@@ -84,7 +86,7 @@ export async function getPublicPortfolioContent() {
     return publicPortfolioCache;
   }
 
-  const [profile, projects, skills, education, experience, achievements, resume] =
+  const [profile, projects, skills, education, experience, achievements, faqs, resume] =
     await Promise.all([
       fetchPublishedProfile(),
       getAllProjects(),
@@ -92,6 +94,7 @@ export async function getPublicPortfolioContent() {
       fetchPublishedList(Education, INITIAL_EDUCATION, 'education'),
       fetchPublishedList(Experience, INITIAL_EXPERIENCES, 'experience'),
       fetchPublishedList(Achievement, INITIAL_ACHIEVEMENTS, 'achievements'),
+      fetchPublishedList(Faq, INITIAL_FAQS, 'faqs'),
       fetchPublishedResumeConfig(),
     ]);
 
@@ -102,6 +105,7 @@ export async function getPublicPortfolioContent() {
     education,
     experience,
     achievements,
+    faqs,
     resume,
   };
 
@@ -127,6 +131,7 @@ export async function getAdminOverviewStats() {
     totalEducation,
     totalExperience,
     totalAchievements,
+    totalFaqs,
     unreadContacts,
     totalContacts,
     pendingRatings,
@@ -141,6 +146,7 @@ export async function getAdminOverviewStats() {
     Education.countDocuments(),
     Experience.countDocuments(),
     Achievement.countDocuments(),
+    Faq.countDocuments(),
     Contact.countDocuments({ status: 'new' }),
     Contact.countDocuments(),
     WebsiteRating.countDocuments({ moderationStatus: 'pending' }),
@@ -164,6 +170,7 @@ export async function getAdminOverviewStats() {
       education: totalEducation,
       experience: totalExperience,
       achievements: totalAchievements,
+      faqs: totalFaqs,
     },
     inbox: {
       unreadContacts,

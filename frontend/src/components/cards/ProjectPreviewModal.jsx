@@ -1,19 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useInRouterContext } from 'react-router-dom';
 import { FaExternalLinkAlt, FaFilm, FaGithub, FaImage, FaTimes } from 'react-icons/fa';
 import { motion as Motion } from 'motion/react';
+import { Button } from '../common/Button';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { isSafeMediaUrl, resolveVideoSource } from '../../utils/mediaHelpers';
+import {
+  normalizeProjectGallery,
+  resolveVideoSource,
+} from '../../utils/mediaHelpers';
 import './ProjectPreviewModal.css';
 
 /**
  * Accessible enlarged preview & details modal for portfolio projects.
- * Supports primary thumbnail, multi-image gallery switching, overview, and video preview.
+ * Supports primary thumbnail, multi-image Drive/WebP gallery switching with captions,
+ * overview, video preview, and deep linking to full project case-study route.
  */
 export function ProjectPreviewModal({ project, onClose }) {
   const closeButtonRef = useRef(null);
+  const inRouter = useInRouterContext();
   const reducedMotion = useReducedMotion();
-  const [selectedImage, setSelectedImage] = useState('');
+  const [selectedUrl, setSelectedUrl] = useState('');
   const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
+  const [brokenImages, setBrokenImages] = useState({});
 
   useEffect(() => {
     if (!project) return undefined;
@@ -35,19 +43,7 @@ export function ProjectPreviewModal({ project, onClose }) {
     };
   }, [project, onClose]);
 
-  const galleryImages = useMemo(() => {
-    if (!project) return [];
-    const list = [];
-    if (isSafeMediaUrl(project.image)) list.push(project.image.trim());
-    if (Array.isArray(project.images)) {
-      for (const extra of project.images) {
-        if (isSafeMediaUrl(extra) && !list.includes(extra.trim())) {
-          list.push(extra.trim());
-        }
-      }
-    }
-    return list;
-  }, [project]);
+  const galleryItems = useMemo(() => normalizeProjectGallery(project), [project]);
 
   const videoInfo = useMemo(() => {
     if (!project?.videoUrl) return null;
@@ -57,10 +53,26 @@ export function ProjectPreviewModal({ project, onClose }) {
 
   if (!project) return null;
 
-  const activeImage = galleryImages.includes(selectedImage)
-    ? selectedImage
-    : galleryImages[0] || '';
+  const activeItem =
+    galleryItems.find((item) => item.resolvedUrl === selectedUrl) || galleryItems[0] || null;
+  const activeStageUrl = activeItem
+    ? brokenImages[activeItem.resolvedUrl] === 'fallback' && activeItem.fallbackUrl
+      ? activeItem.fallbackUrl
+      : activeItem.resolvedUrl
+    : '';
+  const isStageBroken = activeItem && brokenImages[activeItem.resolvedUrl] === 'failed';
   const showVideo = Boolean(videoInfo && mediaMode === 'video');
+
+  const handleStageImageError = () => {
+    if (!activeItem) return;
+    setBrokenImages((prev) => {
+      const current = prev[activeItem.resolvedUrl];
+      if (!current && activeItem.fallbackUrl) {
+        return { ...prev, [activeItem.resolvedUrl]: 'fallback' };
+      }
+      return { ...prev, [activeItem.resolvedUrl]: 'failed' };
+    });
+  };
 
   const dialogContent = (
     <div
@@ -130,11 +142,12 @@ export function ProjectPreviewModal({ project, onClose }) {
               </a>
             </div>
           )
-        ) : activeImage ? (
+        ) : activeStageUrl && !isStageBroken ? (
           <img
-            src={activeImage}
+            src={activeStageUrl}
             alt={`${project.title} preview`}
             className="project-preview-img"
+            onError={handleStageImageError}
           />
         ) : (
           <div className="project-preview-fallback">
@@ -143,17 +156,23 @@ export function ProjectPreviewModal({ project, onClose }) {
         )}
       </div>
 
-      {!showVideo && galleryImages.length > 1 && (
+      {!showVideo && activeItem?.caption && (
+        <p className="project-preview-caption">{activeItem.caption}</p>
+      )}
+
+      {!showVideo && galleryItems.length > 1 && (
         <div className="project-preview-thumbs" role="group" aria-label="Project gallery screenshots">
-          {galleryImages.map((imgUrl, idx) => (
+          {galleryItems.map((item, idx) => (
             <button
-              key={`${imgUrl}-${idx}`}
+              key={`${item.resolvedUrl}-${idx}`}
               type="button"
-              className={`project-preview-thumb-btn ${activeImage === imgUrl ? 'is-active' : ''}`}
-              onClick={() => setSelectedImage(imgUrl)}
+              className={`project-preview-thumb-btn ${
+                activeItem?.resolvedUrl === item.resolvedUrl ? 'is-active' : ''
+              }`}
+              onClick={() => setSelectedUrl(item.resolvedUrl)}
               aria-label={`View screenshot ${idx + 1}`}
             >
-              <img src={imgUrl} alt="" />
+              <img src={item.resolvedUrl} alt={item.caption || ''} />
             </button>
           ))}
         </div>
@@ -187,27 +206,41 @@ export function ProjectPreviewModal({ project, onClose }) {
         )}
 
         <div className="project-links">
+          {inRouter && project.id && (
+            <Button
+              variant="project"
+              animation="directional-reveal"
+              to={`/projects/${project.id}`}
+              withArrow
+              onClick={onClose}
+            >
+              Full Case Study
+            </Button>
+          )}
           {project.liveLink && project.liveLink !== '#' && (
-            <a
+            <Button
+              variant="project"
+              animation="directional-reveal"
               href={project.liveLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="project-link-btn"
               aria-label={`Open live demo for ${project.title}`}
             >
               <FaExternalLinkAlt aria-hidden="true" /> Live Demo
-            </a>
+            </Button>
           )}
           {project.codeLink && project.codeLink !== '#' && (
-            <a
+            <Button
+              variant="project"
+              animation="directional-reveal"
               href={project.codeLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="project-link-btn project-link-code"
+              className="project-link-code"
               aria-label={`View source code for ${project.title}`}
             >
               <FaGithub aria-hidden="true" /> Source Code
-            </a>
+            </Button>
           )}
         </div>
       </div>

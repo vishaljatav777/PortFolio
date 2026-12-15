@@ -232,6 +232,39 @@
   object-fit: contain;
 }
 
+.skills-workflow-grid {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.skills-workflow-card {
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.skills-workflow-card h3 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.skills-workflow-card p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+  flex: 1;
+}
+
+.skills-workflow-action {
+  margin-top: 0.5rem;
+}
+
 /* Specific Skill Icon Accent Colors */
 .skill-icon.c { color: #A8B9CC; }
 .skill-icon.java { color: #f89820; }
@@ -257,6 +290,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .skills-workflow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .skills-span-5,
   .skills-span-7 {
     grid-column: span 1;
@@ -268,7 +305,8 @@
 }
 
 @media (max-width: 640px) {
-  .skills-grid {
+  .skills-grid,
+  .skills-workflow-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

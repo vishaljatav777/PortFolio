@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { FaFilm, FaImage, FaTimes } from 'react-icons/fa';
-import { isSafeMediaUrl, resolveVideoSource } from '../../utils/mediaHelpers';
+import {
+  getGoogleDriveImageFallbackUrl,
+  isGoogleDriveUrl,
+  isSafeMediaUrl,
+  resolveMediaImageUrl,
+  resolveVideoSource,
+} from '../../utils/mediaHelpers';
 import './AdminMediaField.css';
 
 export function AdminMediaField({
@@ -13,12 +19,26 @@ export function AdminMediaField({
   curatedAssets = [],
   emptyHint = '',
 }) {
-  const [failedUrl, setFailedUrl] = useState('');
+  const [failedSrc, setFailedSrc] = useState('');
+  const [usedFallbackFor, setUsedFallbackFor] = useState('');
   const trimmed = String(value || '').trim();
   const safe = isSafeMediaUrl(trimmed);
-  const hasLoadError = Boolean(trimmed && failedUrl === trimmed);
+  const isDrive = kind === 'image' && isGoogleDriveUrl(trimmed);
+  const primaryImageSrc = kind === 'image' ? resolveMediaImageUrl(trimmed) : '';
+  const fallbackImageSrc = isDrive ? getGoogleDriveImageFallbackUrl(trimmed) : '';
+  const activeImageSrc =
+    usedFallbackFor === trimmed && fallbackImageSrc ? fallbackImageSrc : primaryImageSrc;
+  const hasLoadError = Boolean(trimmed && activeImageSrc && failedSrc === activeImageSrc);
 
   const videoMeta = kind === 'video' && trimmed ? resolveVideoSource(trimmed) : null;
+
+  const handleImageError = () => {
+    if (fallbackImageSrc && usedFallbackFor !== trimmed) {
+      setUsedFallbackFor(trimmed);
+      return;
+    }
+    setFailedSrc(activeImageSrc);
+  };
 
   return (
     <div className="admin-field admin-media-field">
@@ -76,10 +96,10 @@ export function AdminMediaField({
         <div className="admin-media-preview-box">
           {!hasLoadError ? (
             <img
-              src={trimmed}
+              src={activeImageSrc}
               alt={`${label} preview`}
               className="admin-media-thumb"
-              onError={() => setFailedUrl(trimmed)}
+              onError={handleImageError}
             />
           ) : (
             <div className="admin-media-broken">
@@ -89,9 +109,13 @@ export function AdminMediaField({
           )}
           <div className="admin-media-meta">
             <span className={`admin-media-pill ${hasLoadError ? 'is-warn' : 'is-ok'}`}>
-              {hasLoadError ? 'Check image URL / CORS' : 'Image URL valid'}
+              {hasLoadError
+                ? 'Check image URL / Drive permissions'
+                : isDrive
+                  ? 'Google Drive image resolved (ensure link is public)'
+                  : 'Image URL valid'}
             </span>
-            <span className="admin-media-url-text">{trimmed}</span>
+            <span className="admin-media-url-text">{activeImageSrc}</span>
           </div>
         </div>
       )}

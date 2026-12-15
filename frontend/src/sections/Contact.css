@@ -319,10 +319,166 @@ a.info-value:hover {
   border-top: 1px solid var(--border-metallic);
 }
 
+.contact-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.contact-availability-pill,
+.contact-response-pill {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  padding: 0.3rem 0.78rem;
+  border-radius: var(--border-radius-full);
+  border: 1px solid var(--border-metallic);
+}
+
+.contact-availability-pill {
+  background-color: var(--accent-subtle);
+  border-color: var(--glass-border-hover);
+  color: var(--accent-hover);
+}
+
+.contact-response-pill {
+  background-color: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.contact-collab-section,
+.contact-faq-section {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--border-metallic);
+}
+
+.contact-collab-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.contact-collab-head h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.contact-collab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.contact-collab-card {
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contact-collab-card h4 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.contact-collab-card p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.68;
+  margin: 0;
+}
+
+.contact-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.contact-faq-item {
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.contact-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.35rem;
+  text-align: left;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.contact-faq-trigger:hover {
+  color: var(--accent-hover);
+}
+
+.contact-faq-chevron {
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.contact-faq-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.contact-faq-answer {
+  padding: 0 1.35rem 1.15rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.contact-final-cta {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+
+.contact-final-cta h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  color: var(--text-primary);
+  margin: 0.35rem 0 0.45rem;
+}
+
+.contact-final-cta p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0;
+}
+
+.contact-final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
 @media (max-width: 900px) {
   .contact-container {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
+  }
+
+  .contact-collab-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

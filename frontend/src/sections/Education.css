@@ -186,6 +186,41 @@
   margin-bottom: 0.35rem;
 }
 
+.education-supplementary-grid {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--border-metallic);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.education-extra-card {
+  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.education-extra-card h3 {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.education-extra-card p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+  flex: 1;
+}
+
+.education-extra-action {
+  margin-top: 0.5rem;
+}
+
 @media (max-width: 1024px) {
   .education-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -193,6 +228,16 @@
 
   .education-editorial-aside {
     position: static;
+  }
+
+  .education-supplementary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .education-supplementary-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

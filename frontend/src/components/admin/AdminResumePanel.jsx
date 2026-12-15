@@ -9,6 +9,10 @@ const EMPTY_RESUME = {
   downloadUrl: '',
   externalUrl: '',
   filename: 'Vishal_Resume.pdf',
+  lastUpdatedLabel: '',
+  documentFormat: 'PDF (Google Drive)',
+  summaryNote: '',
+  highlightsText: '',
   isVisible: true,
 };
 
@@ -24,7 +28,11 @@ export function AdminResumePanel({ onMutation }) {
     fetchAdminResume()
       .then((data) => {
         if (active && data) {
-          setForm({ ...EMPTY_RESUME, ...data });
+          setForm({
+            ...EMPTY_RESUME,
+            ...data,
+            highlightsText: Array.isArray(data.highlights) ? data.highlights.join('\n') : '',
+          });
         }
       })
       .catch((err) => {
@@ -53,8 +61,18 @@ export function AdminResumePanel({ onMutation }) {
         ...form,
         downloadUrl: form.downloadUrl || derived.downloadUrl || '',
         externalUrl: form.externalUrl || derived.externalUrl || '',
+        highlights: String(form.highlightsText || '')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
       });
-      if (updated) setForm((prev) => ({ ...prev, ...updated }));
+      if (updated) {
+        setForm((prev) => ({
+          ...prev,
+          ...updated,
+          highlightsText: Array.isArray(updated.highlights) ? updated.highlights.join('\n') : prev.highlightsText,
+        }));
+      }
       setSuccessMsg('Resume configuration saved.');
       onMutation?.();
     } catch (err) {
@@ -144,6 +162,51 @@ export function AdminResumePanel({ onMutation }) {
               className="admin-input"
               value={form.filename}
               onChange={(e) => setForm((p) => ({ ...p, filename: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="res-updated" className="admin-field-label">Document Revision / Last Updated</label>
+            <input
+              id="res-updated"
+              type="text"
+              className="admin-input"
+              placeholder="e.g. Updated Dec 2026"
+              value={form.lastUpdatedLabel}
+              onChange={(e) => setForm((p) => ({ ...p, lastUpdatedLabel: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="res-format" className="admin-field-label">Document Format Label</label>
+            <input
+              id="res-format"
+              type="text"
+              className="admin-input"
+              placeholder="PDF (Google Drive)"
+              value={form.documentFormat}
+              onChange={(e) => setForm((p) => ({ ...p, documentFormat: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <label htmlFor="res-summary" className="admin-field-label">Document Summary Note</label>
+            <input
+              id="res-summary"
+              type="text"
+              className="admin-input"
+              value={form.summaryNote}
+              onChange={(e) => setForm((p) => ({ ...p, summaryNote: e.target.value }))}
+            />
+          </div>
+
+          <div className="admin-field admin-form-col-full">
+            <label htmlFor="res-highlights" className="admin-field-label">Resume Highlights (one bullet per line)</label>
+            <textarea
+              id="res-highlights"
+              className="admin-textarea"
+              value={form.highlightsText}
+              onChange={(e) => setForm((p) => ({ ...p, highlightsText: e.target.value }))}
             />
           </div>
 

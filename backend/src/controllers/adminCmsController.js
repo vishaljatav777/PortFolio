@@ -3,6 +3,7 @@ import {
   validateContactStatusPayload,
   validateEducationPayload,
   validateExperiencePayload,
+  validateFaqPayload,
   validateProfilePayload,
   validateProjectPayload,
   validateRatingModerationPayload,
@@ -17,6 +18,7 @@ import {
   deleteRatingForAdmin,
   educationAdminService,
   experienceAdminService,
+  faqAdminService,
   getProfileForAdmin,
   getResumeForAdmin,
   listContactsForAdmin,
@@ -159,6 +161,7 @@ export const skillsController = createEntityControllers(skillAdminService, valid
 export const educationController = createEntityControllers(educationAdminService, validateEducationPayload, 'Education');
 export const experienceController = createEntityControllers(experienceAdminService, validateExperiencePayload, 'Experience');
 export const achievementsController = createEntityControllers(achievementAdminService, validateAchievementPayload, 'Achievement');
+export const faqsController = createEntityControllers(faqAdminService, validateFaqPayload, 'FAQ');
 
 /* --- Contact Inbox & Rating Moderation --- */
 export async function getAdminContacts(req, res, next) {

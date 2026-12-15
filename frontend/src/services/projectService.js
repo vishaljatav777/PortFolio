@@ -20,3 +20,27 @@ export async function fetchProjects() {
   }
 }
 
+export async function fetchProjectById(id) {
+  const cleanId = String(id || '').trim();
+  if (!cleanId) return null;
+
+  const localFallback =
+    projectsData.find((p) => p.id === cleanId || p._id === cleanId) || null;
+
+  try {
+    const response = await apiClient(`/projects/${encodeURIComponent(cleanId)}`, { timeout: 4000 });
+    if (response?.data) {
+      return {
+        ...response.data,
+        image: response.data.image || fallbackImageById.get(response.data.id) || '',
+      };
+    }
+    return localFallback;
+  } catch (err) {
+    if (Number(err?.status) === 404 && !localFallback) {
+      throw err;
+    }
+    return localFallback;
+  }
+}
+

@@ -11,7 +11,7 @@ import {
 } from '../components/animations';
 import { RESUME_URL } from '../constants';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
-import { isSafeMediaUrl } from '../utils/mediaHelpers';
+import { isSafeMediaUrl, resolveMediaImageUrl } from '../utils/mediaHelpers';
 import { resolveResumeSources } from '../utils/resumeDrive';
 import './Hero.css';
 
@@ -20,7 +20,9 @@ const DriftCarExperience = lazy(() => import('../components/hero/DriftCarExperie
 
 export function Hero() {
   const { profile, resume } = usePortfolioContent();
-  const resolvedProfileImg = isSafeMediaUrl(profile.profileImage) ? profile.profileImage : profilePic;
+  const resolvedProfileImg = isSafeMediaUrl(profile.profileImage)
+    ? resolveMediaImageUrl(profile.profileImage)
+    : profilePic;
   const resumeSource = resume?.sourceUrl || RESUME_URL;
   const downloadHref =
     resume?.downloadUrl || resolveResumeSources(resumeSource).downloadUrl || resumeSource;
@@ -59,7 +61,7 @@ export function Hero() {
 
           <div className="hero-cta">
             <Magnet padding={52} magnetStrength={4}>
-              <Button variant="primary" to="/projects" withArrow>
+              <Button variant="primary" animation="magnetic-gold" to="/projects" withArrow>
                 View My Work
               </Button>
             </Magnet>
@@ -67,6 +69,7 @@ export function Hero() {
               <Magnet padding={52} magnetStrength={4}>
                 <Button
                   variant="secondary"
+                  animation="magnetic-gold"
                   href={downloadHref}
                   download={resume?.filename || 'Vishal_Resume.pdf'}
                   target="_blank"

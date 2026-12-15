@@ -6,7 +6,7 @@ import {
   fetchAdminProjects,
   updateAdminProject,
 } from '../../services/adminService';
-import { CURATED_PROJECT_ASSETS, isSafeMediaUrl } from '../../utils/mediaHelpers';
+import { CURATED_PROJECT_ASSETS, isSafeMediaUrl, resolveMediaImageUrl } from '../../utils/mediaHelpers';
 import { AdminMediaField } from './AdminMediaField';
 import { ConfirmDialog } from './ConfirmDialog';
 import './AdminCmsPanels.css';
@@ -16,11 +16,17 @@ const EMPTY_PROJECT_FORM = {
   title: '',
   description: '',
   overview: '',
+  architecture: '',
+  engineeringDecisions: '',
+  challenges: '',
+  solutions: '',
+  sectionGroup: 'signature',
   tagsText: '',
   liveLink: '',
   codeLink: '',
   image: '',
   imagesText: '',
+  gallery: [],
   videoUrl: '',
   featured: false,
   order: 0,
@@ -40,6 +46,7 @@ export function AdminProjectsPanel({ onMutation }) {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [togglingKey, setTogglingKey] = useState(null);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -71,11 +78,23 @@ export function AdminProjectsPanel({ onMutation }) {
       title: project.title || '',
       description: project.description || '',
       overview: project.overview || '',
+      architecture: project.architecture || '',
+      engineeringDecisions: project.engineeringDecisions || '',
+      challenges: project.challenges || '',
+      solutions: project.solutions || '',
+      sectionGroup: project.sectionGroup === 'experiment' ? 'experiment' : 'signature',
       tagsText: Array.isArray(project.tags) ? project.tags.join(', ') : '',
       liveLink: project.liveLink || '',
       codeLink: project.codeLink || '',
       image: project.image || '',
       imagesText: Array.isArray(project.images) ? project.images.join('\n') : '',
+      gallery: Array.isArray(project.gallery)
+        ? project.gallery.map((g, i) => ({
+            url: g?.url || '',
+            caption: g?.caption || '',
+            order: g?.order ?? i,
+          }))
+        : [],
       videoUrl: project.videoUrl || '',
       featured: Boolean(project.featured),
       order: project.order ?? 0,
@@ -87,6 +106,28 @@ export function AdminProjectsPanel({ onMutation }) {
     setSuccessMsg('');
   };
 
+  const handleGalleryChange = (idx, key, val) => {
+    setForm((prev) => {
+      const next = [...prev.gallery];
+      next[idx] = { ...next[idx], [key]: val };
+      return { ...prev, gallery: next };
+    });
+  };
+
+  const handleAddGalleryItem = () => {
+    setForm((prev) => ({
+      ...prev,
+      gallery: [...prev.gallery, { url: '', caption: '', order: prev.gallery.length }],
+    }));
+  };
+
+  const handleRemoveGalleryItem = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      gallery: prev.gallery.filter((_, i) => i !== idx),
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
@@ -96,6 +137,11 @@ export function AdminProjectsPanel({ onMutation }) {
       title: form.title.trim(),
       description: form.description.trim(),
       overview: form.overview.trim(),
+      architecture: form.architecture.trim(),
+      engineeringDecisions: form.engineeringDecisions.trim(),
+      challenges: form.challenges.trim(),
+      solutions: form.solutions.trim(),
+      sectionGroup: form.sectionGroup === 'experiment' ? 'experiment' : 'signature',
       tags: form.tagsText
         .split(',')
         .map((t) => t.trim())
@@ -107,6 +153,13 @@ export function AdminProjectsPanel({ onMutation }) {
         .split('\n')
         .map((u) => u.trim())
         .filter(Boolean),
+      gallery: (form.gallery || [])
+        .filter((item) => item.url && item.url.trim())
+        .map((item, idx) => ({
+          url: item.url.trim(),
+          caption: (item.caption || '').trim(),
+          order: Number(item.order ?? idx) || 0,
+        })),
       videoUrl: form.videoUrl.trim(),
       featured: Boolean(form.featured),
       order: Number(form.order) || 0,
@@ -137,19 +190,20 @@ export function AdminProjectsPanel({ onMutation }) {
   };
 
   const handleToggleStatus = async (project) => {
+    const rowKey = project._id || project.id;
+    if (saving || togglingKey) return;
     const nextStatus = project.status === 'draft' ? 'published' : 'draft';
+    setTogglingKey(rowKey);
     setErrorMsg('');
     try {
-      await updateAdminProject(
-        project._id || project.id,
-        { status: nextStatus },
-        { partial: true }
-      );
+      await updateAdminProject(rowKey, { status: nextStatus }, { partial: true });
       await loadProjects();
       onMutation?.();
       setSuccessMsg(`"${project.title}" marked as ${nextStatus}.`);
     } catch (err) {
       setErrorMsg(err.message || 'Unable to update publication state.');
+    } finally {
+      setTogglingKey(null);
     }
   };
 
@@ -251,6 +305,50 @@ export function AdminProjectsPanel({ onMutation }) {
             </div>
 
             <div className="admin-field admin-form-col-full">
+              <label htmlFor="proj-architecture" className="admin-field-label">Technical Architecture (Detail Page)</label>
+              <textarea
+                id="proj-architecture"
+                className="admin-textarea"
+                value={form.architecture}
+                onChange={(e) => setForm((p) => ({ ...p, architecture: e.target.value }))}
+                placeholder="System components, data flow, API boundaries..."
+              />
+            </div>
+
+            <div className="admin-field admin-form-col-full">
+              <label htmlFor="proj-decisions" className="admin-field-label">Engineering Decisions (Detail Page)</label>
+              <textarea
+                id="proj-decisions"
+                className="admin-textarea"
+                value={form.engineeringDecisions}
+                onChange={(e) => setForm((p) => ({ ...p, engineeringDecisions: e.target.value }))}
+                placeholder="Why key frameworks, storage, or patterns were selected..."
+              />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="proj-challenges" className="admin-field-label">Challenges Faced (Detail Page)</label>
+              <textarea
+                id="proj-challenges"
+                className="admin-textarea"
+                value={form.challenges}
+                onChange={(e) => setForm((p) => ({ ...p, challenges: e.target.value }))}
+                placeholder="Technical bottlenecks or constraints..."
+              />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="proj-solutions" className="admin-field-label">Solutions Implemented (Detail Page)</label>
+              <textarea
+                id="proj-solutions"
+                className="admin-textarea"
+                value={form.solutions}
+                onChange={(e) => setForm((p) => ({ ...p, solutions: e.target.value }))}
+                placeholder="How each challenge was engineered and verified..."
+              />
+            </div>
+
+            <div className="admin-field admin-form-col-full">
               <label htmlFor="proj-tags" className="admin-field-label">Technologies (comma-separated)</label>
               <input
                 id="proj-tags"
@@ -281,6 +379,59 @@ export function AdminProjectsPanel({ onMutation }) {
             />
 
             <div className="admin-field admin-form-col-full">
+              <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
+                <span className="admin-field-label">Ordered Gallery Screenshots &amp; Captions (Supports Google Drive Links)</span>
+                <button type="button" className="admin-btn-secondary" onClick={handleAddGalleryItem}>
+                  <FaPlus aria-hidden="true" />
+                  <span>Add Gallery Image</span>
+                </button>
+              </div>
+              <div className="admin-repeater-box">
+                {(form.gallery || []).length === 0 ? (
+                  <p className="admin-empty-copy">
+                    No captioned gallery items yet. Add ordered items here or list quick URLs below.
+                  </p>
+                ) : (
+                  form.gallery.map((gItem, idx) => (
+                    <div key={`gal-${idx}`} className="admin-repeater-row">
+                      <input
+                        type="url"
+                        className="admin-input"
+                        aria-label={`Gallery ${idx + 1} URL`}
+                        placeholder="https://drive.google.com/file/d/.../view or /projects/..."
+                        value={gItem.url}
+                        onChange={(e) => handleGalleryChange(idx, 'url', e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="admin-input"
+                        aria-label={`Gallery ${idx + 1} caption`}
+                        placeholder="Screenshot caption (optional)"
+                        value={gItem.caption}
+                        onChange={(e) => handleGalleryChange(idx, 'caption', e.target.value)}
+                      />
+                      <input
+                        type="number"
+                        className="admin-input"
+                        aria-label={`Gallery ${idx + 1} order`}
+                        value={gItem.order ?? idx}
+                        onChange={(e) => handleGalleryChange(idx, 'order', e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="admin-btn-danger"
+                        aria-label={`Remove gallery item ${idx + 1}`}
+                        onClick={() => handleRemoveGalleryItem(idx)}
+                      >
+                        <FaTrash aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="admin-field admin-form-col-full">
               <label htmlFor="proj-images" className="admin-field-label">Additional Gallery Image URLs (one per line)</label>
               <textarea
                 id="proj-images"
@@ -300,7 +451,7 @@ export function AdminProjectsPanel({ onMutation }) {
                     {galleryUrls.map((url, idx) => (
                       <img
                         key={`${url}-${idx}`}
-                        src={url}
+                        src={resolveMediaImageUrl(url)}
                         alt={`Gallery item ${idx + 1}`}
                         className="admin-media-thumb"
                       />
@@ -343,6 +494,19 @@ export function AdminProjectsPanel({ onMutation }) {
                 value={form.order}
                 onChange={(e) => setForm((p) => ({ ...p, order: e.target.value }))}
               />
+            </div>
+
+            <div className="admin-field">
+              <label htmlFor="proj-group" className="admin-field-label">Showcase Group</label>
+              <select
+                id="proj-group"
+                className="admin-select"
+                value={form.sectionGroup}
+                onChange={(e) => setForm((p) => ({ ...p, sectionGroup: e.target.value }))}
+              >
+                <option value="signature">Signature Builds</option>
+                <option value="experiment">More Experiments</option>
+              </select>
             </div>
 
             <div className="admin-field">
@@ -435,6 +599,7 @@ export function AdminProjectsPanel({ onMutation }) {
                   type="button"
                   className="admin-btn-secondary"
                   onClick={() => handleToggleStatus(proj)}
+                  disabled={togglingKey === (proj._id || proj.id)}
                 >
                   {proj.status === 'draft' ? <FaEye aria-hidden="true" /> : <FaEyeSlash aria-hidden="true" />}
                   <span>{proj.status === 'draft' ? 'Publish' : 'Unpublish'}</span>

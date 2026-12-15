@@ -56,6 +56,32 @@ export const INITIAL_PROFILE = {
       description: 'Schema design, indexing, and query optimization in MongoDB and MySQL.',
     },
   ],
+  whatIBuild: [
+    {
+      code: '01',
+      title: 'Full-Stack Web Applications',
+      description: 'End-to-end React and Node.js applications with structured Express APIs and MongoDB/MySQL persistence.',
+    },
+    {
+      code: '02',
+      title: 'Interactive Frontend Experiences',
+      description: 'Accessible, responsive interfaces pairing clean component architecture with GPU-composited motion.',
+    },
+    {
+      code: '03',
+      title: 'Secure API & CMS Backends',
+      description: 'Validation-first REST endpoints with session security, rate limiting, and structured error handling.',
+    },
+  ],
+  journeyText: '',
+  drivesMeText: '',
+  developmentApproachText: '',
+  beyondCodingText: '',
+  futureDirectionText: '',
+  collaborationIntro:
+    'Open to software engineering roles, internships, and full-stack web application collaborations.',
+  availabilityNote: 'Open to Software Engineering Roles & Internships',
+  responseTime: 'Typically responds within 24–48 hours',
   interests: [
     {
       code: '01',
@@ -146,6 +172,7 @@ export const INITIAL_ACHIEVEMENTS = [
     issueDate: '2024',
     credentialUrl: 'https://unstop.com/certificate-preview/9d352bce-07b9-4d33-89b4-1573c98f8db7',
     certificateImage: '',
+    category: 'competition',
     iconKey: 'certificate',
     description:
       'Earned a certificate for participation in Flipkart GRiD 6.0, showcasing problem-solving and technical skills in real-world challenges.',
@@ -160,6 +187,7 @@ export const INITIAL_ACHIEVEMENTS = [
     issueDate: '2025',
     credentialUrl: 'https://unstop.com/certificate-preview/1fd265e8-ee35-429a-8af0-b1dd6b0727ef',
     certificateImage: '',
+    category: 'competition',
     iconKey: 'certificate',
     description:
       'Participated in the Tough Tongue AI Consulting Quiz on Unstop, demonstrating structured problem-solving and technical interview readiness.',
@@ -174,9 +202,40 @@ export const INITIAL_ACHIEVEMENTS = [
     issueDate: '2025',
     credentialUrl: 'https://www.cloudskillsboost.google/public_profiles/1d6231f9-0092-4ce0-930c-16e553e6dbaa',
     certificateImage: '',
+    category: 'program',
     iconKey: 'coins',
     description:
       'Earned multiple skill badges and hands-on laboratory milestones through the Google Cloud Arcade program.',
+    order: 3,
+    status: 'published',
+    isVisible: true,
+  },
+];
+
+export const INITIAL_FAQS = [
+  {
+    question: 'What roles and opportunities are you currently open to?',
+    answer:
+      'I am currently pursuing my MCA at MANIT Bhopal (2023–2026) and am open to software engineering roles, full-stack internships, and collaborative engineering projects.',
+    category: 'Availability',
+    order: 1,
+    status: 'published',
+    isVisible: true,
+  },
+  {
+    question: 'What is your primary software engineering stack?',
+    answer:
+      'My core stack includes React, JavaScript/TypeScript, HTML5/CSS3, Node.js, Express.js, MongoDB, and MySQL, supported by Java, C, Git, and Docker workflows.',
+    category: 'Stack',
+    order: 2,
+    status: 'published',
+    isVisible: true,
+  },
+  {
+    question: 'How is the best way to reach out about a project or role?',
+    answer:
+      'You can submit an inquiry directly through the contact form on this page or email vishal.jatav.it@gmail.com. LinkedIn and GitHub channels are also active.',
+    category: 'Contact',
     order: 3,
     status: 'published',
     isVisible: true,
@@ -189,5 +248,13 @@ export const INITIAL_RESUME_CONFIG = {
   downloadUrl: 'https://drive.google.com/uc?export=download&id=1hP_acuKE5K2w-2wWdI6KXylSsUt-0pm9',
   externalUrl: 'https://drive.google.com/file/d/1hP_acuKE5K2w-2wWdI6KXylSsUt-0pm9/view?usp=sharing',
   filename: 'Vishal_Resume.pdf',
+  lastUpdatedLabel: '',
+  documentFormat: 'PDF (Google Drive)',
+  summaryNote: 'Hosted on Google Drive with embedded inline preview and direct fallback download.',
+  highlights: [
+    'MCA Candidate at MANIT Bhopal (2023–2026)',
+    'Full-Stack MERN & MySQL Application Engineering',
+    'REST API Architecture, Security & Responsive UI',
+  ],
   isVisible: true,
 };

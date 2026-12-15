@@ -169,7 +169,8 @@
   margin-bottom: 1.15rem;
 }
 
-.about-interests-grid {
+.about-interests-grid,
+.about-chapter-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -235,7 +236,8 @@
 }
 
 @media (max-width: 640px) {
-  .about-interests-grid {
+  .about-interests-grid,
+  .about-chapter-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

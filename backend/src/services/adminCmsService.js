@@ -7,6 +7,7 @@ import { Skill } from '../models/Skill.js';
 import { Education } from '../models/Education.js';
 import { Experience } from '../models/Experience.js';
 import { Achievement } from '../models/Achievement.js';
+import { Faq } from '../models/Faq.js';
 import { ResumeConfig } from '../models/ResumeConfig.js';
 import { Contact } from '../models/Contact.js';
 import { WebsiteRating } from '../models/WebsiteRating.js';
@@ -255,6 +256,12 @@ export const achievementAdminService = createEntityCrudService({
   Model: Achievement,
   entityType: 'achievement',
   labelKey: 'title',
+});
+
+export const faqAdminService = createEntityCrudService({
+  Model: Faq,
+  entityType: 'faq',
+  labelKey: 'question',
 });
 
 function sanitizeContactRecord(doc) {

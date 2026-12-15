@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { FaExternalLinkAlt } from 'react-icons/fa';
+import { Button } from '../components/common/Button';
 import { EditorialHeader } from '../components/layout/EditorialHeader';
 import {
   AnimatedContent,
@@ -9,13 +10,37 @@ import {
   SpotlightCard,
 } from '../components/animations';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
+import { resolveMediaImageUrl } from '../utils/mediaHelpers';
 import './Achievements.css';
+
+const CATEGORY_LABELS = {
+  all: 'All Milestones',
+  competition: 'Competitions & Challenges',
+  program: 'Programs & Learning',
+  certification: 'Certifications',
+  milestone: 'Recognition',
+};
 
 export function Achievements({ headingTag = 'h2' }) {
   const { achievements } = usePortfolioContent();
-  const ordered = [...achievements].reverse();
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const availableCategories = useMemo(() => {
+    const cats = new Set(achievements.map((a) => a.category || 'certification'));
+    return ['all', ...Array.from(cats)];
+  }, [achievements]);
+
+  const ordered = useMemo(() => {
+    const reversed = [...achievements].reverse();
+    if (selectedCategory === 'all') return reversed;
+    return reversed.filter((a) => (a.category || 'certification') === selectedCategory);
+  }, [achievements, selectedCategory]);
+
   const [featured, ...secondary] = ordered;
   const FeaturedIcon = featured?.icon;
+  const featuredCertImg = featured?.certificateImage
+    ? resolveMediaImageUrl(featured.certificateImage)
+    : '';
 
   return (
     <section
@@ -41,6 +66,26 @@ export function Achievements({ headingTag = 'h2' }) {
           }
         />
 
+        {availableCategories.length > 2 && (
+          <div
+            className="achievements-filter-bar"
+            role="group"
+            aria-label="Filter achievements by category"
+          >
+            {availableCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`skills-filter-tab ${selectedCategory === cat ? 'is-active' : ''}`}
+                aria-pressed={selectedCategory === cat}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                {CATEGORY_LABELS[cat] || cat}
+              </button>
+            ))}
+          </div>
+        )}
+
         {featured && (
           <AnimatedContent distance={22} className="achievement-featured-wrap">
             <a
@@ -61,6 +106,11 @@ export function Achievements({ headingTag = 'h2' }) {
                     <p className="achievement-featured-issuer">
                       Issued by <strong>{featured.issuer}</strong>
                     </p>
+                    {featuredCertImg && (
+                      <div className="achievement-cert-thumb">
+                        <img src={featuredCertImg} alt={`${featured.title} certificate`} loading="lazy" />
+                      </div>
+                    )}
                   </div>
 
                   <div className="achievement-featured-right">
@@ -83,9 +133,12 @@ export function Achievements({ headingTag = 'h2' }) {
           {secondary.map((item, index) => {
             const Icon = item.icon;
             const recordCode = `RECORD ${String(index + 1).padStart(2, '0')}`;
+            const certImg = item.certificateImage
+              ? resolveMediaImageUrl(item.certificateImage)
+              : '';
             return (
               <AnimatedContent
-                key={item.title}
+                key={item._id || item.title}
                 distance={22}
                 delay={Math.min((index + 1) * 0.08, 0.3)}
               >
@@ -112,6 +165,11 @@ export function Achievements({ headingTag = 'h2' }) {
 
                       <p className="achievement-issuer">{item.issuer}</p>
                       <div className="achievement-divider" aria-hidden="true" />
+                      {certImg && (
+                        <div className="achievement-cert-thumb is-compact">
+                          <img src={certImg} alt={`${item.title} certificate`} loading="lazy" />
+                        </div>
+                      )}
                       <p className="achievement-description">{item.description}</p>
 
                       <span className="achievement-verify-cue">
@@ -125,6 +183,25 @@ export function Achievements({ headingTag = 'h2' }) {
             );
           })}
         </ChromaGrid>
+
+        <div className="achievements-closing-band monolith-surface">
+          <div>
+            <span className="editorial-kicker">Learning Journey &amp; Next Step</span>
+            <h3>Verified Growth Applied in Production</h3>
+            <p>
+              Each challenge and cloud lab strengthens practical engineering skills applied across
+              my MCA coursework and full-stack software builds.
+            </p>
+          </div>
+          <div className="achievements-closing-actions">
+            <Button variant="primary" animation="metallic-shine" to="/projects" withArrow>
+              Explore Projects
+            </Button>
+            <Button variant="outline" animation="metallic-shine" to="/contact">
+              Connect With Me
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );

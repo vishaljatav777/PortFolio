@@ -120,4 +120,25 @@ describe('Cinematic Luxury Motion System', () => {
     fireEvent.mouseMove(card, { clientX: 50, clientY: 60 });
     expect(card.style.getPropertyValue('--mouse-x')).toBe('');
   });
+
+  it('supports semantic Button variants, page-specific animations, and loading status states', () => {
+    render(
+      <MemoryRouter>
+        <Button variant="download" animation="document-progress" status="loading">
+          Preparing PDF...
+        </Button>
+        <Button variant="project" animation="directional-reveal" to="/projects/calculator">
+          Case Study
+        </Button>
+      </MemoryRouter>
+    );
+
+    const loadingBtn = screen.getByRole('button', { name: 'Preparing PDF...' });
+    expect(loadingBtn).toBeDisabled();
+    expect(loadingBtn).toHaveAttribute('aria-busy', 'true');
+    expect(loadingBtn).toHaveClass('btn-download', 'btn-anim-document-progress', 'is-loading');
+
+    const projectLink = screen.getByRole('link', { name: 'Case Study' });
+    expect(projectLink).toHaveClass('btn-project', 'btn-anim-directional-reveal');
+  });
 });

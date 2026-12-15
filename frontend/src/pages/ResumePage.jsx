@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   FaArrowLeft,
   FaExclamationTriangle,
@@ -7,6 +6,7 @@ import {
   FaFileDownload,
   FaRedoAlt,
 } from 'react-icons/fa';
+import { Button } from '../components/common/Button';
 import { RESUME_URL } from '../constants';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { DEFAULT_RESUME_FILENAME, resolveResumeSources } from '../utils/resumeDrive';
@@ -172,10 +172,10 @@ export function ResumePage({ resumeSourceUrl }) {
         <section className="resume-section" aria-labelledby="resume-heading">
           <div className="container resume-container">
             <div className="resume-top-nav">
-              <Link to="/" className="resume-back-link">
+              <Button variant="nav" animation="document-progress" to="/" className="resume-back-link">
                 <FaArrowLeft aria-hidden="true" />
                 <span>Back to Portfolio</span>
-              </Link>
+              </Button>
               <span className="resume-dossier-tag">PDF // CURRICULUM VITAE</span>
             </div>
 
@@ -198,10 +198,10 @@ export function ResumePage({ resumeSourceUrl }) {
       <section className="resume-section" aria-labelledby="resume-heading">
         <div className="container resume-container">
           <div className="resume-top-nav">
-            <Link to="/" className="resume-back-link">
+            <Button variant="nav" animation="document-progress" to="/" className="resume-back-link">
               <FaArrowLeft aria-hidden="true" />
               <span>Back to Portfolio</span>
-            </Link>
+            </Button>
             <span className="resume-dossier-tag">PDF // CURRICULUM VITAE</span>
           </div>
 
@@ -217,9 +217,12 @@ export function ResumePage({ resumeSourceUrl }) {
             </div>
 
             <div className="resume-actions">
-              <button
+              <Button
                 type="button"
-                className="btn btn-primary resume-download-btn"
+                variant="download"
+                animation="document-progress"
+                status={downloadStatus === 'downloading' ? 'loading' : 'idle'}
+                className="resume-download-btn"
                 onClick={handleDownloadResume}
                 disabled={!sources.isValid || downloadStatus === 'downloading'}
               >
@@ -227,18 +230,20 @@ export function ResumePage({ resumeSourceUrl }) {
                 <span>
                   {downloadStatus === 'downloading' ? 'Preparing PDF...' : 'Download Resume'}
                 </span>
-              </button>
+              </Button>
 
               {sources.isValid && (
-                <a
+                <Button
+                  variant="secondary"
+                  animation="document-progress"
                   href={sources.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary resume-external-btn"
+                  className="resume-external-btn"
                 >
                   <FaExternalLinkAlt aria-hidden="true" />
                   <span>Open in New Tab</span>
-                </a>
+                </Button>
               )}
             </div>
 
@@ -292,35 +297,38 @@ export function ResumePage({ resumeSourceUrl }) {
                   <div className="resume-error-actions">
                     {sources.isValid && (
                       <>
-                        <a
+                        <Button
+                          variant="primary"
+                          animation="document-progress"
                           href={sources.externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn btn-primary"
                         >
                           <FaExternalLinkAlt aria-hidden="true" />
                           <span>Open in Google Drive</span>
-                        </a>
-                        <a
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          animation="document-progress"
                           href={sources.downloadUrl}
                           download={effectiveFilename}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn btn-secondary"
                         >
                           <FaFileDownload aria-hidden="true" />
                           <span>Download PDF</span>
-                        </a>
+                        </Button>
                       </>
                     )}
-                    <button
+                    <Button
                       type="button"
-                      className="btn btn-secondary"
+                      variant="secondary"
+                      animation="document-progress"
                       onClick={handleRetryPreview}
                     >
                       <FaRedoAlt aria-hidden="true" />
                       <span>Retry Preview</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
@@ -336,6 +344,62 @@ export function ResumePage({ resumeSourceUrl }) {
                   />
                 )
               )}
+            </div>
+          </div>
+          <div className="resume-meta-grid" aria-label="Resume overview and document details">
+            <div className="resume-info-card monolith-surface">
+              <span className="editorial-kicker">Resume Highlights</span>
+              <h3>Key Focus Summary</h3>
+              <ul className="resume-highlights-list">
+                {(Array.isArray(resume?.highlights) && resume.highlights.length > 0
+                  ? resume.highlights
+                  : [
+                      'MCA Candidate at MANIT Bhopal (2023–2026)',
+                      'Full-Stack React, Node.js, Express, MongoDB & MySQL',
+                      'REST API Validation, Session Security & Responsive Design',
+                    ]
+                ).map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="resume-info-card monolith-surface">
+              <span className="editorial-kicker">Document Information</span>
+              <h3>File Metadata</h3>
+              <dl className="resume-doc-specs">
+                <div>
+                  <dt>Filename</dt>
+                  <dd>{effectiveFilename}</dd>
+                </div>
+                <div>
+                  <dt>Format &amp; Source</dt>
+                  <dd>{resume?.documentFormat || 'PDF (Google Drive)'}</dd>
+                </div>
+                {resume?.lastUpdatedLabel && (
+                  <div>
+                    <dt>Revision</dt>
+                    <dd>{resume.lastUpdatedLabel}</dd>
+                  </div>
+                )}
+              </dl>
+              {resume?.summaryNote && <p className="resume-doc-note">{resume.summaryNote}</p>}
+            </div>
+          </div>
+
+          <div className="resume-final-cta monolith-surface">
+            <div>
+              <span className="editorial-kicker">Next Step</span>
+              <h3>Interested in Working Together?</h3>
+              <p>Review shipped projects or get in touch directly regarding engineering roles and internships.</p>
+            </div>
+            <div className="resume-actions">
+              <Button variant="primary" animation="document-progress" to="/contact" withArrow>
+                Contact Me
+              </Button>
+              <Button variant="outline" animation="document-progress" to="/projects">
+                View Projects
+              </Button>
             </div>
           </div>
         </div>

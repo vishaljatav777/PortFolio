@@ -1,3 +1,5 @@
+import { extractGoogleDriveFileId } from './resumeDrive';
+
 export const CURATED_PROJECT_ASSETS = [
   { label: 'Portfolio WebP', url: '/projects/portfolio.webp' },
   { label: 'Calculator WebP', url: '/projects/calculator.webp' },
@@ -17,6 +19,78 @@ export function isSafeMediaUrl(rawUrl) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Resolves image URLs for reliable <img> rendering, converting public Google Drive
+ * sharing/preview URLs into Drive CDN thumbnail URLs while preserving normal URLs.
+ */
+export function resolveMediaImageUrl(rawUrl) {
+  const input = String(rawUrl || '').trim();
+  if (!isSafeMediaUrl(input)) return '';
+  const driveFileId = extractGoogleDriveFileId(input);
+  if (driveFileId) {
+    return `https://drive.google.com/thumbnail?id=${driveFileId}&sz=w1600`;
+  }
+  return input;
+}
+
+export function getGoogleDriveImageFallbackUrl(rawUrl) {
+  const driveFileId = extractGoogleDriveFileId(rawUrl);
+  return driveFileId ? `https://lh3.googleusercontent.com/d/${driveFileId}=w1600` : '';
+}
+
+export function isGoogleDriveUrl(rawUrl) {
+  return Boolean(extractGoogleDriveFileId(rawUrl));
+}
+
+/**
+ * Merges primary project image, structured gallery items ({ url, caption, order }),
+ * and legacy images[] strings into a sorted, deduplicated gallery array.
+ */
+export function normalizeProjectGallery(project) {
+  if (!project || typeof project !== 'object') return [];
+  const entries = [];
+  const seen = new Set();
+
+  const pushItem = (rawUrl, caption = '', order = entries.length) => {
+    const raw = String(rawUrl || '').trim();
+    const resolvedUrl = resolveMediaImageUrl(raw);
+    if (!resolvedUrl) return;
+    const dedupeKey = resolvedUrl.toLowerCase();
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+    entries.push({
+      url: raw,
+      resolvedUrl,
+      fallbackUrl: getGoogleDriveImageFallbackUrl(raw),
+      caption: String(caption || '').trim(),
+      order: Number.isFinite(Number(order)) ? Number(order) : entries.length,
+    });
+  };
+
+  if (project.image) {
+    pushItem(project.image, '', -1000);
+  }
+
+  if (Array.isArray(project.gallery)) {
+    const sorted = [...project.gallery].sort(
+      (a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0)
+    );
+    sorted.forEach((item, idx) => {
+      if (item && typeof item === 'object') {
+        pushItem(item.url, item.caption || '', item.order ?? idx);
+      } else if (typeof item === 'string') {
+        pushItem(item, '', idx);
+      }
+    });
+  }
+
+  if (Array.isArray(project.images)) {
+    project.images.forEach((url, idx) => pushItem(url, '', idx + 100));
+  }
+
+  return entries;
 }
 
 export function resolveVideoSource(rawUrl) {
