@@ -100,6 +100,17 @@ export function Footer() {
   const uniqueText = stats ? Number(stats.uniqueVisitors || 0).toLocaleString() : '—';
   const activeText = stats ? Number(stats.activeVisitors || 0).toLocaleString() : '—';
 
+  const handleScrollToTop = () => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
   return (
     <footer className="footer">
       <div className="footer-container">
@@ -222,32 +233,30 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom-bar">
-          <div className="footer-copyright">
-            <p>&copy; {currentYear} Vishal Jatav. All rights reserved.</p>
+          <div className="footer-bottom-columns">
+            <div className="footer-bottom-left">
+              <p className="footer-bottom-primary">&copy; {currentYear} Vishal Jatav</p>
+              <p className="footer-bottom-secondary">All rights reserved.</p>
+            </div>
+
+            <div className="footer-bottom-right">
+              <p className="footer-bottom-primary">Full-Stack Developer</p>
+              <p className="footer-bottom-secondary">Building digital experiences.</p>
+            </div>
           </div>
-          <div className="footer-credits">
-            <span className="footer-attribution">
-              3D Showcase:{' '}
-              <a
-                href="https://skfb.ly/oyM8P"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-attribution-link"
-              >
-                BMW M4 Model by SRT Performance
-              </a>{' '}
-              (
-              <a
-                href="https://creativecommons.org/licenses/by/4.0/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-attribution-link"
-              >
-                CC BY 4.0
-              </a>
-              )
-            </span>
-            <span className="footer-edition-mark">Silver Empire &times; Black Sovereign</span>
+
+          <div className="footer-bottom-row">
+            <button
+              type="button"
+              className="footer-back-to-top"
+              onClick={handleScrollToTop}
+              aria-label="Back to top"
+            >
+              <span>Back to top</span>
+              <span className="footer-back-arrow" aria-hidden="true">
+                &uarr;
+              </span>
+            </button>
           </div>
         </div>
       </div>

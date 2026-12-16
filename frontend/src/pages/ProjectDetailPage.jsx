@@ -14,12 +14,18 @@ import {
   LuGithub,
   LuImage,
   LuLayers,
+  LuSparkles,
   LuTriangleAlert,
 } from 'react-icons/lu';
 import { Button } from '../components/common/Button';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { fetchProjectById } from '../services/projectService';
-import { normalizeProjectGallery, resolveVideoSource } from '../utils/mediaHelpers';
+import {
+  getNextImageFailureState,
+  getResolvedGallerySrc,
+  normalizeProjectGallery,
+  resolveVideoSource,
+} from '../utils/mediaHelpers';
 import { NotFoundPage } from './NotFoundPage';
 import './ProjectDetailPage.css';
 
@@ -144,6 +150,16 @@ export function ProjectDetailPage() {
     return resolved.kind === 'invalid' ? null : resolved;
   }, [project]);
 
+  const customSections = useMemo(
+    () =>
+      Array.isArray(project?.customSections)
+        ? [...project.customSections]
+            .filter((sec) => sec && (sec.title || sec.body))
+            .sort((a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0))
+        : [],
+    [project?.customSections]
+  );
+
   if (notFound || !project) {
     return <NotFoundPage />;
   }
@@ -153,13 +169,14 @@ export function ProjectDetailPage() {
   const hasCodeLink = Boolean(project.codeLink && project.codeLink !== '#');
   const activeItem =
     galleryItems.find((item) => item.resolvedUrl === selectedUrl) || galleryItems[0] || null;
-  const activeStageUrl = activeItem
-    ? brokenImages[activeItem.resolvedUrl] === 'fallback' && activeItem.fallbackUrl
-      ? activeItem.fallbackUrl
-      : activeItem.resolvedUrl
-    : '';
-  const isStageBroken = activeItem && brokenImages[activeItem.resolvedUrl] === 'failed';
+  const activeStageUrl = getResolvedGallerySrc(brokenImages, activeItem);
+  const isStageBroken = Boolean(activeItem && !activeStageUrl);
   const showVideo = Boolean(videoInfo && mediaMode === 'video');
+
+  const handleImageError = (targetItem) => {
+    if (!targetItem) return;
+    setBrokenImages((prev) => getNextImageFailureState(prev, targetItem));
+  };
 
   const architectureFallback = `Engineered using ${
     tags.join(', ') || 'modern web technologies'
@@ -340,16 +357,7 @@ export function ProjectDetailPage() {
                     src={activeStageUrl}
                     alt={activeItem?.caption || `${project.title} screenshot`}
                     className="project-preview-img"
-                    onError={() => {
-                      if (!activeItem) return;
-                      setBrokenImages((prev) => {
-                        const curr = prev[activeItem.resolvedUrl];
-                        if (!curr && activeItem.fallbackUrl) {
-                          return { ...prev, [activeItem.resolvedUrl]: 'fallback' };
-                        }
-                        return { ...prev, [activeItem.resolvedUrl]: 'failed' };
-                      });
-                    }}
+                    onError={() => handleImageError(activeItem)}
                   />
                 ) : (
                   <div className="project-preview-fallback">
@@ -364,19 +372,32 @@ export function ProjectDetailPage() {
 
               {!showVideo && galleryItems.length > 1 && (
                 <div className="project-detail-thumbs" role="group" aria-label="Project screenshots">
-                  {galleryItems.map((item, idx) => (
-                    <button
-                      key={`${item.resolvedUrl}-${idx}`}
-                      type="button"
-                      className={`project-preview-thumb-btn ${
-                        activeItem?.resolvedUrl === item.resolvedUrl ? 'is-active' : ''
-                      }`}
-                      onClick={() => setSelectedUrl(item.resolvedUrl)}
-                      aria-label={`View screenshot ${idx + 1}`}
-                    >
-                      <img src={item.resolvedUrl} alt={item.caption || ''} />
-                    </button>
-                  ))}
+                  {galleryItems.map((item, idx) => {
+                    const thumbSrc = getResolvedGallerySrc(brokenImages, item);
+                    return (
+                      <button
+                        key={`${item.resolvedUrl}-${idx}`}
+                        type="button"
+                        className={`project-preview-thumb-btn ${
+                          activeItem?.resolvedUrl === item.resolvedUrl ? 'is-active' : ''
+                        }`}
+                        onClick={() => setSelectedUrl(item.resolvedUrl)}
+                        aria-label={`View screenshot ${idx + 1}`}
+                      >
+                        {thumbSrc ? (
+                          <img
+                            src={thumbSrc}
+                            alt={item.caption || ''}
+                            onError={() => handleImageError(item)}
+                          />
+                        ) : (
+                          <span className="project-preview-thumb-fallback" aria-hidden="true">
+                            <LuImage />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -465,6 +486,35 @@ export function ProjectDetailPage() {
                 )}
               </div>
             )}
+
+            {customSections.map((sec, idx) => {
+              const baseNumber = project.challenges || project.solutions ? 6 : 4;
+              const codeStr = String(baseNumber + idx).padStart(2, '0');
+              const isLastOddCard =
+                customSections.length >= 3 &&
+                customSections.length % 2 === 1 &&
+                idx === customSections.length - 1;
+              const shouldSpanFull = customSections.length === 1 || isLastOddCard;
+              return (
+                <article
+                  key={`${sec.title}-${idx}`}
+                  className={`project-detail-card monolith-surface ${
+                    shouldSpanFull ? 'project-detail-full' : ''
+                  }`}
+                >
+                  <div className="project-card-header">
+                    <span className="project-card-icon" aria-hidden="true">
+                      <LuSparkles />
+                    </span>
+                    <div>
+                      <span className="editorial-kicker">{codeStr} // Project Note</span>
+                      <h2>{sec.title}</h2>
+                    </div>
+                  </div>
+                  <CaseStudyText text={sec.body} bulletIcon={<LuCheck />} />
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -5,6 +5,8 @@ import { motion as Motion } from 'motion/react';
 import { Button } from '../common/Button';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import {
+  getNextImageFailureState,
+  getResolvedGallerySrc,
   normalizeProjectGallery,
   resolveVideoSource,
 } from '../../utils/mediaHelpers';
@@ -55,23 +57,13 @@ export function ProjectPreviewModal({ project, onClose }) {
 
   const activeItem =
     galleryItems.find((item) => item.resolvedUrl === selectedUrl) || galleryItems[0] || null;
-  const activeStageUrl = activeItem
-    ? brokenImages[activeItem.resolvedUrl] === 'fallback' && activeItem.fallbackUrl
-      ? activeItem.fallbackUrl
-      : activeItem.resolvedUrl
-    : '';
-  const isStageBroken = activeItem && brokenImages[activeItem.resolvedUrl] === 'failed';
+  const activeStageUrl = getResolvedGallerySrc(brokenImages, activeItem);
+  const isStageBroken = Boolean(activeItem && !activeStageUrl);
   const showVideo = Boolean(videoInfo && mediaMode === 'video');
 
-  const handleStageImageError = () => {
-    if (!activeItem) return;
-    setBrokenImages((prev) => {
-      const current = prev[activeItem.resolvedUrl];
-      if (!current && activeItem.fallbackUrl) {
-        return { ...prev, [activeItem.resolvedUrl]: 'fallback' };
-      }
-      return { ...prev, [activeItem.resolvedUrl]: 'failed' };
-    });
+  const handleImageError = (targetItem) => {
+    if (!targetItem) return;
+    setBrokenImages((prev) => getNextImageFailureState(prev, targetItem));
   };
 
   const dialogContent = (
@@ -147,7 +139,7 @@ export function ProjectPreviewModal({ project, onClose }) {
             src={activeStageUrl}
             alt={`${project.title} preview`}
             className="project-preview-img"
-            onError={handleStageImageError}
+            onError={() => handleImageError(activeItem)}
           />
         ) : (
           <div className="project-preview-fallback">
@@ -162,19 +154,32 @@ export function ProjectPreviewModal({ project, onClose }) {
 
       {!showVideo && galleryItems.length > 1 && (
         <div className="project-preview-thumbs" role="group" aria-label="Project gallery screenshots">
-          {galleryItems.map((item, idx) => (
-            <button
-              key={`${item.resolvedUrl}-${idx}`}
-              type="button"
-              className={`project-preview-thumb-btn ${
-                activeItem?.resolvedUrl === item.resolvedUrl ? 'is-active' : ''
-              }`}
-              onClick={() => setSelectedUrl(item.resolvedUrl)}
-              aria-label={`View screenshot ${idx + 1}`}
-            >
-              <img src={item.resolvedUrl} alt={item.caption || ''} />
-            </button>
-          ))}
+          {galleryItems.map((item, idx) => {
+            const thumbSrc = getResolvedGallerySrc(brokenImages, item);
+            return (
+              <button
+                key={`${item.resolvedUrl}-${idx}`}
+                type="button"
+                className={`project-preview-thumb-btn ${
+                  activeItem?.resolvedUrl === item.resolvedUrl ? 'is-active' : ''
+                }`}
+                onClick={() => setSelectedUrl(item.resolvedUrl)}
+                aria-label={`View screenshot ${idx + 1}`}
+              >
+                {thumbSrc ? (
+                  <img
+                    src={thumbSrc}
+                    alt={item.caption || ''}
+                    onError={() => handleImageError(item)}
+                  />
+                ) : (
+                  <span className="project-preview-thumb-fallback" aria-hidden="true">
+                    <FaImage />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 

@@ -45,11 +45,32 @@ describe('Admin CMS Interactive CRUD Panels', () => {
     fireEvent.change(screen.getByLabelText('Summary Description'), {
       target: { value: 'Engineered full-stack architecture.' },
     });
+    fireEvent.click(screen.getByRole('button', { name: /Add Gallery Image/i }));
+    fireEvent.change(screen.getByLabelText('Gallery 1 URL'), {
+      target: { value: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQr/view' },
+    });
+    expect(screen.getByAltText('Gallery preview 1')).toHaveAttribute(
+      'src',
+      'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQr&sz=w1600'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Add Custom Section/i }));
+    fireEvent.change(screen.getByLabelText('Custom section 1 title'), {
+      target: { value: 'Security Architecture' },
+    });
+    fireEvent.change(screen.getByLabelText('Custom section 1 content'), {
+      target: { value: '- HttpOnly SameSite=Lax cookies' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Create Project/i }));
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'next-project', title: 'Next Gen Portal' })
+        expect.objectContaining({
+          id: 'next-project',
+          title: 'Next Gen Portal',
+          customSections: [
+            { title: 'Security Architecture', body: '- HttpOnly SameSite=Lax cookies', order: 0 },
+          ],
+        })
       );
     });
 
@@ -117,5 +138,24 @@ describe('Admin CMS Interactive CRUD Panels', () => {
     await waitFor(() => {
       expect(ratingSpy).toHaveBeenCalledWith('r1', 'approved');
     });
+  });
+
+  it('caps project custom sections at 8 and shows accessible limit feedback', async () => {
+    vi.spyOn(adminService, 'fetchAdminProjects').mockResolvedValue([]);
+
+    render(<AdminProjectsPanel />);
+    await screen.findByText(/No projects found/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /New Project/i }));
+    const addBtn = screen.getByRole('button', { name: /Add Custom Section/i });
+    expect(screen.getByText('0 / 8 custom sections')).toBeInTheDocument();
+
+    for (let i = 0; i < 8; i += 1) {
+      fireEvent.click(addBtn);
+    }
+
+    expect(addBtn).toBeDisabled();
+    expect(screen.getByText('Maximum of 8 custom sections reached.')).toBeInTheDocument();
+    expect(screen.getAllByPlaceholderText(/Section title/i)).toHaveLength(8);
   });
 });

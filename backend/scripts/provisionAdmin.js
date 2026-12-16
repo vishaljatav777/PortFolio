@@ -81,7 +81,7 @@ async function provision() {
         },
         $inc: { tokenVersion: 1 },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     await AdminAuditLog.create({

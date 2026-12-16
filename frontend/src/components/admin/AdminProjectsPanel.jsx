@@ -6,10 +6,17 @@ import {
   fetchAdminProjects,
   updateAdminProject,
 } from '../../services/adminService';
-import { CURATED_PROJECT_ASSETS, isSafeMediaUrl, resolveMediaImageUrl } from '../../utils/mediaHelpers';
+import {
+  CURATED_PROJECT_ASSETS,
+  getGoogleDriveImageFallbackUrl,
+  isSafeMediaUrl,
+  resolveMediaImageUrl,
+} from '../../utils/mediaHelpers';
 import { AdminMediaField } from './AdminMediaField';
 import { ConfirmDialog } from './ConfirmDialog';
 import './AdminCmsPanels.css';
+
+const MAX_CUSTOM_SECTIONS = 8;
 
 const EMPTY_PROJECT_FORM = {
   id: '',
@@ -27,12 +34,44 @@ const EMPTY_PROJECT_FORM = {
   image: '',
   imagesText: '',
   gallery: [],
+  customSections: [],
   videoUrl: '',
   featured: false,
   order: 0,
   status: 'published',
   isVisible: true,
 };
+
+function SafeGalleryThumb({ url, alt }) {
+  const [phase, setPhase] = useState('primary'); // 'primary' | 'fallback' | 'broken'
+
+  const primarySrc = resolveMediaImageUrl(url);
+  const fallbackSrc = getGoogleDriveImageFallbackUrl(url);
+  const src = phase === 'fallback' && fallbackSrc ? fallbackSrc : primarySrc;
+
+  if (!src || phase === 'broken') {
+    return (
+      <span className="admin-gallery-thumb-broken" title="Image preview unavailable">
+        Unavailable
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="admin-media-thumb"
+      onError={() => {
+        if (phase === 'primary' && fallbackSrc) {
+          setPhase('fallback');
+        } else {
+          setPhase('broken');
+        }
+      }}
+    />
+  );
+}
 
 export function AdminProjectsPanel({ onMutation }) {
   const [projects, setProjects] = useState([]);
@@ -95,6 +134,13 @@ export function AdminProjectsPanel({ onMutation }) {
             order: g?.order ?? i,
           }))
         : [],
+      customSections: Array.isArray(project.customSections)
+        ? project.customSections.map((sec, i) => ({
+            title: sec?.title || '',
+            body: sec?.body || '',
+            order: sec?.order ?? i,
+          }))
+        : [],
       videoUrl: project.videoUrl || '',
       featured: Boolean(project.featured),
       order: project.order ?? 0,
@@ -125,6 +171,36 @@ export function AdminProjectsPanel({ onMutation }) {
     setForm((prev) => ({
       ...prev,
       gallery: prev.gallery.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleCustomSectionChange = (idx, key, val) => {
+    setForm((prev) => {
+      const next = [...prev.customSections];
+      next[idx] = { ...next[idx], [key]: val };
+      return { ...prev, customSections: next };
+    });
+  };
+
+  const handleAddCustomSection = () => {
+    setForm((prev) => {
+      if ((prev.customSections || []).length >= MAX_CUSTOM_SECTIONS) {
+        return prev;
+      }
+      return {
+        ...prev,
+        customSections: [
+          ...prev.customSections,
+          { title: '', body: '', order: prev.customSections.length },
+        ],
+      };
+    });
+  };
+
+  const handleRemoveCustomSection = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      customSections: prev.customSections.filter((_, i) => i !== idx),
     }));
   };
 
@@ -159,6 +235,13 @@ export function AdminProjectsPanel({ onMutation }) {
           url: item.url.trim(),
           caption: (item.caption || '').trim(),
           order: Number(item.order ?? idx) || 0,
+        })),
+      customSections: (form.customSections || [])
+        .filter((sec) => sec.title && sec.title.trim())
+        .map((sec, idx) => ({
+          title: sec.title.trim(),
+          body: (sec.body || '').trim(),
+          order: Number(sec.order ?? idx) || 0,
         })),
       videoUrl: form.videoUrl.trim(),
       featured: Boolean(form.featured),
@@ -349,6 +432,82 @@ export function AdminProjectsPanel({ onMutation }) {
             </div>
 
             <div className="admin-field admin-form-col-full">
+              <div className="admin-cms-head" style={{ marginBottom: '0.4rem' }}>
+                <div>
+                  <span className="admin-field-label">
+                    Project-Specific Custom Sections (Optional Case Study Cards)
+                  </span>
+                  <span
+                    id="custom-sections-limit-note"
+                    className={`admin-limit-note ${
+                      (form.customSections || []).length >= MAX_CUSTOM_SECTIONS ? 'is-limit' : ''
+                    }`}
+                    aria-live="polite"
+                  >
+                    {(form.customSections || []).length >= MAX_CUSTOM_SECTIONS
+                      ? `Maximum of ${MAX_CUSTOM_SECTIONS} custom sections reached.`
+                      : `${(form.customSections || []).length} / ${MAX_CUSTOM_SECTIONS} custom sections`}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="admin-btn-secondary"
+                  onClick={handleAddCustomSection}
+                  disabled={(form.customSections || []).length >= MAX_CUSTOM_SECTIONS}
+                  aria-describedby="custom-sections-limit-note"
+                >
+                  <FaPlus aria-hidden="true" />
+                  <span>Add Custom Section</span>
+                </button>
+              </div>
+              <div className="admin-repeater-box">
+                {(form.customSections || []).length === 0 ? (
+                  <p className="admin-empty-copy">
+                    No custom sections added yet. Add project-specific notes (e.g. Database Schema, Security Model, Real-Time Flow).
+                  </p>
+                ) : (
+                  form.customSections.map((sec, idx) => (
+                    <div key={`csec-${idx}`} className="admin-repeater-section-card">
+                      <div className="admin-repeater-section-head">
+                        <input
+                          type="text"
+                          className="admin-input"
+                          aria-label={`Custom section ${idx + 1} title`}
+                          placeholder="Section title (e.g. WebSocket Synchronization)"
+                          value={sec.title}
+                          onChange={(e) => handleCustomSectionChange(idx, 'title', e.target.value)}
+                          required
+                        />
+                        <input
+                          type="number"
+                          className="admin-input"
+                          aria-label={`Custom section ${idx + 1} order`}
+                          value={sec.order ?? idx}
+                          onChange={(e) => handleCustomSectionChange(idx, 'order', e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="admin-btn-danger"
+                          aria-label={`Remove custom section ${idx + 1}`}
+                          onClick={() => handleRemoveCustomSection(idx)}
+                        >
+                          <FaTrash aria-hidden="true" />
+                        </button>
+                      </div>
+                      <textarea
+                        className="admin-textarea"
+                        aria-label={`Custom section ${idx + 1} content`}
+                        placeholder="Add paragraphs or '-' bullet points for scannable case study formatting..."
+                        value={sec.body}
+                        onChange={(e) => handleCustomSectionChange(idx, 'body', e.target.value)}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="admin-field admin-form-col-full">
               <label htmlFor="proj-tags" className="admin-field-label">Technologies (comma-separated)</label>
               <input
                 id="proj-tags"
@@ -392,41 +551,61 @@ export function AdminProjectsPanel({ onMutation }) {
                     No captioned gallery items yet. Add ordered items here or list quick URLs below.
                   </p>
                 ) : (
-                  form.gallery.map((gItem, idx) => (
-                    <div key={`gal-${idx}`} className="admin-repeater-row">
-                      <input
-                        type="url"
-                        className="admin-input"
-                        aria-label={`Gallery ${idx + 1} URL`}
-                        placeholder="https://drive.google.com/file/d/.../view or /projects/..."
-                        value={gItem.url}
-                        onChange={(e) => handleGalleryChange(idx, 'url', e.target.value)}
-                      />
-                      <input
-                        type="text"
-                        className="admin-input"
-                        aria-label={`Gallery ${idx + 1} caption`}
-                        placeholder="Screenshot caption (optional)"
-                        value={gItem.caption}
-                        onChange={(e) => handleGalleryChange(idx, 'caption', e.target.value)}
-                      />
-                      <input
-                        type="number"
-                        className="admin-input"
-                        aria-label={`Gallery ${idx + 1} order`}
-                        value={gItem.order ?? idx}
-                        onChange={(e) => handleGalleryChange(idx, 'order', e.target.value)}
-                      />
-                      <button
-                        type="button"
-                        className="admin-btn-danger"
-                        aria-label={`Remove gallery item ${idx + 1}`}
-                        onClick={() => handleRemoveGalleryItem(idx)}
-                      >
-                        <FaTrash aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))
+                  form.gallery.map((gItem, idx) => {
+                    const hasSafeGalleryUrl = isSafeMediaUrl(gItem.url);
+                    return (
+                      <div key={`gal-${idx}`} className="admin-repeater-gallery-item">
+                        <div className="admin-repeater-row">
+                          <input
+                            type="url"
+                            className="admin-input"
+                            aria-label={`Gallery ${idx + 1} URL`}
+                            placeholder="https://drive.google.com/file/d/.../view or /projects/..."
+                            value={gItem.url}
+                            onChange={(e) => handleGalleryChange(idx, 'url', e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className="admin-input"
+                            aria-label={`Gallery ${idx + 1} caption`}
+                            placeholder="Screenshot caption (optional)"
+                            value={gItem.caption}
+                            onChange={(e) => handleGalleryChange(idx, 'caption', e.target.value)}
+                          />
+                          <input
+                            type="number"
+                            className="admin-input"
+                            aria-label={`Gallery ${idx + 1} order`}
+                            value={gItem.order ?? idx}
+                            onChange={(e) => handleGalleryChange(idx, 'order', e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="admin-btn-danger"
+                            aria-label={`Remove gallery item ${idx + 1}`}
+                            onClick={() => handleRemoveGalleryItem(idx)}
+                          >
+                            <FaTrash aria-hidden="true" />
+                          </button>
+                        </div>
+                        {gItem.url.trim() && (
+                          <div className="admin-repeater-preview-row">
+                            {hasSafeGalleryUrl ? (
+                              <SafeGalleryThumb
+                                key={gItem.url.trim()}
+                                url={gItem.url.trim()}
+                                alt={gItem.caption || `Gallery preview ${idx + 1}`}
+                              />
+                            ) : (
+                              <span className="admin-gallery-thumb-broken">
+                                Unsafe or invalid URL protocol
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
                 )}
               </div>
             </div>
@@ -449,11 +628,10 @@ export function AdminProjectsPanel({ onMutation }) {
                 return (
                   <div className="admin-gallery-strip" aria-label="Additional gallery thumbnails">
                     {galleryUrls.map((url, idx) => (
-                      <img
+                      <SafeGalleryThumb
                         key={`${url}-${idx}`}
-                        src={resolveMediaImageUrl(url)}
+                        url={url}
                         alt={`Gallery item ${idx + 1}`}
-                        className="admin-media-thumb"
                       />
                     ))}
                   </div>

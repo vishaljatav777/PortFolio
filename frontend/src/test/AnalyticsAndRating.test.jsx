@@ -128,4 +128,25 @@ describe('Visitor Analytics Footer & Interactive WebsiteRating', () => {
       expect(screen.getByText(/Live rating statistics are currently unavailable/i)).toBeInTheDocument();
     });
   });
+
+  it('renders clean two-column Footer bottom without Sitemap or 3D credit and supports Back to top', async () => {
+    vi.spyOn(analyticsService, 'registerPortfolioVisit').mockRejectedValue(new Error('offline'));
+    const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const currentYear = new Date().getFullYear();
+
+    render(<Footer />);
+
+    expect(screen.getByText(`© ${currentYear} Vishal Jatav`)).toBeInTheDocument();
+    expect(screen.getByText('All rights reserved.')).toBeInTheDocument();
+    expect(screen.getByText('Full-Stack Developer')).toBeInTheDocument();
+    expect(screen.getByText('Building digital experiences.')).toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: /Sitemap/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Privacy/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /CC BY 4.0/i })).toBeNull();
+    expect(screen.queryByText(/3D Showcase:/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+  });
 });

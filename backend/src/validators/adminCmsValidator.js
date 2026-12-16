@@ -97,6 +97,39 @@ function sanitizeProjectGallery(input) {
   return items;
 }
 
+const MAX_PROJECT_CUSTOM_SECTIONS = 8;
+
+function sanitizeProjectCustomSections(input) {
+  if (!Array.isArray(input)) return [];
+  const sections = [];
+  for (let i = 0; i < input.length; i += 1) {
+    const raw = input[i];
+    if (!raw || typeof raw !== 'object') continue;
+    const title = sanitizeText(raw.title || '', { maxLen: 120, fieldName: 'Section title' });
+    const body = sanitizeText(raw.body || '', {
+      maxLen: 6000,
+      preserveNewlines: true,
+      fieldName: 'Section content',
+    });
+    if (!title && !body) continue;
+    if (!title) {
+      throw new AppError('Each custom project section requires a title.', 400);
+    }
+    if (sections.length >= MAX_PROJECT_CUSTOM_SECTIONS) {
+      throw new AppError(
+        `A project cannot have more than ${MAX_PROJECT_CUSTOM_SECTIONS} custom sections.`,
+        400
+      );
+    }
+    sections.push({
+      title,
+      body,
+      order: normalizeOrder(raw.order ?? i),
+    });
+  }
+  return sections;
+}
+
 function normalizePublishStatus(status) {
   if (status === undefined || status === null || status === '') return 'published';
   if (typeof status !== 'string' || !VALID_PUBLISH_STATUSES.has(status.trim())) {
@@ -201,20 +234,20 @@ export function validateProjectPayload(body, { isPartial = false } = {}) {
   if (!isPartial || data.overview !== undefined) {
     payload.overview = sanitizeText(data.overview || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Project overview' });
   }
-  if (data.architecture !== undefined) {
+  if (!isPartial || data.architecture !== undefined) {
     payload.architecture = sanitizeText(data.architecture || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Architecture details' });
   }
-  if (data.engineeringDecisions !== undefined) {
+  if (!isPartial || data.engineeringDecisions !== undefined) {
     payload.engineeringDecisions = sanitizeText(data.engineeringDecisions || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Engineering decisions' });
   }
-  if (data.challenges !== undefined) {
+  if (!isPartial || data.challenges !== undefined) {
     payload.challenges = sanitizeText(data.challenges || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Challenges' });
   }
-  if (data.solutions !== undefined) {
+  if (!isPartial || data.solutions !== undefined) {
     payload.solutions = sanitizeText(data.solutions || '', { maxLen: 8000, preserveNewlines: true, fieldName: 'Solutions' });
   }
-  if (data.sectionGroup !== undefined) {
-    const cleanGroup = typeof data.sectionGroup === 'string' ? data.sectionGroup.trim() : 'signature';
+  if (!isPartial || data.sectionGroup !== undefined) {
+    const cleanGroup = typeof data.sectionGroup === 'string' && data.sectionGroup.trim() ? data.sectionGroup.trim() : 'signature';
     if (!VALID_PROJECT_GROUPS.has(cleanGroup)) {
       throw new AppError('Project section group must be "signature" or "experiment".', 400);
     }
@@ -232,8 +265,11 @@ export function validateProjectPayload(body, { isPartial = false } = {}) {
   if (!isPartial || data.image !== undefined) {
     payload.image = validateSafeUrl(data.image || '', { maxLen: 500, fieldName: 'Thumbnail image URL' });
   }
-  if (data.gallery !== undefined) {
+  if (!isPartial || data.gallery !== undefined) {
     payload.gallery = sanitizeProjectGallery(data.gallery);
+  }
+  if (!isPartial || data.customSections !== undefined) {
+    payload.customSections = sanitizeProjectCustomSections(data.customSections);
   }
   if (!isPartial || data.images !== undefined) {
     payload.images = sanitizeUrlList(data.images, { maxItems: 16, fieldName: 'Additional image URLs' });
@@ -421,6 +457,9 @@ export function validateAchievementPayload(body, { isPartial = false } = {}) {
   }
   if (!isPartial || data.description !== undefined) {
     payload.description = sanitizeText(data.description, { maxLen: 1500, minLen: 10, required: true, preserveNewlines: true, fieldName: 'Description' });
+  }
+  if (!isPartial || data.featured !== undefined) {
+    payload.featured = Boolean(data.featured);
   }
   if (!isPartial || data.order !== undefined) {
     payload.order = normalizeOrder(data.order);

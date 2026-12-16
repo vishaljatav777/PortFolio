@@ -93,7 +93,7 @@ export async function recordVisit({ sessionId, visitorId, userAgent = '' }) {
           uniqueVisitors: isNewUnique ? 1 : 0,
         },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     ).lean();
   } else {
     statDoc = await VisitorStat.findOne({ key: 'portfolio' }).lean();

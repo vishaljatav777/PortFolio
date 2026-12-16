@@ -13,6 +13,7 @@ import { PortfolioProfile } from '../../src/models/PortfolioProfile.js';
 import { Contact } from '../../src/models/Contact.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
 import {
+  validateAchievementPayload,
   validateProjectPayload,
   validateSafeUrl,
 } from '../../src/validators/adminCmsValidator.js';
@@ -50,6 +51,55 @@ describe('Admin CMS CRUD & Validation API', () => {
           description: 'Description long enough for test validation.',
         }),
       { statusCode: 400 }
+    );
+
+    const normalizedFull = validateProjectPayload({
+      id: 'clean-put',
+      title: 'Clean PUT Project',
+      description: 'Valid description for full replacement check.',
+      customSections: [{ title: 'Indexing', body: '- B-Tree indexes', order: 2 }],
+    });
+    assert.equal(normalizedFull.architecture, '');
+    assert.deepEqual(normalizedFull.customSections, [
+      { title: 'Indexing', body: '- B-Tree indexes', order: 2 },
+    ]);
+
+    const normalizedAch = validateAchievementPayload({
+      title: 'Cloud Finalist',
+      issuer: 'Google Cloud',
+      description: 'Earned featured verification badge.',
+      featured: true,
+    });
+    assert.equal(normalizedAch.featured, true);
+
+    for (const validCount of [0, 1, 2, 3, 4, 7, 8]) {
+      const sections = Array.from({ length: validCount }, (_, idx) => ({
+        title: `Section ${idx + 1}`,
+        body: `Body ${idx + 1}`,
+        order: idx,
+      }));
+      const res = validateProjectPayload({
+        id: `project-count-${validCount}`,
+        title: `Count ${validCount}`,
+        description: 'Valid description for section count check.',
+        customSections: sections,
+      });
+      assert.equal(res.customSections.length, validCount);
+    }
+
+    assert.throws(
+      () =>
+        validateProjectPayload({
+          id: 'project-count-9',
+          title: 'Too Many Sections',
+          description: 'Valid description for nine-section rejection.',
+          customSections: Array.from({ length: 9 }, (_, idx) => ({
+            title: `Section ${idx + 1}`,
+            body: `Detail ${idx + 1}`,
+            order: idx,
+          })),
+        }),
+      { statusCode: 400, message: /more than 8 custom sections/i }
     );
   });
 

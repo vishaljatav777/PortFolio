@@ -42,7 +42,15 @@ describe('CMS Architecture & Data Model Suite', () => {
     assert.equal(doc.isVisible, true);
     assert.equal(doc.overview, '');
     assert.deepEqual(Array.from(doc.images), []);
+    assert.deepEqual(Array.from(doc.customSections), []);
     assert.equal(doc.videoUrl, '');
+
+    const ach = new Achievement({
+      title: 'Featured Hackathon',
+      issuer: 'MANIT',
+      description: 'Secured finalist milestone in engineering sprint.',
+    });
+    assert.equal(ach.featured, false);
   });
 
   it('defines all required CMS and Admin security models with expected collections and TTL index', () => {

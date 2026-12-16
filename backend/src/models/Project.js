@@ -9,6 +9,15 @@ const projectGalleryItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const projectCustomSectionSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    body: { type: String, default: '', trim: true, maxlength: 6000 },
+    order: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
 const projectSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, unique: true, trim: true, maxlength: 100 },
@@ -26,6 +35,7 @@ const projectSchema = new mongoose.Schema(
     image: { type: String, default: '', trim: true, maxlength: 500 },
     images: [{ type: String, trim: true, maxlength: 500 }],
     gallery: { type: [projectGalleryItemSchema], default: [] },
+    customSections: { type: [projectCustomSectionSchema], default: [] },
     videoUrl: { type: String, default: '', trim: true, maxlength: 500 },
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },

@@ -45,6 +45,33 @@ export function isGoogleDriveUrl(rawUrl) {
 }
 
 /**
+ * Returns the active image src for a gallery item given tracked failure state.
+ * Returns empty string when both primary and fallback URLs have failed.
+ */
+export function getResolvedGallerySrc(brokenImages, item) {
+  if (!item?.resolvedUrl) return '';
+  const failurePhase = brokenImages?.[item.resolvedUrl];
+  if (failurePhase === 'failed') return '';
+  if (failurePhase === 'fallback' && item.fallbackUrl) {
+    return item.fallbackUrl;
+  }
+  return item.resolvedUrl;
+}
+
+/**
+ * Computes next per-image failure phase without risking infinite fallback loops.
+ */
+export function getNextImageFailureState(prevMap, item) {
+  if (!item?.resolvedUrl) return prevMap;
+  const current = prevMap?.[item.resolvedUrl];
+  if (current === 'failed') return prevMap;
+  if (!current && item.fallbackUrl && item.fallbackUrl !== item.resolvedUrl) {
+    return { ...prevMap, [item.resolvedUrl]: 'fallback' };
+  }
+  return { ...prevMap, [item.resolvedUrl]: 'failed' };
+}
+
+/**
  * Merges primary project image, structured gallery items ({ url, caption, order }),
  * and legacy images[] strings into a sorted, deduplicated gallery array.
  */
