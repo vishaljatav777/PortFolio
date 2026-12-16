@@ -39,7 +39,7 @@ export async function upsertProfileForAdmin(payload, adminId) {
   const updated = await PortfolioProfile.findOneAndUpdate(
     { key: 'primary' },
     { $set: { ...payload, key: 'primary' } },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: 'after', runValidators: true }
   ).lean();
 
   invalidatePortfolioContentCache();
@@ -65,7 +65,7 @@ export async function upsertResumeForAdmin(payload, adminId) {
   const updated = await ResumeConfig.findOneAndUpdate(
     { key: 'primary' },
     { $set: { ...payload, key: 'primary' } },
-    { upsert: true, new: true, runValidators: true }
+    { upsert: true, returnDocument: 'after', runValidators: true }
   ).lean();
 
   invalidatePortfolioContentCache();
@@ -117,7 +117,7 @@ export async function updateProjectForAdmin(identifier, payload, adminId) {
     const updated = await Project.findOneAndUpdate(
       query,
       { $set: payload },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     ).lean();
 
     if (!updated) {
@@ -195,7 +195,7 @@ function createEntityCrudService({ Model, entityType, labelKey = 'title', defaul
       const updated = await Model.findByIdAndUpdate(
         id,
         { $set: payload },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
       ).lean();
 
       if (!updated) {
@@ -285,7 +285,7 @@ export async function updateContactStatusForAdmin(id, status, adminId) {
   const updated = await Contact.findByIdAndUpdate(
     id,
     { $set: { status } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).lean();
 
   if (!updated) throw new AppError('Contact inquiry not found.', 404);
@@ -333,7 +333,7 @@ export async function updateRatingModerationForAdmin(id, moderationStatus, admin
   const updated = await WebsiteRating.findByIdAndUpdate(
     id,
     { $set: { moderationStatus } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   )
     .select('-raterHash -ipHash')
     .lean();

@@ -32,8 +32,18 @@ export function Achievements({ headingTag = 'h2' }) {
 
   const ordered = useMemo(() => {
     const reversed = [...achievements].reverse();
-    if (selectedCategory === 'all') return reversed;
-    return reversed.filter((a) => (a.category || 'certification') === selectedCategory);
+    const filtered =
+      selectedCategory === 'all'
+        ? reversed
+        : reversed.filter((a) => (a.category || 'certification') === selectedCategory);
+    const spotlightIdx = filtered.findIndex((a) => Boolean(a.featured));
+    if (spotlightIdx > 0) {
+      const copy = [...filtered];
+      const [spotlight] = copy.splice(spotlightIdx, 1);
+      copy.unshift(spotlight);
+      return copy;
+    }
+    return filtered;
   }, [achievements, selectedCategory]);
 
   const [featured, ...secondary] = ordered;

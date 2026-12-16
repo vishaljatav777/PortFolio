@@ -130,6 +130,13 @@ describe('Public Portfolio CMS Integration & Media Modal', () => {
       engineeringDecisions: 'Adopted strict schema validation.',
       challenges: '- Cross-site cookie restrictions\n- Slow image fallback handling',
       solutions: '- First-party Vercel /api rewrite\n- Dual Google Drive CDN fallback',
+      customSections: [
+        {
+          title: 'Database Indexing',
+          body: '- Compound status index on projects\n- 90-day TTL on admin audit logs',
+          order: 1,
+        },
+      ],
       tags: ['React', 'Express', 'MongoDB'],
       featured: true,
     });
@@ -149,5 +156,106 @@ describe('Public Portfolio CMS Integration & Media Modal', () => {
     expect(screen.getByText('First-party Vercel /api rewrite')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Key Challenges/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Engineered Solutions/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Database Indexing/i })).toBeInTheDocument();
+    expect(screen.getByText('Compound status index on projects')).toBeInTheDocument();
+  });
+
+  it('switches thumbnail selector images to Drive CDN fallback and stops cleanly after second failure', async () => {
+    const driveUrl1 = 'https://drive.google.com/file/d/1ThumbOneId123456/view';
+    const driveUrl2 = 'https://drive.google.com/file/d/1ThumbTwoId123456/view';
+    const modalProject = {
+      id: 'drive-thumb-test',
+      title: 'Drive Gallery App',
+      description: 'Verifies secondary CDN fallback on thumbnail selectors.',
+      image: driveUrl1,
+      images: [driveUrl2],
+      tags: ['React'],
+    };
+
+    const { unmount } = render(<ProjectPreviewModal project={modalProject} onClose={() => {}} />);
+
+    const thumb2Btn = screen.getByRole('button', { name: 'View screenshot 2' });
+    const thumb2Img = thumb2Btn.querySelector('img');
+    expect(thumb2Img).toHaveAttribute(
+      'src',
+      'https://drive.google.com/thumbnail?id=1ThumbTwoId123456&sz=w1600'
+    );
+
+    // Primary error -> CDN fallback
+    fireEvent.error(thumb2Img);
+    expect(thumb2Btn.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://lh3.googleusercontent.com/d/1ThumbTwoId123456=w1600'
+    );
+
+    // Fallback error -> broken indicator without infinite loop
+    fireEvent.error(thumb2Btn.querySelector('img'));
+    expect(thumb2Btn.querySelector('img')).toBeNull();
+    unmount();
+
+    const projectServiceModule = await import('../services/projectService');
+    vi.spyOn(projectServiceModule, 'fetchProjectById').mockResolvedValue(modalProject);
+    render(
+      <MemoryRouter initialEntries={['/projects/drive-thumb-test']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    await screen.findByRole('heading', { name: 'Drive Gallery App', level: 1 });
+    const detailThumb2Btn = screen.getByRole('button', { name: 'View screenshot 2' });
+    const detailThumb2Img = detailThumb2Btn.querySelector('img');
+    expect(detailThumb2Img).toHaveAttribute(
+      'src',
+      'https://drive.google.com/thumbnail?id=1ThumbTwoId123456&sz=w1600'
+    );
+    fireEvent.error(detailThumb2Img);
+    expect(detailThumb2Btn.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://lh3.googleusercontent.com/d/1ThumbTwoId123456=w1600'
+    );
+    fireEvent.error(detailThumb2Btn.querySelector('img'));
+    expect(detailThumb2Btn.querySelector('img')).toBeNull();
+  });
+
+  it('spans final custom section full width for odd counts >= 3 while preserving even and 1-2 layouts', async () => {
+    const projectServiceModule = await import('../services/projectService');
+
+    for (const count of [0, 1, 2, 3, 4, 7, 8]) {
+      const customSections = Array.from({ length: count }, (_, idx) => ({
+        title: `Custom Note ${idx + 1}`,
+        body: `Details for note ${idx + 1}`,
+        order: idx,
+      }));
+
+      vi.spyOn(projectServiceModule, 'fetchProjectById').mockResolvedValue({
+        id: `grid-count-${count}`,
+        title: `Grid Count ${count}`,
+        description: 'Verifies grid spanning across custom section counts.',
+        customSections,
+        tags: ['React'],
+      });
+
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[`/projects/grid-count-${count}`]}>
+          <AppRoutes />
+        </MemoryRouter>
+      );
+
+      await screen.findByRole('heading', { name: `Grid Count ${count}`, level: 1 });
+
+      for (let i = 0; i < count; i += 1) {
+        const heading = screen.getByRole('heading', { name: `Custom Note ${i + 1}`, level: 2 });
+        const card = heading.closest('article');
+        const expectFull = count === 1 || (count >= 3 && count % 2 === 1 && i === count - 1);
+        if (expectFull) {
+          expect(card).toHaveClass('project-detail-full');
+        } else {
+          expect(card).not.toHaveClass('project-detail-full');
+        }
+      }
+
+      unmount();
+      vi.restoreAllMocks();
+    }
   });
 });

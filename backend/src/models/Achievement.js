@@ -15,6 +15,7 @@ const achievementSchema = new mongoose.Schema(
     },
     iconKey: { type: String, default: 'certificate', trim: true, maxlength: 50 },
     description: { type: String, required: true, trim: true, maxlength: 1500 },
+    featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
     status: { type: String, enum: ['draft', 'published'], default: 'published' },
     isVisible: { type: Boolean, default: true },

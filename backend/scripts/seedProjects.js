@@ -30,7 +30,7 @@ async function seed() {
       await Project.findOneAndUpdate(
         { id: project.id },
         { $set: project },
-        { upsert: true, new: true, runValidators: true }
+        { upsert: true, returnDocument: 'after', runValidators: true }
       );
       logger.info(`Seeded project: ${project.title}`);
     }
