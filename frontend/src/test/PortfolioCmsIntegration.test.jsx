@@ -117,4 +117,37 @@ describe('Public Portfolio CMS Integration & Media Modal', () => {
     expect(screen.getByRole('heading', { name: 'Portfolio Website', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Technical Architecture/i })).toBeInTheDocument();
   });
+
+  it('formats case study content into readable paragraphs and scannable Lucide bullet lists', async () => {
+    const projectServiceModule = await import('../services/projectService');
+    vi.spyOn(projectServiceModule, 'fetchProjectById').mockResolvedValue({
+      id: 'case-study-demo',
+      title: 'Case Study Platform',
+      description: 'Concise lead description for the case study hero.',
+      overview:
+        'Built a unified portfolio platform.\n- Modular React SPA\n- Validation-first Express API',
+      architecture: 'React frontend communicates with Express REST services.',
+      engineeringDecisions: 'Adopted strict schema validation.',
+      challenges: '- Cross-site cookie restrictions\n- Slow image fallback handling',
+      solutions: '- First-party Vercel /api rewrite\n- Dual Google Drive CDN fallback',
+      tags: ['React', 'Express', 'MongoDB'],
+      featured: true,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/projects/case-study-demo']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Case Study Platform')).toBeInTheDocument();
+    expect(screen.getByText('Classification')).toBeInTheDocument();
+    expect(screen.getByText('Primary Stack')).toBeInTheDocument();
+    expect(screen.getByText('Built a unified portfolio platform.')).toBeInTheDocument();
+    expect(screen.getByText('Modular React SPA')).toBeInTheDocument();
+    expect(screen.getByText('Cross-site cookie restrictions')).toBeInTheDocument();
+    expect(screen.getByText('First-party Vercel /api rewrite')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Key Challenges/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Engineered Solutions/i })).toBeInTheDocument();
+  });
 });
