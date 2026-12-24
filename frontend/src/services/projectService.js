@@ -5,42 +5,25 @@ const fallbackImageById = new Map(
   projectsData.filter((p) => p.image).map((p) => [p.id, p.image])
 );
 
+function withProjectImage(project) {
+  return {
+    ...project,
+    image: project.image || fallbackImageById.get(project.id) || '',
+  };
+}
+
 export async function fetchProjects() {
-  try {
-    const response = await apiClient('/projects', { timeout: 4000 });
-    if (response && Array.isArray(response.data) && response.data.length > 0) {
-      return response.data.map((project) => ({
-        ...project,
-        image: project.image || fallbackImageById.get(project.id) || '',
-      }));
-    }
-    return projectsData;
-  } catch {
-    return projectsData;
-  }
+  const { data } = await apiClient('/projects', { timeout: 4000 });
+  if (!Array.isArray(data)) throw new Error('Invalid project list.');
+  return data.map(withProjectImage);
 }
 
 export async function fetchProjectById(id) {
   const cleanId = String(id || '').trim();
   if (!cleanId) return null;
 
-  const localFallback =
-    projectsData.find((p) => p.id === cleanId || p._id === cleanId) || null;
-
-  try {
-    const response = await apiClient(`/projects/${encodeURIComponent(cleanId)}`, { timeout: 4000 });
-    if (response?.data) {
-      return {
-        ...response.data,
-        image: response.data.image || fallbackImageById.get(response.data.id) || '',
-      };
-    }
-    return localFallback;
-  } catch (err) {
-    if (Number(err?.status) === 404 && !localFallback) {
-      throw err;
-    }
-    return localFallback;
-  }
+  const { data } = await apiClient(`/projects/${encodeURIComponent(cleanId)}`, { timeout: 4000 });
+  if (!data?.id) throw new Error('Invalid project details.');
+  return withProjectImage(data);
 }
 

@@ -11,6 +11,8 @@ import {
 import { motion as Motion } from 'motion/react';
 import { PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS } from '../../constants';
 import { useTheme } from '../../hooks/useTheme';
+import { useScrollLock } from '../../hooks/useScrollLock';
+import { usePortfolioContent } from '../../hooks/usePortfolioContent';
 import { useIsTouchDevice, useReducedMotion } from '../../hooks/useReducedMotion';
 import './Header.css';
 
@@ -21,6 +23,7 @@ function isRouteActive(pathname, targetPath) {
 
 export function Header() {
   const { pathname } = useLocation();
+  const { resume } = usePortfolioContent();
   const [openMobilePath, setOpenMobilePath] = useState(null);
   const [openMorePath, setOpenMorePath] = useState(null);
   const [scrolled, setScrolled] = useState(false);
@@ -36,6 +39,7 @@ export function Header() {
 
   // Comparing against pathname automatically closes open overlays on any navigation or history change
   const isMenuOpen = openMobilePath === pathname;
+  useScrollLock(isMenuOpen);
   const isMoreOpen = openMorePath === pathname;
   const isMoreActive = SECONDARY_NAV_LINKS.some((link) => isRouteActive(pathname, link.path));
 
@@ -52,9 +56,6 @@ export function Header() {
   useEffect(() => {
     if (!isMenuOpen) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleViewportChange = () => {
       if (window.innerWidth > 860) {
         setOpenMobilePath(null);
@@ -63,7 +64,6 @@ export function Header() {
     window.addEventListener('resize', handleViewportChange, { passive: true });
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('resize', handleViewportChange);
     };
   }, [isMenuOpen]);
@@ -151,9 +151,9 @@ export function Header() {
           onClick={closeAllMenus}
           aria-label="Vishal Jatav Home"
         >
-          <h1>
+          <span className="header-monogram" aria-hidden="true">
             VJ<span>.</span>
-          </h1>
+          </span>
         </Link>
 
         <nav
@@ -245,15 +245,17 @@ export function Header() {
             {theme === 'dark' ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
           </button>
 
-          <NavLink
-            to="/resume"
-            onClick={closeAllMenus}
-            className={({ isActive }) => `header-resume-btn ${isActive ? 'active' : ''}`}
-            aria-label="View Resume"
-          >
-            <FaFileDownload aria-hidden="true" />
-            <span className="header-resume-label">Resume</span>
-          </NavLink>
+          {resume?.isVisible !== false && (
+            <NavLink
+              to="/resume"
+              onClick={closeAllMenus}
+              className={({ isActive }) => `header-resume-btn ${isActive ? 'active' : ''}`}
+              aria-label="View Resume"
+            >
+              <FaFileDownload aria-hidden="true" />
+              <span className="header-resume-label">Resume</span>
+            </NavLink>
+          )}
 
           <button
             ref={mobileToggleRef}

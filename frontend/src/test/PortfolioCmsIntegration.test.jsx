@@ -9,10 +9,57 @@ import {
   resolveMediaImageUrl,
 } from '../utils/mediaHelpers';
 import * as portfolioService from '../services/portfolioService';
+import * as projectService from '../services/projectService';
 
 describe('Public Portfolio CMS Integration & Media Modal', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('does not load a default resume before visibility is known or link to a hidden resume', async () => {
+    vi.spyOn(portfolioService, 'fetchPublicPortfolio').mockResolvedValue({
+      ...portfolioService.DEFAULT_PORTFOLIO_CONTENT,
+      resume: { isVisible: false },
+    });
+    render(
+      <MemoryRouter initialEntries={['/resume']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+    expect(screen.queryByTitle(/Resume PDF Preview/i)).toBeNull();
+    expect(await screen.findByText(/resume preview is currently hidden/i)).toBeInTheDocument();
+    expect(screen.queryByTitle(/Resume PDF Preview/i)).toBeNull();
+    expect(screen.queryByRole('link', { name: /resume/i })).toBeNull();
+  });
+
+  it('honors a case study 404 over a saved project and clears its canonical URL', async () => {
+    vi.spyOn(projectService, 'fetchProjectById').mockRejectedValue({ status: 404 });
+    render(
+      <MemoryRouter initialEntries={['/projects/calculator']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+    expect(await screen.findByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument();
+    expect(screen.queryByText('Simple Calculator')).toBeNull();
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  });
+
+  it('distinguishes a slow or failed request from a 404 and retries a video-only case study', async () => {
+    vi.spyOn(projectService, 'fetchProjectById')
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValueOnce({ id: 'demo', title: 'Demo', videoUrl: '/demo.mp4' });
+    render(
+      <MemoryRouter initialEntries={['/projects/demo']}>
+        <AppRoutes />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(/Loading project/i)).toBeInTheDocument();
+    expect(screen.queryByText('Page Not Found')).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('heading', { name: 'Demo' })).toBeInTheDocument();
+    expect(document.querySelector('video')).toHaveAttribute('src', '/demo.mp4');
+    expect(screen.queryByRole('button', { name: /Gallery/i })).toBeNull();
   });
 
   it('hydrates Hero and About (including published Experience) cleanly from live CMS payload', async () => {

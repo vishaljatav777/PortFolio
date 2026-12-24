@@ -37,8 +37,8 @@ export async function getProjectById(id) {
       }).lean();
       if (project) return project;
 
-      const existsInDb = await Project.exists(idFilter);
-      if (existsInDb) return null;
+      // Match getAllProjects: defaults only apply to an unseeded collection.
+      if (await Project.exists({})) return null;
     } catch (err) {
       logger.warn(`Error fetching project "${id}" from MongoDB, using fallback:`, err.message);
     }

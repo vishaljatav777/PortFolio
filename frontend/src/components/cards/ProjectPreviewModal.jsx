@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useInRouterContext } from 'react-router-dom';
 import { FaExternalLinkAlt, FaFilm, FaGithub, FaImage, FaTimes } from 'react-icons/fa';
 import { motion as Motion } from 'motion/react';
 import { Button } from '../common/Button';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useScrollLock } from '../../hooks/useScrollLock';
 import {
   getNextImageFailureState,
   getResolvedGallerySrc,
@@ -19,29 +21,41 @@ import './ProjectPreviewModal.css';
  */
 export function ProjectPreviewModal({ project, onClose }) {
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const inRouter = useInRouterContext();
   const reducedMotion = useReducedMotion();
   const [selectedUrl, setSelectedUrl] = useState('');
   const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
   const [brokenImages, setBrokenImages] = useState({});
+  useScrollLock(Boolean(project));
 
   useEffect(() => {
     if (!project) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const opener = document.activeElement;
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         onClose();
       }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const controls = dialogRef.current.querySelectorAll(
+          'button:not(:disabled), a[href], iframe, video[controls]'
+        );
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
+      opener?.focus({ preventScroll: true });
     };
   }, [project, onClose]);
 
@@ -59,7 +73,7 @@ export function ProjectPreviewModal({ project, onClose }) {
     galleryItems.find((item) => item.resolvedUrl === selectedUrl) || galleryItems[0] || null;
   const activeStageUrl = getResolvedGallerySrc(brokenImages, activeItem);
   const isStageBroken = Boolean(activeItem && !activeStageUrl);
-  const showVideo = Boolean(videoInfo && mediaMode === 'video');
+  const showVideo = Boolean(videoInfo && (!galleryItems.length || mediaMode === 'video'));
 
   const handleImageError = (targetItem) => {
     if (!targetItem) return;
@@ -68,6 +82,7 @@ export function ProjectPreviewModal({ project, onClose }) {
 
   const dialogContent = (
     <div
+      ref={dialogRef}
       className="project-preview-dialog"
       role="dialog"
       aria-modal="true"
@@ -84,7 +99,7 @@ export function ProjectPreviewModal({ project, onClose }) {
         <FaTimes aria-hidden="true" />
       </button>
 
-      {videoInfo && (
+      {videoInfo && galleryItems.length > 0 && (
         <div className="project-preview-mode-bar" role="group" aria-label="Media preview mode">
           <button
             type="button"
@@ -252,7 +267,7 @@ export function ProjectPreviewModal({ project, onClose }) {
     </div>
   );
 
-  return (
+  return createPortal(
     <div className="project-preview-backdrop" onClick={onClose}>
       {reducedMotion ? (
         dialogContent
@@ -266,7 +281,8 @@ export function ProjectPreviewModal({ project, onClose }) {
           {dialogContent}
         </Motion.div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 

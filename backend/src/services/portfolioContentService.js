@@ -74,6 +74,7 @@ async function fetchPublishedResumeConfig() {
   try {
     const resumeDoc = await ResumeConfig.findOne({ key: 'primary' }).lean();
     if (!resumeDoc) return INITIAL_RESUME_CONFIG;
+    if (resumeDoc.isVisible === false) return { isVisible: false };
     return resumeDoc;
   } catch (err) {
     logger.warn('Failed to fetch resume config from MongoDB, using fallback:', err.message);

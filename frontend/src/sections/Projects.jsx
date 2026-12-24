@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useInRouterContext } from 'react-router-dom';
 import { FaExpand, FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
-import { projectsData } from '../data/projectsData';
+import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { fetchProjects } from '../services/projectService';
 import { useInView } from '../hooks/useInView';
 import { Button } from '../components/common/Button';
@@ -76,10 +76,14 @@ export function Projects({
 }) {
   const { ref: sectionRef, isInView } = useInView({ threshold: 0.1 });
   const inRouter = useInRouterContext();
-  const [projects, setProjects] = useState(projectsData);
+  const { projects: savedProjects } = usePortfolioContent();
+  const [liveProjects, setLiveProjects] = useState(null);
+  const projects = liveProjects ?? savedProjects;
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'featured'
   const [searchQuery, setSearchQuery] = useState('');
-  const [previewProject, setPreviewProject] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+  const previewProject = projects.find((project) => project.id === previewId);
+  const closePreview = useCallback(() => setPreviewId(null), []);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -90,11 +94,7 @@ export function Projects({
       const data = await fetchProjects();
       if (!isActiveCheck()) return;
 
-      if (Array.isArray(data)) {
-        setProjects(data);
-      } else {
-        setProjects([]);
-      }
+      setLiveProjects(data);
     } catch {
       if (!isActiveCheck()) return;
       setLoadError('Unable to refresh live projects. Showing saved showcase projects.');
@@ -277,11 +277,11 @@ export function Projects({
                         spotlightColor="rgba(225, 221, 213, 0.14)"
                       >
                         <div className="project-image-container">
-                          <ProjectCardImage project={project} editionLabel={editionLabel} />
+                          <ProjectCardImage key={project.image} project={project} editionLabel={editionLabel} />
                           <button
                             type="button"
                             className="project-preview-trigger"
-                            onClick={() => setPreviewProject(project)}
+                            onClick={() => setPreviewId(project.id)}
                             aria-label={`Open preview for ${project.title}`}
                           >
                             <FaExpand aria-hidden="true" />
@@ -395,10 +395,9 @@ export function Projects({
         )}
       </div>
 
-      <ProjectPreviewModal
-        project={previewProject}
-        onClose={() => setPreviewProject(null)}
-      />
+      {previewProject && (
+        <ProjectPreviewModal project={previewProject} onClose={closePreview} />
+      )}
     </section>
   );
 }

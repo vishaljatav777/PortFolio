@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useScrollLock } from '../../hooks/useScrollLock';
 import './Preloader.css';
 
 // Medium duration (~2.2s–2.6s total) for the 4-stage Code Transformation sequence
@@ -47,16 +48,7 @@ function prefersReducedMotion() {
 export function Preloader({ onComplete }) {
   const [phase, setPhase] = useState('transforming'); // 'transforming' | 'exiting' | 'done'
 
-  useEffect(() => {
-    if (phase === 'done') return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [phase]);
+  useScrollLock(phase !== 'done');
 
   useEffect(() => {
     let minElapsed = false;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import {
   LuArrowLeft,
   LuCheck,
@@ -18,6 +18,7 @@ import {
   LuTriangleAlert,
 } from 'react-icons/lu';
 import { Button } from '../components/common/Button';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { usePortfolioContent } from '../hooks/usePortfolioContent';
 import { fetchProjectById } from '../services/projectService';
 import {
@@ -108,6 +109,7 @@ function CaseStudyText({ text, bulletIcon = <LuCheck />, emptyFallback = '' }) {
 
 export function ProjectDetailPage() {
   const { id } = useParams();
+  const { pathname } = useLocation();
   const { projects } = usePortfolioContent();
 
   const localMatch = useMemo(
@@ -115,34 +117,29 @@ export function ProjectDetailPage() {
     [projects, id]
   );
 
-  const [fetchedProject, setFetchedProject] = useState(null);
-  const [notFound, setNotFound] = useState(false);
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [selectedUrl, setSelectedUrl] = useState('');
   const [mediaMode, setMediaMode] = useState('image');
   const [brokenImages, setBrokenImages] = useState({});
 
   useEffect(() => {
     let active = true;
-    setNotFound(false);
-    setFetchedProject(null);
-    if (!id) return undefined;
-
     fetchProjectById(id)
       .then((item) => {
-        if (active && item) setFetchedProject(item);
+        if (active) setResult({ project: item });
       })
       .catch((err) => {
-        if (active && err?.status === 404 && !localMatch) {
-          setNotFound(true);
-        }
+        if (active) setResult({ notFound: err?.status === 404 });
       });
 
     return () => {
       active = false;
     };
-  }, [id, localMatch]);
+  }, [id, attempt]);
 
-  const project = fetchedProject || localMatch;
+  const project = result?.project || localMatch;
+  usePageMeta(result?.notFound ? '' : pathname);
   const galleryItems = useMemo(() => normalizeProjectGallery(project), [project]);
   const videoInfo = useMemo(() => {
     if (!project?.videoUrl) return null;
@@ -160,8 +157,28 @@ export function ProjectDetailPage() {
     [project?.customSections]
   );
 
-  if (notFound || !project) {
-    return <NotFoundPage />;
+  if (result?.notFound) return <NotFoundPage />;
+  if (!project) {
+    return (
+      <div className="standalone-page">
+        <section className="project-detail-section container">
+          {result === null ? (
+            <p role="status">Loading project…</p>
+          ) : (
+            <>
+              <p role="alert">Unable to load this project. Please try again.</p>
+              <Button onClick={() => {
+                setResult(null);
+                setAttempt((value) => value + 1);
+              }}>
+                Retry
+              </Button>
+            </>
+          )}
+          <Button variant="nav" to="/projects">Back to Projects</Button>
+        </section>
+      </div>
+    );
   }
 
   const tags = Array.isArray(project.tags) ? project.tags : [];
@@ -171,7 +188,7 @@ export function ProjectDetailPage() {
     galleryItems.find((item) => item.resolvedUrl === selectedUrl) || galleryItems[0] || null;
   const activeStageUrl = getResolvedGallerySrc(brokenImages, activeItem);
   const isStageBroken = Boolean(activeItem && !activeStageUrl);
-  const showVideo = Boolean(videoInfo && mediaMode === 'video');
+  const showVideo = Boolean(videoInfo && (!galleryItems.length || mediaMode === 'video'));
 
   const handleImageError = (targetItem) => {
     if (!targetItem) return;
@@ -305,7 +322,7 @@ export function ProjectDetailPage() {
 
           {(galleryItems.length > 0 || videoInfo) && (
             <div className="project-detail-stage monolith-surface">
-              {videoInfo && (
+              {videoInfo && galleryItems.length > 0 && (
                 <div className="project-preview-mode-bar" role="group" aria-label="Media preview mode">
                   <button
                     type="button"

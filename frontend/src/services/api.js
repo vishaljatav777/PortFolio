@@ -46,9 +46,10 @@ export async function apiClient(endpoint, options = {}) {
     config.signal = controller.signal;
 
     const response = await fetch(url, config);
-    clearTimeout(timeoutId);
-
-    const data = await response.json().catch(() => null);
+    const data = await response.json().catch((error) => {
+      if (error.name === 'AbortError') throw error;
+      return null;
+    });
 
     if (!response.ok) {
       const errorInfo = getHttpErrorInfo(response.status);
@@ -56,9 +57,13 @@ export async function apiClient(endpoint, options = {}) {
       throw new ApiError(safeMessage, { status: response.status, errorInfo });
     }
 
+    // A proxy can return the HTML app shell with HTTP 200 instead of an API response.
+    if (data?.success !== true) {
+      throw new ApiError('The server returned an unexpected response. Please try again.');
+    }
+
     return data;
   } catch (error) {
-    clearTimeout(timeoutId);
     if (error instanceof ApiError) {
       throw error;
     }
@@ -66,6 +71,8 @@ export async function apiClient(endpoint, options = {}) {
       throw new ApiError('Request timed out. Please check your network connection and try again.');
     }
     throw new ApiError('Unable to reach the server. Please check your connection and try again.');
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

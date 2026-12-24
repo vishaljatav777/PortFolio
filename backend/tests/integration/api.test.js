@@ -35,6 +35,15 @@ describe('Portfolio REST API', () => {
     assert.equal(calc.image, '/projects/calculator.webp');
   });
 
+  it('GET /api/projects?featured=true limits both the result and count to featured projects', async () => {
+    const all = await request(app).get('/api/projects');
+    const featured = await request(app).get('/api/projects?featured=true');
+    const expected = all.body.data.filter((project) => project.featured);
+    assert.equal(featured.status, 200);
+    assert.equal(featured.body.count, expected.length);
+    assert.deepEqual(featured.body.data, expected);
+  });
+
   it('GET /api/projects/:id resolves slug IDs and returns 404 for unknown IDs', async () => {
     const foundRes = await request(app).get('/api/projects/calculator');
     assert.equal(foundRes.status, 200);

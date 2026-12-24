@@ -15,6 +15,7 @@ import { Skill } from '../../src/models/Skill.js';
 import { Education } from '../../src/models/Education.js';
 import { Experience } from '../../src/models/Experience.js';
 import { Achievement } from '../../src/models/Achievement.js';
+import { Faq } from '../../src/models/Faq.js';
 import { PortfolioProfile } from '../../src/models/PortfolioProfile.js';
 import { ResumeConfig } from '../../src/models/ResumeConfig.js';
 import { WebsiteRating } from '../../src/models/WebsiteRating.js';
@@ -225,7 +226,7 @@ describe('Admin API Security & Data Protection Suite', () => {
     }
   });
 
-  it('never leaks draft or hidden CMS records via GET /api/portfolio', async () => {
+  it('never leaks draft or hidden CMS records via GET /api/portfolio', async (t) => {
     Object.defineProperty(mongoose.connection, 'readyState', {
       configurable: true,
       get: () => 1,
@@ -242,7 +243,18 @@ describe('Admin API Security & Data Protection Suite', () => {
     const origAchExists = Achievement.exists;
 
     PortfolioProfile.findOne = () => ({ lean: async () => null });
-    ResumeConfig.findOne = () => ({ lean: async () => null });
+    ResumeConfig.findOne = () => ({
+      lean: async () => ({ isVisible: false, sourceUrl: 'https://example.com/hidden.pdf' }),
+    });
+    t.mock.method(Faq, 'exists', async () => ({ _id: '1' }));
+    t.mock.method(Faq, 'find', (filter) => ({
+      sort: () => ({
+        lean: async () => {
+          assert.deepEqual(filter, { status: { $ne: 'draft' }, isVisible: { $ne: false } });
+          return [];
+        },
+      }),
+    }));
     Project.exists = async () => ({ _id: '1' });
     Project.find = (filter) => ({
       sort: () => ({
@@ -273,6 +285,8 @@ describe('Admin API Security & Data Protection Suite', () => {
       assert.equal(res.body.data.projects[0].id, 'pub-proj');
       assert.equal(res.body.data.skills.length, 1);
       assert.equal(res.body.data.skills[0].name, 'React');
+      assert.deepEqual(res.body.data.faqs, []);
+      assert.deepEqual(res.body.data.resume, { isVisible: false });
     } finally {
       PortfolioProfile.findOne = origProfileFindOne;
       ResumeConfig.findOne = origResumeFindOne;

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Preloader } from '../components/common/Preloader';
+import { ProjectPreviewModal } from '../components/cards/ProjectPreviewModal';
 import { AppRoutes } from '../App';
 import * as projectService from '../services/projectService';
 
@@ -63,6 +64,17 @@ describe('Preloader', () => {
     expect(screen.queryByRole('status', { name: /Loading portfolio/i })).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the document locked until all overlapping overlays close', () => {
+    const loader = render(<Preloader />);
+    const preview = render(<ProjectPreviewModal project={{ title: 'Preview' }} onClose={vi.fn()} />);
+    loader.unmount();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('hidden');
+    preview.unmount();
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('supports light and dark theme contexts without errors', () => {

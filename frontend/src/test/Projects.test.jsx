@@ -66,9 +66,16 @@ describe('Projects', () => {
     });
 
     const previewBtn = screen.getByRole('button', { name: 'Open preview for Simple Calculator' });
+    previewBtn.focus();
     fireEvent.click(previewBtn);
 
     const dialog = screen.getByRole('dialog');
+    const close = within(dialog).getByRole('button', { name: 'Close project preview' });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(within(dialog).getByRole('link', { name: /source code/i })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement, { key: 'Tab' });
+    expect(close).toHaveFocus();
     expect(within(dialog).getByRole('heading', { name: 'Simple Calculator' })).toBeInTheDocument();
     expect(within(dialog).getByAltText('Simple Calculator preview')).toHaveAttribute(
       'src',
@@ -81,5 +88,21 @@ describe('Projects', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(previewBtn).toHaveFocus();
+  });
+
+  it('resets gallery selection and video mode each time a preview opens', async () => {
+    vi.spyOn(projectService, 'fetchProjects').mockResolvedValue([{
+      ...projectsData[0], title: 'Media demo', videoUrl: '/demo.mp4',
+    }]);
+    render(<Projects />);
+    const open = await screen.findByRole('button', { name: 'Open preview for Media demo' });
+    fireEvent.click(open);
+    fireEvent.click(screen.getByRole('button', { name: 'Video Preview' }));
+    expect(document.querySelector('video')).toHaveAttribute('src', '/demo.mp4');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(open);
+    expect(screen.getByAltText('Media demo preview')).toBeInTheDocument();
+    expect(document.querySelector('video')).toBeNull();
   });
 });

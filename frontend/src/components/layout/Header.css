@@ -69,7 +69,7 @@
   border-color: var(--glass-border-hover);
 }
 
-.header-logo h1 {
+.header-monogram {
   font-family: var(--font-heading);
   font-size: 1.7rem;
   font-weight: 700;
@@ -78,7 +78,7 @@
   line-height: 1;
 }
 
-.header-logo h1 span {
+.header-monogram span {
   color: var(--accent-primary);
 }
 
@@ -311,7 +311,7 @@
     height: 42px;
   }
 
-  .header-logo h1 {
+  .header-monogram {
     font-size: 1.45rem;
   }
 
@@ -459,7 +459,7 @@
     padding: 0 0.85rem;
   }
 
-  .header-logo h1 {
+  .header-monogram {
     font-size: 1.4rem;
   }
 

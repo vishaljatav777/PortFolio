@@ -16,6 +16,18 @@ const EMPTY_RESUME = {
   isVisible: true,
 };
 
+function toResumeForm(data) {
+  const sources = resolveResumeSources(data.sourceUrl);
+  // Older records stored generated links in the optional override fields.
+  return {
+    ...EMPTY_RESUME,
+    ...data,
+    downloadUrl: data.downloadUrl === sources.downloadUrl ? '' : data.downloadUrl || '',
+    externalUrl: data.externalUrl === sources.externalUrl ? '' : data.externalUrl || '',
+    highlightsText: Array.isArray(data.highlights) ? data.highlights.join('\n') : '',
+  };
+}
+
 export function AdminResumePanel({ onMutation }) {
   const [form, setForm] = useState(EMPTY_RESUME);
   const [loading, setLoading] = useState(true);
@@ -28,11 +40,7 @@ export function AdminResumePanel({ onMutation }) {
     fetchAdminResume()
       .then((data) => {
         if (active && data) {
-          setForm({
-            ...EMPTY_RESUME,
-            ...data,
-            highlightsText: Array.isArray(data.highlights) ? data.highlights.join('\n') : '',
-          });
+          setForm(toResumeForm(data));
         }
       })
       .catch((err) => {
@@ -52,6 +60,11 @@ export function AdminResumePanel({ onMutation }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
+    if (!derived.isValid) {
+      setErrorMsg(derived.errorReason);
+      setSuccessMsg('');
+      return;
+    }
     setSaving(true);
     setErrorMsg('');
     setSuccessMsg('');
@@ -59,19 +72,13 @@ export function AdminResumePanel({ onMutation }) {
     try {
       const updated = await saveAdminResume({
         ...form,
-        downloadUrl: form.downloadUrl || derived.downloadUrl || '',
-        externalUrl: form.externalUrl || derived.externalUrl || '',
         highlights: String(form.highlightsText || '')
           .split('\n')
           .map((line) => line.trim())
           .filter(Boolean),
       });
       if (updated) {
-        setForm((prev) => ({
-          ...prev,
-          ...updated,
-          highlightsText: Array.isArray(updated.highlights) ? updated.highlights.join('\n') : prev.highlightsText,
-        }));
+        setForm(toResumeForm(updated));
       }
       setSuccessMsg('Resume configuration saved.');
       onMutation?.();
@@ -126,7 +133,7 @@ export function AdminResumePanel({ onMutation }) {
             {form.sourceUrl && (
               <span className="admin-record-sub" style={{ marginTop: '0.25rem' }}>
                 {derived.isValid
-                  ? `Resolved Drive Preview: ${derived.previewUrl}`
+                  ? `Preview URL: ${derived.previewUrl}`
                   : derived.errorReason}
               </span>
             )}

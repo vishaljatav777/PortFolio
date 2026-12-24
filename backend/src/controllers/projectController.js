@@ -3,7 +3,10 @@ import { AppError } from '../utils/AppError.js';
 
 export async function getProjects(req, res, next) {
   try {
-    const projects = await getAllProjects();
+    const published = await getAllProjects();
+    const projects = req.query.featured === 'true'
+      ? published.filter((project) => project.featured)
+      : published;
     res.status(200).json({
       success: true,
       count: projects.length,

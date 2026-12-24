@@ -19,7 +19,7 @@ import './Contact.css';
 const INITIAL_FORM_DATA = { name: '', email: '', message: '', website: '' };
 
 export function Contact({ headingTag = 'h2' }) {
-  const { profile, faqs } = usePortfolioContent();
+  const { profile, faqs, resume } = usePortfolioContent();
   const displayEmail = profile.email || 'vishal.jatav.it@gmail.com';
   const displayLocation = profile.location || 'Bhopal, Madhya Pradesh, India';
   const displaySocials = profile.socialLinks || [];
@@ -33,6 +33,7 @@ export function Contact({ headingTag = 'h2' }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (status === 'success') setStatus('idle');
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: '' }));
@@ -41,6 +42,7 @@ export function Contact({ headingTag = 'h2' }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === 'sending') return;
 
     const validation = validateContactForm(formData);
     if (!validation.isValid) {
@@ -63,7 +65,8 @@ export function Contact({ headingTag = 'h2' }) {
       });
       setStatus('success');
       setFeedbackMessage(result.message);
-      setFormData(INITIAL_FORM_DATA);
+      // Keep any edits made while the previous message was in flight.
+      setFormData((current) => current === formData ? INITIAL_FORM_DATA : current);
     } catch (err) {
       if (import.meta.env.DEV) {
         console.error('Contact form submission error:', err);
@@ -345,16 +348,18 @@ export function Contact({ headingTag = 'h2' }) {
             <span className="editorial-kicker">Next Step</span>
             <h3>Review Built Systems &amp; Credentials</h3>
             <p>
-              Explore shipped React and Node.js builds or view the verified resume PDF before starting a conversation.
+              Explore my React and Node.js projects before starting a conversation.
             </p>
           </div>
           <div className="contact-final-actions">
             <Button variant="primary" animation="magnetic-submit" to="/projects" withArrow>
               Explore Projects
             </Button>
-            <Button variant="outline" animation="magnetic-submit" to="/resume">
-              View Resume
-            </Button>
+            {resume?.isVisible !== false && (
+              <Button variant="outline" animation="magnetic-submit" to="/resume">
+                View Resume
+              </Button>
+            )}
           </div>
         </div>
       </div>

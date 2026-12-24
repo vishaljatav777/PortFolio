@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 import { ADMIN_SECTIONS } from './adminNavigation';
 import { useTheme } from '../../hooks/useTheme';
+import { useScrollLock } from '../../hooks/useScrollLock';
 import { useAdminAuth } from '../../hooks/useAdminAuth';
 import './AdminLayout.css';
 
@@ -18,12 +19,10 @@ export function AdminLayout({ activeSection, onSelectSection, inboxBadgeCount = 
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  useScrollLock(mobileMenuOpen);
 
   useEffect(() => {
     if (!mobileMenuOpen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleKey = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
@@ -35,7 +34,6 @@ export function AdminLayout({ activeSection, onSelectSection, inboxBadgeCount = 
     document.addEventListener('keydown', handleKey);
     window.addEventListener('resize', handleResize, { passive: true });
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKey);
       window.removeEventListener('resize', handleResize);
     };
