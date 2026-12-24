@@ -47,6 +47,27 @@ describe('Contact', () => {
     });
   });
 
+  it('prevents duplicate sends and keeps edits made while the request is pending', async () => {
+    let completeRequest;
+    const submit = vi.spyOn(contactService, 'submitContactMessage').mockImplementation(
+      () => new Promise((resolve) => { completeRequest = resolve; })
+    );
+    render(<Contact />);
+    const message = screen.getByLabelText('Your Message');
+    fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Jane Doe' } });
+    fireEvent.change(screen.getByLabelText('Your Email'), { target: { value: 'jane@example.com' } });
+    fireEvent.change(message, { target: { value: 'My first message.' } });
+    fireEvent.submit(message.form);
+    fireEvent.submit(message.form);
+    expect(submit).toHaveBeenCalledTimes(1);
+    fireEvent.change(message, { target: { value: 'A follow-up question.' } });
+    completeRequest({ success: true, message: 'Received' });
+    await screen.findByText('Received');
+    expect(message).toHaveValue('A follow-up question.');
+    fireEvent.change(message, { target: { value: 'Updated question.' } });
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+  });
+
   it('shows direct mailto fallback when submission fails', async () => {
     vi.spyOn(contactService, 'submitContactMessage').mockRejectedValue(
       new Error('Contact service unavailable')

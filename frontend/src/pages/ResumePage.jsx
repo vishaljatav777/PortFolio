@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FaArrowLeft,
   FaExclamationTriangle,
@@ -15,7 +15,8 @@ import './ResumePage.css';
 const PREVIEW_TIMEOUT_MS = 10000;
 
 export function ResumePage({ resumeSourceUrl }) {
-  const { resume } = usePortfolioContent();
+  const { resume, isLoading } = usePortfolioContent();
+  const pending = resumeSourceUrl === undefined && isLoading;
   const effectiveSourceUrl = resumeSourceUrl ?? resume?.sourceUrl ?? RESUME_URL;
   const effectiveFilename = resume?.filename || DEFAULT_RESUME_FILENAME;
   const isResumeVisible = resumeSourceUrl !== undefined ? true : resume?.isVisible !== false;
@@ -39,9 +40,8 @@ export function ResumePage({ resumeSourceUrl }) {
   const [downloadStatus, setDownloadStatus] = useState('idle');
   const [downloadMessage, setDownloadMessage] = useState('');
 
-  const blobResetTimerRef = useRef(null);
-
   useEffect(() => {
+    if (pending || !isResumeVisible) return undefined;
     if (!sources.isValid) {
       setViewerStatus('invalid');
       return undefined;
@@ -59,7 +59,7 @@ export function ResumePage({ resumeSourceUrl }) {
     }, PREVIEW_TIMEOUT_MS);
 
     return () => window.clearTimeout(timeoutId);
-  }, [sources.isValid, sources.previewUrl, reloadNonce]);
+  }, [pending, isResumeVisible, sources.isValid, sources.previewUrl, reloadNonce]);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -78,14 +78,6 @@ export function ResumePage({ resumeSourceUrl }) {
       window.removeEventListener('offline', handleOffline);
     };
   }, [sources.isValid]);
-
-  useEffect(() => {
-    return () => {
-      if (blobResetTimerRef.current) {
-        window.clearTimeout(blobResetTimerRef.current);
-      }
-    };
-  }, []);
 
   const handleIframeLoad = () => {
     setViewerStatus('ready');
@@ -140,7 +132,8 @@ export function ResumePage({ resumeSourceUrl }) {
       anchor.click();
       document.body.removeChild(anchor);
 
-      blobResetTimerRef.current = window.setTimeout(() => {
+      // Release each URL even if the visitor navigates away after clicking.
+      window.setTimeout(() => {
         URL.revokeObjectURL(objectUrl);
       }, 1500);
 
@@ -148,7 +141,7 @@ export function ResumePage({ resumeSourceUrl }) {
     } catch {
       setDownloadStatus('fallback');
       setDownloadMessage(
-        'Direct download was restricted by the browser or Google Drive. Opening in Google Drive is available below.'
+        'Direct download was restricted or unavailable. Open the document below to download it.'
       );
     }
   };
@@ -166,7 +159,7 @@ export function ResumePage({ resumeSourceUrl }) {
         ? 'Syncing PDF'
         : 'Preview Fallback';
 
-  if (!isResumeVisible) {
+  if (pending || !isResumeVisible) {
     return (
       <div className="standalone-page">
         <section className="resume-section" aria-labelledby="resume-heading">
@@ -184,7 +177,7 @@ export function ResumePage({ resumeSourceUrl }) {
                 <h1 id="resume-heading" className="resume-title">
                   My Resume
                 </h1>
-                <p>The resume preview is currently hidden by the portfolio administrator.</p>
+                <p>{pending ? 'Loading resume…' : 'The resume preview is currently hidden by the portfolio administrator.'}</p>
               </div>
             </div>
           </div>
@@ -257,7 +250,7 @@ export function ResumePage({ resumeSourceUrl }) {
                     rel="noopener noreferrer"
                     className="resume-feedback-link"
                   >
-                    Download via Google Drive
+                    {sources.isGoogleDrive ? 'Download via Google Drive' : 'Open PDF'}
                   </a>
                 )}
               </div>
@@ -287,11 +280,11 @@ export function ResumePage({ resumeSourceUrl }) {
                   <h2>Unable to Load Embedded Preview</h2>
                   <p>
                     {viewerStatus === 'invalid' &&
-                      'The configured Google Drive resume link is invalid or unavailable.'}
+                      'The configured resume link is invalid or unavailable.'}
                     {viewerStatus === 'offline' &&
                       'Network connection is offline. Reconnect to view the embedded PDF preview.'}
                     {(viewerStatus === 'timeout' || viewerStatus === 'error') &&
-                      'Google Drive took too long to respond or blocked embedded viewing in this browser.'}
+                      'The preview took too long to load or was blocked by the document host.'}
                   </p>
 
                   <div className="resume-error-actions">
@@ -305,7 +298,7 @@ export function ResumePage({ resumeSourceUrl }) {
                           rel="noopener noreferrer"
                         >
                           <FaExternalLinkAlt aria-hidden="true" />
-                          <span>Open in Google Drive</span>
+                          <span>{sources.isGoogleDrive ? 'Open in Google Drive' : 'Open PDF'}</span>
                         </Button>
                         <Button
                           variant="secondary"

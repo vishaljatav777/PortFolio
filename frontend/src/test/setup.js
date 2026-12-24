@@ -2,6 +2,12 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+// jsdom exposes these methods but has no viewport scrolling or canvas renderer.
+window.scrollTo = () => {};
+if (typeof window.CanvasRenderingContext2D === 'undefined') {
+  window.HTMLCanvasElement.prototype.getContext = () => null;
+}
+
 if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   window.matchMedia = (query) => ({
     matches: false,

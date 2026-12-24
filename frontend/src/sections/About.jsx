@@ -16,7 +16,7 @@ import { isSafeMediaUrl, resolveMediaImageUrl } from '../utils/mediaHelpers';
 import './About.css';
 
 export function About({ headingTag = 'h2' }) {
-  const { profile, projects, skillCategories, achievements, experience } = usePortfolioContent();
+  const { profile, projects, skillCategories, achievements, experience, resume } = usePortfolioContent();
   const totalTechnologies = skillCategories.reduce(
     (count, category) => count + category.skills.length,
     0
@@ -205,11 +205,13 @@ export function About({ headingTag = 'h2' }) {
                   View Selected Work
                 </Button>
               </Magnet>
-              <Magnet padding={44} magnetStrength={4}>
-                <Button variant="outline" animation="silver-sweep" to="/resume">
-                  Open Resume
-                </Button>
-              </Magnet>
+              {resume?.isVisible !== false && (
+                <Magnet padding={44} magnetStrength={4}>
+                  <Button variant="outline" animation="silver-sweep" to="/resume">
+                    Open Resume
+                  </Button>
+                </Magnet>
+              )}
             </div>
           </ScrollReveal>
         </div>

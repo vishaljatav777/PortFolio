@@ -35,7 +35,8 @@ function FooterNavLink({ to, className, ariaLabel, children }) {
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const { profile } = usePortfolioContent();
+  const { profile, resume } = usePortfolioContent();
+  const footerRoutes = resume?.isVisible === false ? NAV_LINKS : FOOTER_ROUTES;
   const displayName = profile.fullName || 'Vishal Jatav';
   const displayTitle = profile.professionalTitle || 'Full-Stack Software Engineer';
   const displayEmail = profile.email || 'vishal.jatav.it@gmail.com';
@@ -143,7 +144,7 @@ export function Footer() {
           <nav className="footer-nav-col" aria-label="Footer navigation">
             <span className="footer-col-heading">Navigation</span>
             <ul className="footer-nav-list">
-              {FOOTER_ROUTES.map((route) => (
+              {footerRoutes.map((route) => (
                 <li key={route.path}>
                   <FooterNavLink
                     to={route.path}

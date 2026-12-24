@@ -32,10 +32,11 @@ function upsertLinkTag(rel, href) {
  */
 export function usePageMeta(pathname) {
   useEffect(() => {
+    if (pathname === null) return;
     const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
     const meta =
       ROUTE_META[normalizedPath] ||
-      (normalizedPath.startsWith('/projects/')
+      (/^\/projects\/[^/]+$/.test(normalizedPath)
         ? {
             title: 'Project Case Study | Vishal Jatav',
             description:

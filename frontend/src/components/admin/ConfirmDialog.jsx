@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { FaExclamationTriangle } from 'react-icons/fa';
+import { useScrollLock } from '../../hooks/useScrollLock';
 import './ConfirmDialog.css';
 
 export function ConfirmDialog({
@@ -12,6 +13,7 @@ export function ConfirmDialog({
   onCancel,
 }) {
   const cancelBtnRef = useRef(null);
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return undefined;

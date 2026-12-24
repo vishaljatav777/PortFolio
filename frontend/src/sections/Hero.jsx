@@ -19,7 +19,7 @@ const Aurora = lazy(() => import('../components/animations/Aurora'));
 const DriftCarExperience = lazy(() => import('../components/hero/DriftCarExperience'));
 
 export function Hero() {
-  const { profile, resume } = usePortfolioContent();
+  const { profile, resume, isLoading } = usePortfolioContent();
   const resolvedProfileImg = isSafeMediaUrl(profile.profileImage)
     ? resolveMediaImageUrl(profile.profileImage)
     : profilePic;
@@ -65,7 +65,7 @@ export function Hero() {
                 View My Work
               </Button>
             </Magnet>
-            {resume?.isVisible !== false && (
+            {!isLoading && resume?.isVisible !== false && (
               <Magnet padding={52} magnetStrength={4}>
                 <Button
                   variant="secondary"

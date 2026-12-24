@@ -142,7 +142,7 @@ export const DEFAULT_PORTFOLIO_CONTENT = {
 };
 
 export function groupSkillsByCategory(flatSkills) {
-  if (!Array.isArray(flatSkills) || flatSkills.length === 0) {
+  if (!Array.isArray(flatSkills)) {
     return skillCategories;
   }
 

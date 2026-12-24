@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ResumePage } from '../pages/ResumePage';
+import { AdminResumePanel } from '../components/admin/AdminResumePanel';
+import * as adminService from '../services/adminService';
 import { extractGoogleDriveFileId, resolveResumeSources } from '../utils/resumeDrive';
 
 const SUPPLIED_DRIVE_URL =
@@ -16,6 +18,27 @@ describe('Google Drive Resume Integration & ResumePage', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+  });
+
+  it('clears previously generated URLs on source changes and preserves explicit overrides', async () => {
+    const { downloadUrl, externalUrl } = resolveResumeSources(SUPPLIED_DRIVE_URL);
+    vi.spyOn(adminService, 'fetchAdminResume').mockResolvedValue({
+      sourceUrl: SUPPLIED_DRIVE_URL, downloadUrl, externalUrl,
+    });
+    const save = vi.spyOn(adminService, 'saveAdminResume').mockImplementation(async (data) => data);
+    render(<AdminResumePanel />);
+    const input = await screen.findByLabelText('Google Drive or PDF Source URL');
+    fireEvent.change(input, { target: { value: '/Resume.pdf' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Resume Settings' }));
+    await screen.findByText('Resume configuration saved.');
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({
+      sourceUrl: '/Resume.pdf', downloadUrl: '', externalUrl: '',
+    }));
+    fireEvent.change(screen.getByLabelText(/Direct Download URL/), { target: { value: '/custom.pdf' } });
+    fireEvent.change(input, { target: { value: SUPPLIED_DRIVE_URL } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Resume Settings' }));
+    await screen.findByText('Resume configuration saved.');
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ downloadUrl: '/custom.pdf' }));
   });
 
   it('extracts Drive file IDs and builds clean preview, download, and external URLs', () => {

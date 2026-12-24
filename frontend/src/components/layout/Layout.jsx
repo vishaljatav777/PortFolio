@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useMatch } from 'react-router-dom';
 import { motion as Motion } from 'motion/react';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -25,7 +25,9 @@ export function Layout() {
   const isFirstRender = useRef(true);
   const reducedMotion = useReducedMotion();
 
-  usePageMeta(pathname);
+  // Case studies set their metadata once they know whether the project exists.
+  const projectRoute = useMatch('/projects/:id');
+  usePageMeta(projectRoute ? null : pathname);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -54,9 +56,8 @@ export function Layout() {
         </Suspense>
         <Header />
         <main id="main-content" ref={mainRef} tabIndex={-1} className="main-content">
-          <ErrorBoundary>
+          <ErrorBoundary key={pathname}>
             <Motion.div
-              key={pathname}
               className="route-transition"
               variants={routeVariants}
               initial={skipEntry ? false : 'initial'}

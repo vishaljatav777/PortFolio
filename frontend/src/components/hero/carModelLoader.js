@@ -693,7 +693,7 @@ export function createAutomotiveStudio(
   renderer.toneMappingExposure = themeMode === 'light' ? 1.14 : 1.32;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = activeProfile.shadowsEnabled;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
 

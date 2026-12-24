@@ -102,6 +102,12 @@ describe('CMS Architecture & Data Model Suite', () => {
       // If project exists in DB as draft/hidden, getProjectById returns null instead of fallback leak
       const hiddenProject = await getProjectById('calculator');
       assert.equal(hiddenProject, null);
+
+      // A removed default slug must also stay gone while other CMS projects exist.
+      Project.exists = async (filter) => Object.keys(filter).length ? null : { _id: 'other' };
+      assert.equal(await getProjectById('calculator'), null);
+      Project.exists = async () => null;
+      assert.equal((await getProjectById('calculator')).id, 'calculator');
     } finally {
       Project.exists = originalExists;
       Project.find = originalFind;

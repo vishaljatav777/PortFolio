@@ -5,8 +5,10 @@ import {
   fetchPublicPortfolio,
 } from '../services/portfolioService';
 
+const INITIAL_CONTENT = { ...DEFAULT_PORTFOLIO_CONTENT, isLoading: true };
+
 export function PortfolioContentProvider({ children }) {
-  const [content, setContent] = useState(DEFAULT_PORTFOLIO_CONTENT);
+  const [content, setContent] = useState(INITIAL_CONTENT);
 
   useEffect(() => {
     let active = true;
